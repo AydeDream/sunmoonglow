@@ -5,6 +5,7 @@ import { sunMoonLogoSvg } from "./brand-logo";
 import { IStarrySettings, DEFAULT_SETTINGS, migrateSettings } from "./types";
 import { renderWorkbenchSettings } from "./settings-tab";
 import { LicenseManager } from "./license-manager";
+import { initProGate } from "./pro-gate";
 import { IS_PERSONAL, LICENSE_GATE_ENABLED, DEFAULT_SERVER_URL, MOBILE_ENABLED, getWorkbenchStateKey } from "./edition";
 import { VaultDataStore, normalizeDataFolder } from "./utils/vault-store";
 import { mergeWorkbenchStates, readAllVaultSyncStates } from "./utils/state-sync";
@@ -66,6 +67,12 @@ export default class IStarryPlugin extends SecondBrainPlugin {
 		// 初始化商业授权门禁管理器
 		this.licenseManager = new LicenseManager(this);
 		await this.licenseManager.init();
+		initProGate(this.licenseManager, () => {
+			this.app.workspace.getLeavesOfType(VIEW_TYPE_WORKBENCH).forEach((leaf) => {
+				const v = leaf.view as any;
+				if (typeof v?.render === "function") v.render();
+			});
+		});
 
 		try {
 			await this.loadWorkbenchSettings();

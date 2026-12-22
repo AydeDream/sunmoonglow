@@ -3,6 +3,7 @@
  * ==================================================================== */
 
 import { sunMoonLogoSvg, dynamicSunMoonLogoSvg } from './brand-logo';
+import { isProUnlocked, openProUpgradeModal, proLabel } from './pro-gate';
 import { parseBatchScheduleFromText, parseMonthGoalEntry, parseNaturalDateAndTitle, extractScheduleTimeRange, editPencilIcon, deleteCloseIcon } from './one-line-plan';
 import { renderCapturePage as renderCapturePageModular, renderCaptureStudio as renderCaptureStudioModular, renderTrashPage as renderTrashPageModular, renderAttendancePage as renderAttendancePageModular, renderFinancePageModular, buildFinanceCsv, parseSmartFinanceText, EXPENSE_CATEGORIES, INCOME_CATEGORIES, FINANCE_ACCOUNTS, type FinanceType, ensureAttendanceSheet, ensureAttendanceBook, getFilteredAttendanceSheets, createAttendanceSheetFromTemplate, ATTENDANCE_CATEGORIES, getAttendanceStatusCycle, buildAttendanceCsv, type AttendanceCategory, ViewContext, extractPreservedRichHtml, extractPlainTextFromEditor, studioIcon, sanitizeStudioPastedHtml, updateStudioWordCount } from './views';
 import { buildAttendanceTemplateCsv, parseAttendanceImportFile } from './utils/attendance-io';
@@ -1867,7 +1868,7 @@ function renderPixelNavItems(){
       <div class="pixel-nav-group-items">
     ${isSubHidden('wb:home') ? '' : glowButton({ variant: 'nav', active: curTab === 'home', extraClass: 'nav-btn', dataAttrs: { home: '1' }, icon: `<span class="nav-icon-slot"><svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-5a1 1 0 0 1-1-1v-4.5h-3v4.5a1 1 0 0 1-1 1h-5A1.5 1.5 0 0 1 3 20z" /><circle cx="12" cy="10.5" r="1.5" fill="currentColor" stroke="none"/></svg></span>`, label: '工作台首页' })}
     ${isSubHidden('wb:plans') ? '' : glowButton({ variant: 'nav', active: curTab === 'plans', extraClass: 'nav-btn', dataAttrs: { panel: 'plans' }, icon: `<span class="nav-icon-slot"><svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /><path d="M8 14h4" /><path d="M8 17h6" /></svg></span>`, label: '计划管理' })}
-    ${isSubHidden('wb:quadrant') ? '' : glowButton({ variant: 'nav', active: curTab === 'quadrant', extraClass: 'nav-btn', dataAttrs: { panel: 'quadrant' }, icon: `<span class="nav-icon-slot"><svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18" /><polyline points="9.5 5.5 12 3 14.5 5.5" /><polyline points="18.5 9.5 21 12 18.5 14.5" /><circle cx="16.8" cy="7.2" r="2.2" fill="currentColor" stroke="none" /><circle cx="7.2" cy="7.2" r="1.5" /><circle cx="7.2" cy="16.8" r="1.5" /><circle cx="16.8" cy="16.8" r="1.5" /></svg></span>`, label: '四象限法' })}
+    ${isSubHidden('wb:quadrant') ? '' : glowButton({ variant: 'nav', active: curTab === 'quadrant', extraClass: 'nav-btn', dataAttrs: { panel: 'quadrant' }, icon: `<span class="nav-icon-slot"><svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18" /><polyline points="9.5 5.5 12 3 14.5 5.5" /><polyline points="18.5 9.5 21 12 18.5 14.5" /><circle cx="16.8" cy="7.2" r="2.2" fill="currentColor" stroke="none" /><circle cx="7.2" cy="7.2" r="1.5" /><circle cx="7.2" cy="16.8" r="1.5" /><circle cx="16.8" cy="16.8" r="1.5" /></svg></span>`, label: proLabel('四象限法') })}
     ${isSubHidden('wb:capture') ? '' : glowButton({ variant: 'nav', active: curTab === 'capture', extraClass: 'nav-btn', dataAttrs: { panel: 'capture' }, icon: `<span class="nav-icon-slot"><svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5" /><line x1="12" y1="2" x2="12" y2="5" /><line x1="12" y1="19" x2="12" y2="22" /><line x1="2" y1="12" x2="5" y2="12" /><line x1="19" y1="12" x2="22" y2="12" /><circle cx="12" cy="2" r="0.9" fill="currentColor" /><circle cx="12" cy="22" r="0.9" fill="currentColor" /><circle cx="2" cy="12" r="0.9" fill="currentColor" /><circle cx="22" cy="12" r="0.9" fill="currentColor" /></svg></span>`, label: '灵感创作' })}
     ${(!ATTENDANCE_ENABLED || isSubHidden('wb:attendance') || (typeof document !== 'undefined' && document.body.classList.contains('sb-phone-mode'))) ? '' : glowButton({ variant: 'nav', active: curTab === 'attendance', extraClass: 'nav-btn', dataAttrs: { panel: 'attendance' }, icon: `<span class="nav-icon-slot"><svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="9.5" y1="4" x2="9.5" y2="20"/><line x1="15.5" y1="9.5" x2="15.5" y2="20"/></svg></span>`, label: '出勤统计' })}
     ${(!ATTENDANCE_ENABLED || isSubHidden('wb:finance')) ? '' : glowButton({ variant: 'nav', active: curTab === 'finance', extraClass: 'nav-btn', dataAttrs: { panel: 'finance' }, icon: `<span class="nav-icon-slot"><svg class="nav-svg-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M16 12h5"/><circle cx="16.5" cy="12" r="1" fill="currentColor" stroke="none"/><path d="M3 9h18"/></svg></span>`, label: '财务管理' })}
@@ -1881,7 +1882,7 @@ function renderPixelNavItems(){
         <span class="pixel-nav-group-main"><span class="pixel-nav-group-icon">${groupIcons.library}</span><span class="pixel-nav-group-label">智慧书房</span></span><span class="pixel-nav-group-chevron" aria-hidden="true"></span>
       </button>
       <div class="pixel-nav-group-items">
-        ${([['home','首页'],['shelf','书架'],...(NOTES_LIBRARY_ENABLED ? [['notes','笔记库']] : []),['roundtable','智囊团']] as Array<[string,string]>).filter(([id]) => !isSubHidden(`lib:${id}`)).map(([id,label])=>glowButton({ variant: 'nav', active: curTab==='zhiku' && (st.zhikuMode||'home')===id, extraClass: 'nav-btn', dataAttrs: { 'zhiku-mode': id }, icon: `<span class="nav-icon-slot">${libraryIcons[id]}</span>`, label })).join('')}
+        ${([['home','首页'],['shelf','书架'],...(NOTES_LIBRARY_ENABLED ? [['notes', proLabel('笔记库')]] : []),['roundtable', proLabel('智囊团')]] as Array<[string,string]>).filter(([id]) => !isSubHidden(`lib:${id}`)).map(([id,label])=>glowButton({ variant: 'nav', active: curTab==='zhiku' && (st.zhikuMode||'home')===id, extraClass: 'nav-btn', dataAttrs: { 'zhiku-mode': id }, icon: `<span class="nav-icon-slot">${libraryIcons[id]}</span>`, label })).join('')}
       </div>
     </div>
     `}
@@ -9711,6 +9712,10 @@ rootEl.addEventListener('click', async (e: any) => {
   if(b.hasAttribute('data-open-zhiku')){st.zhikuMode='home';navigate('zhiku');navigateZhiku('home',true);return}
   if(b.dataset.zhikuMode){
     const nextMode = b.dataset.zhikuMode;
+    if (!isProUnlocked() && (nextMode === 'notes' || nextMode === 'roundtable')) {
+      openProUpgradeModal(nextMode === 'notes' ? 'AI 知识库（笔记库）' : '8 位智囊团圆桌研讨');
+      return;
+    }
     const wasOnZhiku = st.page === 'zhiku';
     const modeChanged = (st.zhikuMode || 'home') !== nextMode;
     st.zhikuMode = nextMode;
@@ -10229,7 +10234,13 @@ rootEl.addEventListener('click', async (e: any) => {
     }
     return;
   }
-  if(b.dataset.panel){openPanel(b.dataset.panel);return}
+  if(b.dataset.panel){
+    if (!isProUnlocked() && (b.dataset.panel === 'quadrant' || b.dataset.panel === 'finance')) {
+      openProUpgradeModal(b.dataset.panel === 'quadrant' ? '四象限法' : '财务管理');
+      return;
+    }
+    openPanel(b.dataset.panel);return
+  }
   if(b.hasAttribute('data-new-note')){newNote();return}
   if(b.dataset.openCaptureRecord){
     const note=(st.notes||[]).find((item:any)=>item.id===b.dataset.openCaptureRecord);
