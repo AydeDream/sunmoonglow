@@ -147,7 +147,21 @@ export function reloadWorkbenchState(state?: any): void {
 }
 
 export function mountIStarryV5(rootEl: HTMLElement, mountZhiku: (host: HTMLElement, mode: string) => void, navigateZhiku: (mode: string, resetHome?: boolean) => void, dissectBook: () => void, app?: App, hostPlugin?: any, openZhikuBook?: (bookId: string, chapterIndex?: number, preferTab?: 'read' | 'overview' | 'chapters', jumpQuote?: string) => void): () => void {
-  let homeStudySnapshot: HomeStudySnapshot = createEmptyStudySnapshot();
+  const homeStudyCacheKey = `smg-home-study-snap-v1:${String((app as any)?.appId || 'default')}`;
+  let lastStudySnapSig = '';
+  let homeStudySnapshot: HomeStudySnapshot = (() => {
+    try {
+      const raw = localStorage.getItem(homeStudyCacheKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.books)) {
+          lastStudySnapSig = raw;
+          return parsed as HomeStudySnapshot;
+        }
+      }
+    } catch (_) {}
+    return createEmptyStudySnapshot();
+  })();
   let homeStudyTab: HomeStudyTab = 'shelf';
   let dailyQuoteSource: DailyQuoteSource = (() => {
     try {
@@ -185,13 +199,24 @@ export function mountIStarryV5(rootEl: HTMLElement, mountZhiku: (host: HTMLEleme
     const pluginId = String(hostPlugin?.manifest?.id || '');
     void loadHomeStudySnapshot(app, pluginId, hostPlugin?.settings).then((snap) => {
       if (homeStudyDisposed || seq !== homeStudyLoadSeq) return;
+      let nextSig = '';
+      try { nextSig = JSON.stringify(snap); } catch (_) {}
+      const unchanged = !!nextSig && nextSig === lastStudySnapSig;
       homeStudySnapshot = snap;
+      if (nextSig) {
+        lastStudySnapSig = nextSig;
+        try { localStorage.setItem(homeStudyCacheKey, nextSig); } catch (_) {}
+      }
       // 若当前每日一句来源为「我的摘录」但摘录已被删空，自动回落到混合随机池
+      let sourceReset = false;
       if (dailyQuoteSource === 'excerpt' && snap.excerptQuotes.length === 0) {
         dailyQuoteSource = 'all';
         dailyQuoteOffset = 0;
+        sourceReset = true;
         try { localStorage.setItem('sb-daily-quote-source-v2', dailyQuoteSource); } catch (_) {}
       }
+      // 快照未变化时跳过 DOM 替换，彻底消除启动时「智慧书房」与「每日一句」闪一下的问题
+      if (unchanged && !sourceReset) return;
       patchHomeStudyCardInPlace();
       patchDailyQuoteCardInPlace();
     }).catch(() => {});
