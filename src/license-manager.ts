@@ -308,12 +308,10 @@ export class LicenseManager {
         : null;
       const localMirror = this.readLocalLicenseMirror(localDeviceId);
 
-      // 按本机 deviceId 隔离加载：
-      // 1. 优先读取本机专属槽位（data.json 分槽 或 本机 localStorage 镜像）
-      // 2. 仅当历史单槽 legacy.deviceId 与本机一致时迁移，避免 iCloud 同步把别的设备授权/标识串到本机
+      // 社区版严格按当前库 data.json 独立存储授权，避免跨库串读 localStorage 缓存
       const slotFromVault = byDevice[localDeviceId] || null;
       const matchedLegacy = legacy && String(legacy.deviceId || "").trim() === localDeviceId ? legacy : null;
-      const picked = slotFromVault || localMirror || matchedLegacy || null;
+      const picked = slotFromVault || matchedLegacy || null;
       const inheritedServerUrl = picked?.serverUrl || legacy?.serverUrl || DEFAULT_PRODUCTION_SERVER_URL;
 
       // 如果移动端因旧版 BUG 保留了 MAC_ 前缀且本机未处于激活态，强制修正为当前平台前缀（如 IPHONE_）
