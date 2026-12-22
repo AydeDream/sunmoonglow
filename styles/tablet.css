@@ -1,0 +1,2927 @@
+/* ==================== 平板端专属样式（body.sb-tablet-mode） ==================== */
+/* 仅在 Obsidian 平板端生效，绝不影响桌面端与手机端 */
+
+/* 平板弹窗：统一由 modal-shell 管理 —— 背板全屏、水平居中、垂直偏上摆放；
+   弹窗用 flex 摆放（不用 fixed+translate，避免被父级滚动容器 / -webkit-overflow-scrolling 干扰，
+   也避免 iOS 上点输入框不弹键盘） */
+body.sb-tablet-mode .istarry-v5-root .capture-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding: clamp(16px, 7vh, 64px) 16px 16px !important;
+  background: rgba(34, 28, 48, 0.30) !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  /* 水平居中改由 JS 实测内容区、写遮罩层左右内边距完成（v5-app.ts 的 centerLayerInContentBox），
+     不再用 transform 偏移：transform 会和拖拽位移叠加，也容易和层叠/裁剪打架 */
+  transform: none !important;
+  margin: 0 !important;
+  width: min(90vw, 560px) !important;
+  max-height: calc(100dvh - var(--sb-kb-height, 0px) - 96px) !important;
+}
+/* 平板：确保弹窗内输入框可正常获得焦点并弹出软键盘，且无多余底部横线 */
+body.sb-tablet-mode .istarry-v5-root .capture-modal .capture-modal-title-input,
+body.sb-tablet-mode .istarry-v5-root .capture-modal .edit-textarea {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  touch-action: auto !important;
+  pointer-events: auto !important;
+  cursor: text !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-image: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal :is(.capture-modal-field, .capture-modal-col, .capture-modal-cols) {
+  border: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-body {
+  overflow-y: auto !important;
+  min-height: 0 !important;
+  flex: 1 1 auto !important;
+}
+/* 平板【横版】弹窗正文双列布局（左：分类+标题；右：正文），降低整体高度。竖版保持单列不改变。
+   列底部对齐(align-items:end)，让右侧「正文」与左侧「标题」在同一水平线上；正文框改为单行输入样式。 */
+@media (orientation: landscape) {
+  body.sb-tablet-mode .istarry-v5-root .capture-modal {
+    width: min(90vw, 560px) !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .capture-modal-cols {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 16px !important;
+    align-items: end !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .capture-modal-col {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    min-width: 0 !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .capture-modal-body .edit-textarea {
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0 12px !important;
+    line-height: 32px !important;
+    resize: none !important;
+  }
+}
+/* 平板【竖版】：保持单列堆叠（capture-modal-cols/col 默认就是 flex column），宽度收窄，正文框给个合理高度 */
+@media (orientation: portrait) {
+  body.sb-tablet-mode .istarry-v5-root .capture-modal {
+    width: min(90vw, 480px) !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .capture-modal-body .edit-textarea {
+    height: 100px !important;
+    min-height: 92px !important;
+    max-height: 110px !important;
+  }
+}
+/* 平板新建弹窗：去掉左下角「ESC 取消…保存」提示文字，只保留右侧两个按钮 */
+body.sb-tablet-mode .istarry-v5-root .capture-modal-footer-hint {
+  display: none !important;
+}
+/* 平板端新建弹窗：分类两个按钮整体再缩 20% */
+body.sb-tablet-mode .istarry-v5-root .capture-modal .capture-edit-category-btn {
+  min-height: 23px !important;
+  height: 23px !important;
+  padding: 0 10px !important;
+  font-size: 10.5px !important;
+}
+/* 平板端：保存 / 取消 固定在弹窗右下角（按钮改小、底部留白收紧，底部框不用那么高） */
+body.sb-tablet-mode .istarry-v5-root .capture-modal-footer {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  padding: 6px 16px 8px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-footer-actions {
+  margin-left: auto !important;
+}
+/* 平板：月计划「本月计划 / 本月日程」卡片滑动碰到时不出现 hover 填充色、也不位移（触屏无 hover 语义） */
+body.sb-tablet-mode .istarry-v5-root .month-sprint-card[data-select-month-plan]:hover,
+body.sb-tablet-mode .istarry-v5-root .month-sprint-card:hover {
+  background: #fff9f0 !important;
+  border-color: #d68b42 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .month-dual-battlefield .dated-plan-row:hover,
+body.sb-tablet-mode .istarry-v5-root .month-dated-list .dated-plan-row:hover {
+  background: #ffffff !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+/* 平板（含竖版）灵感创作头部：标题与搜索框保持同一行，搜索框固定在右上角，不单独换行 */
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-page-header {
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-page-heading {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-header-right {
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  align-self: flex-start !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-search-wrap {
+  flex: 0 0 auto !important;
+  width: 200px !important;
+  max-width: 200px !important;
+}
+/* 全部隐藏时，平板端编辑器顶部四个按钮必须一起隐藏（压过下方 is-studio-page 的强制 flex 规则） */body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-page.is-studio-page .capture-studio.is-all-hidden .studio-editor-head,
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-studio.is-all-hidden .studio-editor-head {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root,
+body.sb-tablet-mode .sb-root {
+  --sb-touch-min: 38px;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.workbench-task-item, .memo-card, .nav-btn) {
+  touch-action: manipulation;
+}
+body.sb-tablet-mode .istarry-v5-root .workbench-task-item :is(.task-copy-btn, .task-edit-btn, .workbench-task-del) {
+  min-width: 32px !important;
+  min-height: 32px !important;
+}
+
+/* 修复 iPad 端顶栏导航停靠切换按钮被移动端默认 button padding 压扁导致图标消失的问题 */
+body.sb-tablet-mode .istarry-v5-root .topbar :is(.nav-seg-btn, .nav-collapse-btn) {
+  padding: 0 !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+body.sb-tablet-mode .istarry-v5-root .topbar :is(.nav-seg-btn, .nav-collapse-btn) svg {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  flex: 0 0 14px !important;
+  display: block !important;
+}
+
+/* 修复 iPad WebKit 上 Logo 与悬浮专注球 filter:drop-shadow 产生方形光晕底影 */
+body.sb-tablet-mode .istarry-v5-root .topbar button.sun-moon-fusion-logo,
+body.sb-tablet-mode .istarry-v5-root .topbar .sun-moon-fusion-logo {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  filter: none !important;
+  box-shadow: 0 0 10px 2px rgba(245, 158, 11, 0.45), 0 1px 4px rgba(234, 88, 12, 0.25) !important;
+  -webkit-tap-highlight-color: transparent !important;
+  outline: none !important;
+  overflow: visible !important;
+  width: 31px !important;
+  height: 31px !important;
+  min-width: 31px !important;
+  flex: 0 0 31px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .topbar .sun-moon-fusion-logo svg {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  flex: 0 0 34px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-dragon-widget,
+body.sb-tablet-mode .istarry-v5-root .pixel-dragon-widget * {
+  -webkit-tap-highlight-color: transparent !important;
+  outline: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-dragon-widget .pixel-dragon-core {
+  animation: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-dragon-widget .shenron-avatar-orb,
+body.sb-tablet-mode .istarry-v5-root .pixel-dragon-widget .pixel-dragon-ball {
+  animation: none !important;
+  border-radius: 50% !important;
+  filter: none !important;
+  box-shadow: 0 0 10px 2px rgba(245, 158, 11, 0.55), 0 0 18px 4px rgba(251, 191, 36, 0.25) !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-dragon-widget:hover .shenron-avatar-orb,
+body.sb-tablet-mode .istarry-v5-root .pixel-dragon-widget.is-dragging,
+body.sb-tablet-mode .istarry-v5-root .pixel-dragon-ball:hover,
+body.sb-tablet-mode .istarry-v5-root .pixel-dragon-ball.is-focusing {
+  filter: none !important;
+}
+
+/* 平板端去掉首页模块、侧栏、输入框外框、心流足迹统计条、专注徽章、筛选与按钮的黑色硬阴影（保留顶栏图三三件套、任务清单/创作空间按钮阴影，以及 Logo/悬浮球暖金光晕） */
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] .pixel-side-rail .pixel-rail-box,
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] .pixel-flow-wrap :is(.desk-slab, .pixel-card, .workbench-todo-slab, .workbench-capture-slab, .workbench-heatmap-slab, .pixel-flow-heatmap-card, .heatmap-stats-strip-host, .heatmap-stats-strip-host > *, .flow-stats-strip, .heatmap-kpi-strip, .altar-radar-slab, .altar-slab, .workbench-add-task-form, .workbench-capture-input-shell, .altar-badge, .slab-tab, .home-filter-chip, .todo-filter-chip, .memo-filter-chip, .workbench-task-item, .memo-card, .heatmap-stat-card, .heatmap-realm-pill, .altar-status-badge, button:not(.slab-link-btn):not(.nav-btn):not(.pixel-nav-group-toggle), input, textarea, select),
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] .pixel-flow-wrap :is(.desk-slab, .pixel-card, .workbench-todo-slab, .workbench-capture-slab, .workbench-heatmap-slab, .pixel-flow-heatmap-card, .heatmap-stats-strip-host, .heatmap-stats-strip-host > *, .flow-stats-strip, .heatmap-kpi-strip, .workbench-add-task-form, .workbench-capture-input-shell, .altar-badge, .home-filter-chip, .todo-filter-chip, .memo-filter-chip, .workbench-task-item, .memo-card, button:not(.slab-link-btn):not(.nav-btn):not(.pixel-nav-group-toggle), input, textarea, select):is(:hover, :active, :focus, :focus-visible, .active, .is-active, .current),
+/* 灵感创作 / 回收站页面：去掉全部黑色硬阴影（含外层卡片、搜索框、新建按钮、计数徽章、条目卡） */
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] :is(.pixel-subview-card, .pixel-trash-card, .wp-capture-wrap),
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] .wp-capture-wrap *,
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] .wp-capture-wrap *:is(:hover, :active, :focus, :focus-visible, .is-selected, .is-active, .active) {
+  box-shadow: none !important;
+}
+
+/* 平板端导航栏（心流工作台 + 智慧书房）、按钮、悟空卡片、时钟卡片：全部去掉阴影与浮动 */
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] :is(.pixel-side-rail, .zhiku-pixel-rail) :is(.pixel-rail-box, button.nav-btn, button.pixel-nav-group-toggle, .pixel-rail-item, div.nav-dragon-goku-slab, div.nav-dragon-pocket-watch-slab, div.pixel-pocket-watch, .nav-goku-badge),
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] .pixel-flow-wrap .pixel-side-rail :is(.pixel-rail-box, button.nav-btn, button.pixel-nav-group-toggle, .pixel-rail-item, div.nav-dragon-goku-slab, div.nav-dragon-pocket-watch-slab, div.pixel-pocket-watch, .nav-goku-badge),
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] :is(.pixel-side-rail, .zhiku-pixel-rail) :is(button.nav-btn, button.pixel-nav-group-toggle, .pixel-rail-item, div.nav-dragon-goku-slab, div.nav-dragon-pocket-watch-slab, div.pixel-pocket-watch):is(:hover, :active, :focus, :focus-visible, .active),
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] .pixel-flow-wrap .pixel-side-rail :is(button.nav-btn, button.pixel-nav-group-toggle, .pixel-rail-item, div.nav-dragon-goku-slab, div.nav-dragon-pocket-watch-slab, div.pixel-pocket-watch):is(:hover, :active, :focus, :focus-visible, .active) {
+  box-shadow: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.nav-dragon-goku-slab, .nav-goku-img) {
+  filter: none !important;
+}
+/* 平板端心流工作台与智慧书房侧栏保持完全一致的高度与间距（悟空位置严格对齐） */
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail) .pixel-rail-box {
+  gap: 8px !important;
+  padding: 4px 10px 8px !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail) .pixel-rail-menu,
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail) .pixel-nav-group-items {
+  gap: 6px !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail) .pixel-rail-menu .pixel-nav-group-toggle {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 27px !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail) .pixel-rail-menu .nav-btn {
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 10px !important;
+  line-height: 1.2 !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail) .nav-dragon-goku-slab {
+  margin: 2px 0 0 0 !important;
+}
+/* 平板端折叠侧栏：内宽居中不裁切，折叠按钮与图标统一 38px 居中对齐 */
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail).is-collapsed .pixel-rail-box {
+  padding: 8px 6px !important;
+  align-items: center !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail).is-collapsed :is(.pixel-rail-col-btn, .pixel-rail-menu .pixel-nav-group-toggle, .pixel-rail-menu .nav-btn, .nav-mini-watch-icon) {
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  margin-inline: auto !important;
+  padding: 0 !important;
+}
+/* 平板端心流工作台与智慧书房侧栏保持一致的视口截取与内部滚动 */
+@media (min-width: 961px) {
+  body.sb-tablet-mode .istarry-v5-root .zhiku-workspace {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    align-items: stretch !important;
+    padding: 16px 20px 16px !important;
+    box-sizing: border-box !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .zhiku-workspace .wp-body {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .zhiku-workspace .zhiku-pixel-rail {
+    position: relative !important;
+    top: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .zhiku-workspace .zhiku-pixel-rail .pixel-rail-box {
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+}
+/* 平板端调景台关闭按钮：确保 × 图标居中清晰显示 */
+body.sb-tablet-mode .istarry-v5-root .sky-station-close-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #475569 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .sky-station-close-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  flex: 0 0 16px !important;
+  display: block !important;
+  stroke: currentColor !important;
+}
+/* 平板端侧边栏头部：居中对齐品牌 Logo 与标题 */
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail):not(.is-collapsed) .pixel-rail-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 2px 4px 6px !important;
+  min-height: 42px !important;
+  height: auto !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail):not(.is-collapsed) .pixel-rail-brand-col {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.pixel-side-rail, .zhiku-pixel-rail):not(.is-collapsed) .pixel-rail-brand-title {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] :is(.pixel-side-rail, .zhiku-pixel-rail):not(.is-collapsed) .pixel-rail-col-btn,
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] :is(.pixel-side-rail, .zhiku-pixel-rail):not(.is-collapsed) .pixel-rail-col-btn:is(:hover, :active, :focus) {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  align-self: center !important;
+  flex: 0 0 32px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+
+/* 心流足迹热力图：选中/今日方格去掉黑色外圈边框 */
+body.sb-tablet-mode .istarry-v5-root .heatmap-cell:is(.is-today, .is-picked, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* 平板端周计划（表格视图 + 聚焦视图）：修正数字字体与对比度、去掉展开折叠并限高滚动、承接目标改蓝色 */
+body.sb-tablet-mode .istarry-v5-root :is(.week-desk-v4, .week-table-desk-wrap) :is(*):not(.wt-meta-tag):not(.week-desk-v4-nav):not(.week-desk-v4-nav *):not(.week-desk-v4-focus-head p):not(.week-table-meta p):not(.task-meta):not(.week-desk-v4-add input):not(.wt-parent-badge):not(.wt-parent-badge *) {
+  font-family: 'RiyueSlashedDigits', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "SF Pro Text", sans-serif !important;
+  font-variant-numeric: slashed-zero tabular-nums !important;
+  font-feature-settings: "zero" 1, "tnum" 1 !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.wt-day-date, .wt-day-count, .wt-time-text, .week-table-meta p, .week-desk-v4-focus-head p, .week-desk-v4-nav, .week-desk-v4-side) {
+  font-family: 'RiyueSlashedDigits', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "SF Pro Text", sans-serif !important;
+  font-variant-numeric: slashed-zero tabular-nums !important;
+  font-feature-settings: "zero" 1, "tnum" 1 !important;
+  color: #1f1b2e !important;
+}
+body.sb-tablet-mode .istarry-v5-root .week-table-meta .wt-meta-tag,
+body.sb-tablet-mode .istarry-v5-root .week-desk-v4-focus-head > div > span {
+  font-family: 'RiyueSlashedDigits', -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", sans-serif !important;
+  font-variant-numeric: slashed-zero tabular-nums !important;
+  font-feature-settings: "zero" 1, "tnum" 1 !important;
+  color: #c2410c !important;
+  white-space: nowrap !important;
+}
+body.sb-tablet-mode .istarry-v5-root .week-desk-v4-cols,
+body.sb-tablet-mode .istarry-v5-root .week-desk-v4-cols-toggle {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .week-desk-v4-filters button {
+  white-space: nowrap !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  font-size: 12.5px !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.wt-expand-day-btn, .wt-collapse-day-btn) {
+  color: #1f1b2e !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wt-expand-day-btn strong {
+  color: #c2410c !important;
+  font-weight: 900 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wt-parent-badge {
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+  max-width: 138px !important;
+  height: auto !important;
+  padding: 4px 8px !important;
+  display: inline-flex !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  text-align: left !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wt-parent-badge-ico {
+  margin-top: 2px !important;
+  flex: 0 0 auto !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wt-parent-badge-text {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  word-break: break-all !important;
+  line-height: 1.4 !important;
+  font-size: 11.5px !important;
+  min-width: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wt-col-parent .wie-goal-dd {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  position: relative !important;
+}
+/* 平板端周计划下拉已统一收口至 components.css glowSelect 组件 */
+body.sb-tablet-mode .istarry-v5-root .week-excel-sheet-table {
+  max-height: none !important;
+  overflow-y: visible !important;
+  overflow-x: auto !important;
+}
+body.sb-tablet-mode .istarry-v5-root .week-excel-table thead th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 3 !important;
+  background: #f5efe6 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .week-desk-v4-task {
+  padding: 9px 12px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .week-add-goal-dd .custom-dropdown-val {
+  text-align: center !important;
+}
+body.sb-tablet-mode .istarry-v5-root .week-desk-v4-agenda:has(.is-editing, [aria-expanded="true"]) {
+  max-height: none !important;
+  overflow: visible !important;
+}
+body.sb-tablet-mode .istarry-v5-root .week-desk-v4-task.is-editing {
+  overflow: visible !important;
+  z-index: 20 !important;
+}
+
+/* 平板端软键盘：页面高度一律不动。
+   以前这里给 main#main 的最后一个子元素（其实是 .pixel-flow-wrap 这层 min-height:100% 的页面外壳）
+   和 .wp-plans-container 的最后一个子元素加「键盘高度 + 24」的 padding-bottom：
+   整页被撑高 → 系统把页面滚上去露出输入框 → 键盘收起后外层滚动位置不会归零，
+   表现就是「页面最底部整块被顶上去、底下留一条空白，而且回不来」。
+   现在改成：不撑高页面，交给系统把输入框平移进可视区；收起时再把滚动位置还原（见 workbench-view.ts）。 */
+body.sb-tablet-mode.sb-kb-open .istarry-v5-root {
+  --sb-kb-pad: 0px;
+}
+
+/* 平板端周计划单日聚焦勾选行（去掉 <label> 后保持弹性对齐） */
+body.sb-tablet-mode .istarry-v5-root .week-desk-v4-task-check {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+}
+
+/* 平板端创作空间：手稿库折叠开关、标题横向滚动 */
+body.sb-tablet-mode .istarry-v5-root .capture-studio-list-head .studio-list-title-row {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-list-collapse-btn,
+body.sb-tablet-mode .istarry-v5-root .studio-list-expand-btn {
+  margin-left: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 10px !important;
+  border: 1.2px solid #2a233c !important;
+  border-radius: 8px !important;
+  background: #fffdf9 !important;
+  color: #2a233c !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-list-collapse-btn {
+  width: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-list-expand-btn {
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  flex: 0 0 auto !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-page.is-studio-page .studio-editor-head {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-page.is-studio-page .studio-editor-head-right {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  justify-content: flex-end !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-page.is-studio-page .capture-studio.is-list-collapsed {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-page.is-studio-page .capture-studio.is-list-collapsed :is(.capture-studio-list, .capture-studio-resizer) {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-title-scroll {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-title-sizer {
+  position: relative !important;
+  display: inline-block !important;
+  min-width: 100% !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-title-mirror {
+  position: absolute !important;
+  visibility: hidden !important;
+  white-space: pre !important;
+  pointer-events: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-title-sizer input.studio-paper-title {
+  white-space: nowrap !important;
+}
+
+/* 修复 iPad 端专注卡片（龙珠模式 + 赛亚人模式）：左侧球体禁用覆盖 translateY(-50%) 的动画，精准居中对齐「开始专注」上边框 */
+body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .altar-radar-slab:not(.is-collapsed) .dragon-orb-mount {
+  animation: none !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 72px !important;
+  height: 72px !important;
+  flex: 0 0 72px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .altar-radar-slab:not(.is-collapsed) .dragon-orb-mount :is(.dragon-svg-hero, .shenron-avatar-orb) {
+  width: 64px !important;
+  height: 64px !important;
+  min-width: 64px !important;
+  min-height: 64px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .altar-radar-slab.is-saiyan-theme:not(.is-collapsed) {
+  padding-bottom: 6px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .altar-radar-slab.is-saiyan-theme:not(.is-collapsed) .altar-body {
+  padding-bottom: 2px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .altar-radar-slab.is-saiyan-theme:not(.is-collapsed) .saiyan-hero-icon {
+  width: 62px !important;
+  height: 62px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .altar-radar-slab.is-saiyan-theme:not(.is-collapsed) .dragon-form-progression {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .altar-radar-slab.is-saiyan-theme:not(.is-collapsed) .dragon-form-step {
+  min-height: 50px !important;
+  padding-bottom: 0 !important;
+}
+
+/* 修复 iPad WebKit 下七龙珠进度条在 Grid 中高度塌陷消失 + 设置预览/首页神龙图标变椭圆与撑高外框 */
+body.sb-tablet-mode .istarry-v5-root .dragon-balls-horizontal-row {
+  min-height: 44px !important;
+  height: auto !important;
+  padding: 6px 10px !important;
+  align-items: center !important;
+}
+body.sb-tablet-mode .istarry-v5-root .dragon-balls-horizontal-row .dragon-pip-ball {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
+  flex: 0 0 30px !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  transform: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .dragon-balls-horizontal-row .dragon-pip-ball :is(svg, .mini-dragon-svg) {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  display: block !important;
+}
+body.sb-tablet-mode .istarry-v5-root .dragon-balls-horizontal-row .mini-shenron-orb-wrap,
+body.sb-tablet-mode .istarry-v5-root .dragon-balls-horizontal-row .mini-shenron-orb-wrap:is(.is-summoned-active, .is-dormant-gray, .is-locked) {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  max-width: 26px !important;
+  max-height: 26px !important;
+  flex: 0 0 26px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .dragon-balls-horizontal-row .mini-shenron-emoji {
+  font-size: 15px !important;
+  line-height: 1 !important;
+}
+
+/* 修复 iPad 端心流足迹热力图方格保持 1:1 正方形，不被移动端按钮默认高度拉长 */
+body.sb-tablet-mode .istarry-v5-root .heatmap-cells-grid {
+  gap: 3px !important;
+  align-items: start !important;
+}
+body.sb-tablet-mode .istarry-v5-root .heatmap-cell {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 4px !important;
+}
+
+/* 左侧栏品牌文字防挤压折叠按钮 */
+body.sb-tablet-mode .istarry-v5-root .pixel-rail-brand-col {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-rail-brand-title {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* 平板端月计划顶部工具栏三块同高同水平线对齐 */
+body.sb-tablet-mode .istarry-v5-root .plan-month-navigator-bar {
+  min-height: 0 !important;
+  padding: 8px 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plan-month-navigator-bar :is(.month-nav-left-group, .month-nav-right-group, .month-plan-summary) {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plan-month-navigator-bar :is(.month-nav-capsule, .month-stat-capsule, .plan-filter-pills) {
+  height: 32px !important;
+  min-height: 32px !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plan-month-navigator-bar .month-nav-capsule {
+  padding: 0 4px !important;
+  gap: 2px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plan-month-navigator-bar .month-nav-capsule :is(.month-nav-arrow-btn, .month-picker-trigger) {
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 7px !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plan-month-navigator-bar .month-stat-capsule {
+  padding: 0 11px !important;
+  font-size: 12.5px !important;
+  gap: 5px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plan-month-navigator-bar .plan-filter-pills {
+  padding: 2px !important;
+  gap: 2px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plan-month-navigator-bar .plan-filter-pills .capsule-tab-item {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 11px !important;
+  font-size: 12.5px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+body.sb-tablet-mode .istarry-v5-root .is-schedule-drop-target {
+  outline: 2px dashed #f59e0b !important;
+  background: #fef9c3 !important;
+}
+
+@media (min-width: 961px) {
+  body.sb-tablet-mode .istarry-v5-root .mobile-home-swipe-tabs {
+    display: none !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .mobile-home-swipe-wrap,
+  body.sb-tablet-mode .istarry-v5-root .mobile-home-swipe-track {
+    display: contents !important;
+  }
+}
+
+/* 平板竖屏（<= 960px，如 820×1180）：主工作区改为单列卡片，避免待办筛选与专注计时器被挤乱 */
+@media (max-width: 960px) {
+  body.sb-tablet-mode .istarry-v5-root .topbar {
+    gap: 8px !important;
+    padding: 0 12px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .topbar .brand-subtitle {
+    display: none !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .pixel-side-rail:not(.is-collapsed) {
+    flex: 0 0 184px !important;
+    width: 184px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .workbench-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .workbench-layout > :is(.workbench-center-col, .side-stack) {
+    display: contents !important;
+  }
+  /* 平板竖屏首页模块排序（与手机端完全一致）：待办/灵感/记账(1) → 每日一句(2) → 智慧书房(3) → 龙珠专注(4) → 心流足迹(5) */
+  body.sb-tablet-mode .istarry-v5-root .workbench-layout .mobile-home-swipe-wrap {
+    order: 1 !important;
+    width: 100% !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .workbench-layout .home-daily-quote-card {
+    order: 2 !important;
+    width: 100% !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .workbench-layout .home-study-card {
+    order: 3 !important;
+    width: 100% !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .workbench-layout .altar-slab,
+  body.sb-tablet-mode .istarry-v5-root .workbench-layout .altar-radar-slab {
+    order: 4 !important;
+    width: 100% !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .workbench-layout .workbench-heatmap-slab {
+    order: 5 !important;
+    width: 100% !important;
+  }
+  body.sb-tablet-mode .sb-root .sb-th-entities-row {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 12px 6px !important;
+    justify-items: center !important;
+  }
+  /* 平板竖版灵感创作：筛选条与新建按钮同排紧凑对齐、编辑区防右侧裁切 */
+  body.sb-tablet-mode .istarry-v5-root .capture-hub-toolbar,
+  body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-filter-row {
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap :is(.capture-filter-pill, .capture-hub-add-btn) {
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .capture-studio {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .capture-studio-editor,
+  body.sb-tablet-mode .istarry-v5-root .studio-manuscript-paper {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .capture-studio-list-head .studio-list-title-row {
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .studio-list-collapse-btn {
+    margin-left: auto !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .heatmap-card-body {
+    overflow-x: auto !important;
+  }
+  /* 平板竖屏首页：待办事项与随手记录左右滑动切换（对齐手机端内容样式，保留左侧栏） */
+  body.sb-tablet-mode .istarry-v5-root .mobile-home-swipe-wrap {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .mobile-home-swipe-tabs {
+    display: grid !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(0, 1fr) !important;
+    gap: 6px !important;
+    padding: 4px !important;
+    margin-bottom: 10px !important;
+    background: var(--panel2, #f3ece2) !important;
+    border: 1px solid var(--glow-border-subtle, rgba(42, 35, 60, 0.12)) !important;
+    border-radius: 12px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .mobile-home-swipe-tabs .mobile-swipe-tab.gradient-glow-btn {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 32px !important;
+    border-radius: 9px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .mobile-home-swipe-track {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: none !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    width: 100% !important;
+    transition: height 0.2s ease !important;
+    touch-action: pan-x pan-y !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .mobile-home-swipe-track::-webkit-scrollbar {
+    display: none !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .mobile-home-swipe-track > section {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
+    box-sizing: border-box !important;
+    touch-action: pan-x pan-y !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .mobile-home-swipe-track > section > :is(.slab-ribbon, .slab-header, .desk-slab-head, .missions-head) {
+    display: none !important;
+  }
+  /* 平板竖屏计划管理：顶部标签单排不换行 + 年计划上下布局 + 单日聚焦上下布局 + 全周一览横向可滑 */
+  body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar {
+    gap: 5px !important;
+    padding: 6px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar::-webkit-scrollbar {
+    display: none !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar :is(.plans-tab-btn, .plans-tab-capsule) {
+    height: 32px !important;
+    min-height: 32px !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar :is(.plans-tab-btn, .plans-tab-capsule-lead, .plans-subnav-btn) {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-rail {
+    border-right: 0 !important;
+    border-bottom: 1px solid #d6deea !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-index {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-index > button {
+    padding: 7px 9px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-index > button :is(small, .annual-idx-meta) {
+    display: none !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-detail {
+    min-width: 0 !important;
+    padding: 14px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .week-desk-v4-focus {
+    min-width: 0 !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .week-excel-sheet-table {
+    overflow-x: hidden !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .week-excel-table {
+    width: 100% !important;
+    min-width: 100% !important;
+  }
+}
+
+/* 平板端全量使用清晰黑体与深色数字，提升可读性 */
+body.sb-tablet-mode .istarry-v5-root,
+body.sb-tablet-mode .istarry-v5-root :is(.wp-plans-container, .plan-orbit-v4, .plan-orbit-v4 *, .annual-map-v4, .annual-map-v4 *, .month-plan-management-view *, .pixel-flow-wrap .workbench-todo-slab *, .pixel-flow-wrap .workbench-capture-slab *, .pixel-flow-wrap .workbench-heatmap-slab *) {
+  font-family: 'RiyueSlashedDigits', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "SF Pro Text", sans-serif !important;
+  font-variant-numeric: slashed-zero tabular-nums !important;
+  font-feature-settings: "zero" 1, "tnum" 1 !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.annual-map-v4-index > button, .annual-map-v4-detail h3, .annual-map-v4-progress strong, .annual-map-v4-milestones div span, .annual-map-v4-milestones div b) {
+  color: #1f1b2e !important;
+}
+/* 年计划「写下新目标 / 编辑这项目标」文字居左、加号居右，且文字不被 22px 圆圈压缩 */
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor > summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor > summary .annual-editor-summary-text {
+  display: inline !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #2a233c !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor > summary .annual-editor-summary-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 22px !important;
+  transition: transform 0.16s ease !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor[open] > summary .annual-editor-summary-ico {
+  transform: rotate(45deg) !important;
+}
+/* 平板端隐藏年计划「节点覆盖」与原折叠摘要行，并美化新建按钮与选中框 */
+body.sb-tablet-mode .istarry-v5-root .annual-rail-summary,
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor > summary {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-filters {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-filters button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 8px !important;
+  border-radius: 8px !important;
+  font-family: 'RiyueSlashedDigits', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "SF Pro Text", sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-filters button.is-active {
+  background: #f59e0b !important;
+  border-color: #d97706 !important;
+  color: #2a233c !important;
+  font-weight: 850 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-filters .annual-new-goal-btn {
+  margin-left: auto !important;
+  white-space: nowrap !important;
+  background: #f59e0b !important;
+  border-color: #d97706 !important;
+  color: #2a233c !important;
+  font-weight: 850 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-filters .annual-new-goal-btn.is-active {
+  background: #d97706 !important;
+  border-color: #b45309 !important;
+  color: #fffdf9 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-index > button {
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-index > button.is-active {
+  border: 1px solid #d97706 !important;
+  background: #fff7e6 !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.14) !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-index > button.is-active > em {
+  color: #b45309 !important;
+  font-weight: 900 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-editor-modal-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 10px 14px !important;
+  background: #fbf6ec !important;
+  border-bottom: 1px dashed #e4d7c5 !important;
+  font-size: 13.5px !important;
+  font-weight: 850 !important;
+  color: #2a233c !important;
+  user-select: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-editor-head-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-editor-drag-grip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 26px !important;
+  color: #8c7b6b !important;
+  cursor: grab !important;
+  touch-action: none !important;
+}
+/* 平板端隐藏年计划「节点覆盖」与原折叠摘要行 */
+body.sb-tablet-mode .istarry-v5-root .annual-editor-close-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 26px !important;
+  height: 26px !important;
+  border: 1px solid #d8c9b4 !important;
+  border-radius: 7px !important;
+  background: #fffdf9 !important;
+  color: #6b5e53 !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor {
+  margin-top: 12px !important;
+  padding: 0 !important;
+  border: 1.5px solid #e4d7c5 !important;
+  border-radius: 12px !important;
+  background: #fffdf9 !important;
+  overflow: hidden !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor form {
+  padding: 12px 14px 14px !important;
+  margin-top: 0 !important;
+  gap: 10px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor :is(input, textarea) {
+  border: 1px solid var(--glow-input-border) !important;
+  border-radius: 8px !important;
+  padding: 8px 11px !important;
+  font-size: 13px !important;
+  background: var(--glow-input-bg) !important;
+  color: var(--glow-input-ink) !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor :is(input, textarea):focus {
+  border-color: var(--glow-input-focus) !important;
+  box-shadow: 0 0 0 3px var(--glow-input-focus-ring) !important;
+  outline: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.annual-map-v4-actions button, .annual-map-v4-form-actions button) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 960px) {
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor > summary {
+    display: none !important;
+  }
+}
+/* 横屏平板：保留左右分栏，编辑/新建年度目标在视口中上方居中可拖动浮层呈现 */
+@media (orientation: landscape) {
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-filters button {
+    padding: 0 7px !important;
+    font-size: 11.5px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-workspace .annual-map-v4-editor[open] {
+    position: fixed !important;
+    /* 横版平板：整体上移 10px（在 112px 基础上，其它端不受影响） */
+    top: 112px !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    z-index: 9999 !important;
+    width: min(520px, 86vw) !important;
+    max-height: calc(100dvh - 140px) !important;
+    overflow-y: auto !important;
+    padding: 0 !important;
+    background: #fffdf9 !important;
+    border: 1.5px solid #d8c9b4 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 20px rgba(120, 90, 50, 0.08) !important;
+    box-sizing: border-box !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-workspace .annual-map-v4-editor[open] .annual-editor-modal-head {
+    cursor: grab !important;
+    touch-action: none !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-workspace .annual-map-v4-editor[open] .annual-editor-modal-head:active {
+    cursor: grabbing !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-map-v4-workspace .annual-map-v4-editor[open] form {
+    margin-top: 0 !important;
+  }
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor textarea[name="target"] {
+  min-height: 58px !important;
+  height: auto !important;
+  max-height: 120px !important;
+  line-height: 1.5 !important;
+  padding: 8px 11px !important;
+  resize: none !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+
+body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar .plans-tab-btn,
+body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar .plans-tab-capsule {
+  height: 38px !important;
+  min-height: 38px !important;
+  box-sizing: border-box !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  align-items: center !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar .plans-tab-btn {
+  padding: 0 12px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar .plans-tab-capsule {
+  padding: 0 !important;
+  overflow: hidden !important;
+  align-items: stretch !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar .plans-tab-capsule :is(.plans-tab-capsule-lead, .plans-tab-capsule-sub, .plans-tab-capsule-sub > button) {
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-sizing: border-box !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar :is(.plans-tab-btn, .plans-tab-capsule) .plans-tab-badge {
+  font-size: 11px !important;
+  line-height: 1 !important;
+  padding: 2px 6px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar :is(.plans-tab-btn, .plans-tab-capsule, .plans-tab-capsule-lead, .plans-subnav-btn),
+body.sb-tablet-mode .istarry-v5-root .plans-nav-tabs-bar :is(.plans-tab-btn, .plans-tab-capsule, .plans-tab-capsule-lead, .plans-subnav-btn):is(:hover, :active, :focus, :focus-visible, .active, .is-active) {
+  transform: none !important;
+  transition: none !important;
+}
+/* 平板端顶部导航栏：外框、分组与按钮与电脑端 100% 一致，底部留白与顶部对称（不再沿用手机端 60px Tabbar 占位） */
+body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap,
+body.sb-tablet-mode .istarry-v5-root .zhiku-workspace {
+  padding: 16px 20px 16px !important;
+}
+/* 平板端智慧书房外框四角统一圆角（不再底部直角） */
+body.sb-tablet-mode .istarry-v5-root .zhiku-workspace .zhiku-embedded-host.sb-root {
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-nav-pos="top"][data-nav-collapsed="1"] :is(.pixel-nav-center-row, .zhiku-top-nav) {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-nav-pos="top"]:not([data-nav-collapsed="1"]) :is(.pixel-nav-center-row, .zhiku-top-nav) {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 8px 12px !important;
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-nav-pos="top"] .pixel-sky-stage:not(.is-hidden) + .pixel-nav-center-row {
+  margin-top: 8px !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-nav-pos="top"] .zhiku-workspace .wp-page-content {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-nav-pos="top"] :is(.pixel-nav-center-row, .zhiku-top-nav)::-webkit-scrollbar {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-nav-pos="top"] :is(.pixel-nav-center-row, .zhiku-top-nav) > .nav-strip-box {
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  width: max-content !important;
+  margin: 0 auto !important;
+  gap: 10px !important;
+  padding: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-nav-pos="top"] :is(.pixel-nav-center-row, .zhiku-top-nav) .pixel-nav-group {
+  display: inline-flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-nav-pos="top"] :is(.pixel-nav-center-row, .zhiku-top-nav) .pixel-nav-group + .pixel-nav-group {
+  padding-left: 10px !important;
+  border-left: 1px solid var(--glow-border-subtle, #e7ddcb) !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-nav-pos="top"] :is(.pixel-nav-center-row, .zhiku-top-nav) .pixel-nav-group-items {
+  display: inline-flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  width: auto !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-nav-pos="top"] :is(.pixel-nav-center-row, .zhiku-top-nav) .pixel-nav-group.is-closed .pixel-nav-group-items {
+  display: none !important;
+}
+/* 平板端导航栏按钮（侧栏/顶栏/底栏）：点击/悬停/激活彻底禁用缩放变形与字号字重抖动 */
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] :is(.pixel-nav-center-row, .zhiku-top-nav, .pixel-rail-menu, .mobile-bottom-tabbar) :is(.nav-btn, .pixel-nav-group-toggle, .mobile-tab-btn),
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin] :is(.pixel-nav-center-row, .zhiku-top-nav, .pixel-rail-menu, .mobile-bottom-tabbar) :is(.nav-btn, .pixel-nav-group-toggle, .mobile-tab-btn):is(:hover, :active, :focus, :focus-visible, .active, .is-active) {
+  transform: none !important;
+  transition: none !important;
+  filter: none !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin][data-nav-pos="top"] :is(.pixel-nav-center-row, .zhiku-top-nav) :is(.nav-btn, .pixel-nav-group-toggle),
+body.sb-tablet-mode .istarry-v5-root[data-layout][data-skin][data-nav-pos="top"] :is(.pixel-nav-center-row, .zhiku-top-nav) :is(.nav-btn, .pixel-nav-group-toggle):is(:hover, :active, :focus, :focus-visible, .active, .is-active) {
+  box-shadow: none !important;
+}
+
+/* 平板端智囊团顾问席：8 位顾问一屏完整排布不裁切 */
+body.sb-tablet-mode .sb-root .sb-th-entities-row {
+  justify-content: space-between !important;
+  gap: 4px !important;
+  padding: 18px 6px 14px !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+body.sb-tablet-mode .sb-root .sb-th-entities-row > .sb-th-entity {
+  min-width: 0 !important;
+  flex: 1 1 0 !important;
+}
+body.sb-tablet-mode .sb-root .sb-th-entities-row .sb-th-entity-figure {
+  width: 72px !important;
+  height: 80px !important;
+}
+body.sb-tablet-mode .sb-root .sb-th-entities-row .sb-th-medallion-3d {
+  width: 64px !important;
+  height: 64px !important;
+}
+body.sb-tablet-mode .sb-root .sb-th-entities-row .sb-th-entity-name {
+  max-width: 82px !important;
+  font-size: 11.5px !important;
+}
+
+/* 平板端顶部悬浮编辑卡（待办事项 & 周计划，彻底避免键盘遮挡与滚飞） */
+body.sb-tablet-mode .sb-mobile-edit-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  background: rgba(250, 246, 240, 0.22) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  padding: clamp(110px, 18vh, 170px) 16px 16px !important;
+  box-sizing: border-box !important;
+  /* 统一弹窗组件：背景统一模糊 6px */
+  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(6px) !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-sheet {
+  width: 100% !important;
+  max-width: 520px !important;
+  background: var(--glow-modal-bg, #fffdf9) !important;
+  border: 1px solid var(--glow-modal-border, #d8c8b6) !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  box-shadow: var(--glow-modal-shadow, 0 12px 32px rgba(42, 35, 60, 0.14)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 0 0 8px !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--glow-modal-divider, #e6dacb) !important;
+  cursor: grab !important;
+  touch-action: none !important;
+  user-select: none !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-head-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-grip {
+  display: inline-flex !important;
+  align-items: center !important;
+  color: #a69a8b !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-title {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #6b5f52 !important;
+}
+body.sb-tablet-mode .sb-mobile-overdue-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 19px !important;
+  padding: 0 7px !important;
+  border-radius: 999px !important;
+  background: #fce8eb !important;
+  border: 1px solid #e7a5b0 !important;
+  color: #b42b40 !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-x {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 7px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #827668 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-textarea {
+  width: 100% !important;
+  min-height: 64px !important;
+  max-height: 152px !important;
+  padding: 9px 11px !important;
+  border: 1px solid var(--glow-input-border, #d8cdb8) !important;
+  border-radius: 10px !important;
+  background: var(--glow-input-bg, #fdf9f1) !important;
+  color: var(--glow-input-ink, #3a3226) !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.55 !important;
+  resize: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-textarea::placeholder {
+  color: var(--glow-input-placeholder, #a89c86) !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-textarea:focus,
+body.sb-tablet-mode .sb-mobile-edit-textarea:focus-visible {
+  border-color: var(--glow-input-focus, #f59e0b) !important;
+  box-shadow: 0 0 0 3px var(--glow-input-focus-ring, rgba(245, 158, 11, 0.14)) !important;
+}
+body.sb-tablet-mode .sb-tablet-plan-extra {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding-top: 8px !important;
+  border-top: 1px dashed #e6dacb !important;
+}
+body.sb-tablet-mode .sb-tablet-plan-time-row,
+body.sb-tablet-mode .sb-tablet-goal-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+body.sb-tablet-mode .sb-tablet-plan-label {
+  flex: 0 0 auto !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #6b5f52 !important;
+}
+body.sb-tablet-mode .sb-tablet-plan-time-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  border: 1px solid #dfd2c0 !important;
+  border-radius: 7px !important;
+  background: #faf6ee !important;
+  color: #1f1b2e !important;
+  font-size: 13px !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .sb-tablet-goal-chips {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 6px !important;
+  padding-bottom: 2px !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+body.sb-tablet-mode .sb-tablet-goal-chips::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+body.sb-tablet-mode .sb-tablet-goal-chip {
+  flex: 0 0 auto !important;
+  max-width: 176px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 7px !important;
+  border: 1px solid #dfd2c0 !important;
+  background: #faf5ec !important;
+  color: #4b4238 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .sb-tablet-goal-chip.is-slash {
+  width: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+body.sb-tablet-mode .sb-tablet-goal-chip-text {
+  display: block !important;
+  max-width: 152px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  text-align: left !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-bar.is-week-plan {
+  justify-content: flex-end !important;
+}
+body.sb-tablet-mode .sb-tablet-goal-chip.is-active {
+  background: #eff6ff !important;
+  border-color: #60a5fa !important;
+  color: #1d4ed8 !important;
+  font-weight: 700 !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding-top: 8px !important;
+  background: transparent !important;
+  border-top: 1px solid var(--glow-modal-divider, #e6dacb) !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-dates {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+body.sb-tablet-mode .sb-mobile-date-chip,
+body.sb-tablet-mode .sb-mobile-cal-icon-btn,
+body.sb-tablet-mode .sb-mobile-edit-copy-ico,
+body.sb-tablet-mode .sb-mobile-edit-save-ico {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  border-radius: 7px !important;
+  border: 1px solid #e6dacb !important;
+  background: #faf5ec !important;
+  color: #5c5146 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .sb-mobile-date-chip {
+  padding: 0 10px !important;
+}
+body.sb-tablet-mode .sb-mobile-date-chip.is-today.is-active {
+  background: #f8d8dd !important;
+  border-color: #d98292 !important;
+  color: #8c283a !important;
+}
+body.sb-tablet-mode .sb-mobile-date-chip.is-tomorrow.is-active {
+  background: #f7e2cc !important;
+  border-color: #d89b62 !important;
+  color: #8a4814 !important;
+}
+body.sb-tablet-mode .sb-mobile-date-chip.is-pending.is-active {
+  background: #e4f0fb !important;
+  border-color: #85b2de !important;
+  color: #285a8c !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-icon-btn,
+body.sb-tablet-mode .sb-mobile-edit-copy-ico,
+body.sb-tablet-mode .sb-mobile-edit-save-ico {
+  width: 32px !important;
+  padding: 0 !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-icon-btn.is-custom {
+  width: auto !important;
+  padding: 0 9px !important;
+  gap: 5px !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-save-ico {
+  background: #2e2640 !important;
+  border-color: #2e2640 !important;
+  color: #fffdf9 !important;
+}
+body.sb-tablet-mode .sb-mobile-edit-right-acts {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+body.sb-tablet-mode .sb-mobile-mini-cal {
+  padding: 10px !important;
+  border-radius: 12px !important;
+  border: 1px solid #e9dfd1 !important;
+  background: #faf6ee !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-ym {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #2e2640 !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-nav {
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: 1px solid #e5d8c8 !important;
+  border-radius: 8px !important;
+  background: #fffdf9 !important;
+  color: #5c5146 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-weekdays,
+body.sb-tablet-mode .sb-mobile-cal-grid {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 3px !important;
+  text-align: center !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-weekdays {
+  font-size: 11px !important;
+  color: #948778 !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-day {
+  height: 32px !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #2e2640 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-day.is-muted {
+  color: #bfb3a4 !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-day.is-today:not(.is-selected) {
+  background: #f8e4e7 !important;
+  border-color: #dfa0ab !important;
+  color: #8c283a !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-day.is-selected {
+  background: #2e2640 !important;
+  color: #fffdf9 !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-foot {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding-top: 6px !important;
+  border-top: 1px solid #ebe1d3 !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-link {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 2px 6px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #8c7e6e !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .sb-mobile-cal-link.is-today-btn {
+  color: #c45626 !important;
+}
+
+/* 平板：年计划「拆解到月计划」弹窗宽度缩减 10%（820 → 738），与其它弹窗统一视口居中 */
+body.sb-tablet-mode .decompose-portal .decompose-modal,
+body.sb-tablet-mode #riyue-decompose-portal .decompose-modal {
+  max-width: min(92vw, 738px) !important;
+}
+
+/* 拆解到月计划弹窗的背景模糊由 modal-shell 统一处理（见 workbench.css 末尾「统一弹窗组件 · ① 背景统一模糊」） */
+
+/* 平板：计划管理顶部导航栏不再用旧版纯黄/黑框覆盖，直接沿用已封版 glowButton 暖金渐变规范 */
+
+/* ============================================================================
+   平板横版：月计划 / 周计划弹窗整体上移 10px
+   ----------------------------------------------------------------------------
+   · 月计划：overlay 是 flex 居中，改用负 margin-bottom（-20px → 视觉上移 10px），
+     不用 transform，避免给内部 fixed 的日期浮层造出新的包含块。
+   · 周计划 / 待办编辑卡：backdrop 的 padding-top 减 10px。
+   ============================================================================ */
+@media (orientation: landscape) {
+  body.sb-tablet-mode .istarry-v5-root .month-goal-modal-overlay .month-goal-modal {
+    margin-bottom: 20px !important;
+  }
+  body.sb-tablet-mode .sb-mobile-edit-backdrop {
+    padding-top: calc(clamp(110px, 18vh, 170px) - 10px) !important;
+  }
+}
+
+/* ============================================================================
+   平板（横版 + 竖版都算）：灵感「新建 / 编辑」弹窗整体下移 10px
+   ----------------------------------------------------------------------------
+   平板下 backdrop 是 flex + align-items:flex-start（不是桌面那套 grid 居中），
+   弹窗是相对定位、由 padding-top 顶着，所以 margin-top 就是实际下移量，直接写 10px。
+   ============================================================================ */
+body.sb-tablet-mode .istarry-v5-root .capture-modal-backdrop .capture-modal {
+  margin-top: 10px !important;
+}
+
+/* ============================================================================
+   统一「待办编辑卡」皮肤（来源：.sb-mobile-edit-sheet · 编辑待办）
+   ----------------------------------------------------------------------------
+   参照卡参数：#fffdf9 底 + 1.5px #2e2640 描边 + 圆角 16 + 0 18px 40px 投影，
+   内边距 14/16、行距 10；头部「⠿ 标题 …… ×」一行；底栏右侧「取消 / 深色确认」。
+   套用对象（用户指定）：① 年计划「新建目标 / 编辑目标」 ② 创作空间「＋新建」。
+   位置沿用各自已调好的值（不做位移，避免破坏之前逐个 10px 的对齐）。
+   ============================================================================ */
+
+/* ① 年计划：新建 / 编辑年度目标（统一对齐 glowModal 暖浅细边与柔虚化遮罩） */
+body.sb-tablet-mode .istarry-v5-root .annual-editor-backdrop {
+  background: rgba(250, 246, 240, 0.22) !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor[open][data-modal-editor="1"] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 14px 16px !important;
+  background: var(--glow-modal-bg, #fffdf9) !important;
+  border: 1px solid var(--glow-modal-border, #d8c8b6) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--glow-modal-shadow, 0 12px 32px rgba(42, 35, 60, 0.14)) !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-editor-modal-head {
+  position: relative !important;
+  padding: 0 0 2px !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  color: #6b5f52 !important;
+  cursor: default !important;
+  touch-action: auto !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-editor-modal-head::before {
+  content: none !important;
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-editor-drag-grip {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-editor-close-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #827668 !important;
+  font-size: 17px !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor[open][data-modal-editor="1"] form {
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 10px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor :is(input, textarea) {
+  border: 1px solid var(--glow-input-border, #d8cdb8) !important;
+  border-radius: 9px !important;
+  background: var(--glow-input-bg, #fdf9f1) !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor :is(input, textarea):focus,
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-editor :is(input, textarea):focus-visible {
+  border-color: var(--glow-input-focus, #f59e0b) !important;
+  box-shadow: 0 0 0 3px var(--glow-input-focus-ring, rgba(245, 158, 11, 0.14)) !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-form-actions {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 10px 0 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border-top: 1px solid var(--glow-modal-divider, #e6dacb) !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-form-actions button {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-form-actions button[data-cancel-edit-year-plan] {
+  background: var(--glow-input-bg, #fdf9f1) !important;
+  border: 1px solid var(--glow-modal-border, #d8c8b6) !important;
+  color: var(--glow-modal-ink, #3a3226) !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-map-v4-form-actions .annual-map-v4-submit {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ② 创作空间「＋新建」/ 灵感「新建·编辑」（统一对齐 glowModal 暖浅细边与柔虚化遮罩） */
+body.sb-tablet-mode .istarry-v5-root .capture-modal-backdrop {
+  background: rgba(250, 246, 240, 0.22) !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal {
+  padding: 14px 16px !important;
+  background: var(--glow-modal-bg, #fffdf9) !important;
+  border: 1px solid var(--glow-modal-border, #d8c8b6) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--glow-modal-shadow, 0 12px 32px rgba(42, 35, 60, 0.14)) !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-header {
+  position: relative !important;
+  padding: 0 0 2px !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  gap: 8px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-header::before {
+  content: none !important;
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-header-icon,
+body.sb-tablet-mode .istarry-v5-root .capture-modal-subtitle,
+body.sb-tablet-mode .istarry-v5-root .capture-modal-drag-pill {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-heading-text h3 {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  color: #6b5f52 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-close-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #827668 !important;
+  font-size: 17px !important;
+  box-shadow: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-body {
+  padding: 4px 0 2px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-footer {
+  padding: 8px 0 0 !important;
+  border-top: 0 !important;
+  background: transparent !important;
+}
+/* 头部：⠿ + 标题紧贴左对齐，关闭按钮靠右（照抄待办卡的一行头） */
+body.sb-tablet-mode .istarry-v5-root .capture-modal-header {
+  justify-content: flex-start !important;
+  align-items: center !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-header-right {
+  margin-left: auto !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-header-left {
+  flex: 0 0 auto !important;
+  text-align: left !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-heading-text {
+  text-align: left !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-heading-text h3 {
+  text-align: left !important;
+}
+
+/* 年目标头部同样改成「⠿ + 标题」靠左，右侧 × 顶到最右 */
+body.sb-tablet-mode .istarry-v5-root .annual-editor-modal-head {
+  justify-content: flex-start !important;
+  align-items: center !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-editor-head-actions {
+  margin-left: auto !important;
+}
+
+/* ============================================================================
+   平板端：年目标弹窗（新建 / 编辑）搬到 .istarry-v5-root 这一层之后的位置与层级
+   ----------------------------------------------------------------------------
+   为什么搬：遮罩原来埋在 #main > … > .annual-map-v4-workspace 里（这层还带
+   overflow:hidden + 圆角），position:fixed 被这层关住 —— 顶栏、侧栏一点没糊，
+   遮罩只盖住弹窗那块，弹窗下面还露出原色底带（用户标红的那一条）。
+   「编辑待办」(.sb-mobile-edit-sheet) 是 target:document.body 挂到 body 上的，
+   所以它能铺满整屏。这里让年目标弹窗做同样的事（挂在 rootEl 下）。
+   搬到根部后，原来那条 `… .annual-map-v4-workspace .annual-map-v4-editor[open]`
+   选择器不再命中，所以位置/宽度在这里按原数值补回来，横版 top:112px 保持不动。
+   ============================================================================ */
+body.sb-tablet-mode .istarry-v5-root .annual-editor-portal {
+  display: contents !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-editor-portal .annual-editor-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10000 !important;
+  background: rgba(250, 246, 240, 0.22) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(6px) !important;
+}
+body.sb-tablet-mode .istarry-v5-root .annual-editor-portal .annual-map-v4-editor[open][data-modal-editor="1"] {
+  position: fixed !important;
+  /* 竖版：此前上移过 50px（-15），位置偏高；用户要求统一下移 50px，回到 clamp+35 */
+  top: calc(clamp(56px, 9vh, 110px) + 35px) !important;
+  left: var(--modal-center-dx, 0px) !important;
+  right: calc(-1 * var(--modal-center-dx, 0px)) !important;
+  margin: 0 auto !important;
+  z-index: 10001 !important;
+  width: min(520px, calc(100vw - 28px)) !important;
+  /* 下移 50px 后同步抬高上边界，避免底部溢出被裁 */
+  max-height: calc(100dvh - 210px) !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+@media (orientation: landscape) {
+  body.sb-tablet-mode .istarry-v5-root .annual-editor-portal .annual-map-v4-editor[open][data-modal-editor="1"] {
+    top: 112px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: min(560px, 82vw) !important;
+    max-height: min(68dvh, 460px) !important;
+  }
+  /* 严格遵循 glowModal 三段纵向结构（body + foot），彻底修复旧三列 grid 把输入框挤成窄条的问题 */
+  body.sb-tablet-mode .istarry-v5-root .annual-editor-portal .annual-map-v4-editor[open][data-modal-editor="1"] form {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-editor-portal .annual-map-v4-editor[open][data-modal-editor="1"] .annual-editor-body {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .annual-editor-portal .annual-map-v4-form-actions {
+    padding-top: 10px !important;
+    border-top: 1px solid var(--glow-modal-divider, #e6dacb) !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+  }
+}
+
+/* 手稿库「上一篇 / 下一篇」：平板端 30px，兼顾触屏手指与标题行高度 */
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-studio :is(.capture-studio-list-head, .studio-editor-head) .studio-nav-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+}
+/* 平板横竖版列表头都可见，稿纸头部那组保持隐藏，避免重复 */
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-studio .studio-editor-nav {
+  display: inline-flex !important;
+  order: 2;
+  margin-left: auto !important;
+  margin-right: 8px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-page.is-studio-page .studio-editor-head .studio-editor-head-right {
+  order: 3;
+  margin-left: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-studio .capture-studio-list-head .studio-list-nav {
+  display: none !important;
+}
+
+/* 平板端 · .glow-checkbox 触控热区扩大（不改变视觉方框大小，同时彻底清除 Obsidian 原生 :checked::after 黑对勾） */
+body.sb-tablet-mode .istarry-v5-root[data-skin] .glow-checkbox {
+  position: relative !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin] .glow-checkbox::after,
+body.sb-tablet-mode .istarry-v5-root[data-skin] input[type="checkbox"].glow-checkbox:checked::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: -9px !important;
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* 平板端 · 手稿库卡片左下角 ⋯ 按钮柔和常显 + ≥38px 触控热区 */
+body.sb-tablet-mode .istarry-v5-root .capture-studio-item .studio-item-more-btn.gradient-glow-btn {
+  position: relative !important;
+  opacity: 0.85 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-studio-item .studio-item-more-btn.gradient-glow-btn::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -8px !important;
+}
+
+/* 平板端 · 手稿卡片去黑角 + 创作空间富文本格式栏单行横向滑动与滚动吸顶（暖纸三皮肤底色） */
+body.sb-tablet-mode .istarry-v5-root .capture-studio-item,
+body.sb-tablet-mode .istarry-v5-root .capture-studio-item:focus,
+body.sb-tablet-mode .istarry-v5-root .capture-studio-item:focus-visible,
+body.sb-tablet-mode .istarry-v5-root .capture-studio-item:active {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+  background-clip: padding-box !important;
+  overflow: hidden !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* 平板端 · 创作空间正文显式放行原生文本选择与选区手柄 + 解除祖先 overflow 阻断，确保格式栏滚动吸顶 */
+body.sb-tablet-mode .istarry-v5-root .studio-paper-title,
+body.sb-tablet-mode .istarry-v5-root .studio-paper-body,
+body.sb-tablet-mode .istarry-v5-root .studio-live-editor,
+body.sb-tablet-mode .istarry-v5-root .studio-live-editor * {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  -webkit-touch-callout: default !important;
+  touch-action: auto !important;
+}
+body.sb-tablet-mode .istarry-v5-root .pixel-capture-card,
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap,
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-page,
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-workspace,
+body.sb-tablet-mode .istarry-v5-root[data-skin] .wp-capture-wrap .capture-studio,
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-studio,
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .capture-studio-editor,
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .studio-manuscript-paper,
+body.sb-tablet-mode .istarry-v5-root .wp-capture-wrap .studio-body-field {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+/* 平板端（横竖屏通吃，不按 max-width:960px 截断）：确保编辑列与稿纸 min-width:0 不被内部撑宽 */
+body.sb-tablet-mode .istarry-v5-root .capture-studio,
+body.sb-tablet-mode .istarry-v5-root .capture-studio-editor,
+body.sb-tablet-mode .istarry-v5-root .studio-manuscript-paper,
+body.sb-tablet-mode .istarry-v5-root .studio-body-field {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-toolbar-sticky-sentinel {
+  width: 100% !important;
+  height: 0;
+  pointer-events: none !important;
+}
+/* 平板端：纯 CSS 原生 position:sticky（top:8px），完整多行 100% 不透明暖橙框，零 JS 切定位顿挫 */
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar {
+  position: sticky !important;
+  top: 8px !important;
+  z-index: 40 !important;
+  display: grid !important;
+  grid-template-columns: repeat(13, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  gap: 4px !important;
+  overflow: visible !important;
+  padding: 6px 8px !important;
+  margin: 8px 0 10px !important;
+  background: var(--studio-tb-bg, #FFF1DE) !important;
+  border: 1px solid var(--studio-tb-border, rgba(232, 118, 34, 0.44)) !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  transition: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar.is-sticky-pinned {
+  box-shadow: var(--studio-tb-shadow, 0 6px 18px rgba(217, 119, 6, 0.14)) !important;
+}
+/* 平板端「收起键盘」按钮：非吸顶与吸顶共用 13 列网格，固定落在第 2 行第 13 列（与第 1 行最后一个图标正下方严格垂直对齐） */
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar button.studio-tool-btn.studio-hide-kb-btn {
+  display: inline-flex !important;
+  grid-column: 13 !important;
+  grid-row: 2 !important;
+  justify-self: center !important;
+  margin-left: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar button.studio-tool-btn.studio-hide-kb-btn,
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar button.studio-tool-btn.studio-hide-kb-btn:hover,
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar button.studio-tool-btn.studio-hide-kb-btn:active,
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar button.studio-tool-btn.studio-hide-kb-btn:focus,
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar button.studio-tool-btn.studio-hide-kb-btn:focus-visible,
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar button.studio-tool-btn.studio-hide-kb-btn.is-active {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--studio-kb-color, #C84E0E) !important;
+  border: 1px solid transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar button.studio-tool-btn.studio-hide-kb-btn:active {
+  opacity: 0.72 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar::-webkit-scrollbar {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar > *,
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar button,
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar .studio-tool-group {
+  flex-shrink: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .studio-markdown-toolbar .studio-tool-group {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+/* 平板端：拆解弹窗与月目标弹窗居中自适应尺寸（适配 11 寸 iPad，高度适中且与其它弹窗同心居中） */
+body.sb-tablet-mode #riyue-decompose-portal.decompose-portal {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px) !important;
+}
+body.sb-tablet-mode #riyue-decompose-portal .decompose-modal {
+  max-width: min(740px, calc(100vw - 32px)) !important;
+  height: min(72dvh, 580px) !important;
+  max-height: min(72dvh, 580px) !important;
+}
+body.sb-tablet-mode #riyue-decompose-portal .decompose-modal .decompose-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+body.sb-tablet-mode #riyue-decompose-portal .decompose-source {
+  flex: 0 0 auto !important;
+}
+body.sb-tablet-mode #riyue-decompose-portal .dc-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 16px !important;
+  flex: 0 0 auto !important;
+}
+@media (max-width: 900px) {
+  body.sb-tablet-mode #riyue-decompose-portal .dc-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+}
+body.sb-tablet-mode #riyue-decompose-portal .decompose-modal .decompose-foot {
+  padding: 7px 14px 9px !important;
+  background: transparent !important;
+}
+body.sb-tablet-mode.sb-kb-open #riyue-decompose-portal.decompose-portal {
+  align-items: flex-start !important;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px) !important;
+  padding-bottom: 12px !important;
+}
+body.sb-tablet-mode.sb-kb-open #riyue-decompose-portal .decompose-modal {
+  height: calc(var(--sb-decompose-visible-h, 52vh) - env(safe-area-inset-top, 0px) - 28px) !important;
+  max-height: calc(var(--sb-decompose-visible-h, 52vh) - env(safe-area-inset-top, 0px) - 28px) !important;
+}
+body.sb-tablet-mode.sb-kb-open #riyue-decompose-portal .decompose-modal .decompose-body {
+  padding-bottom: 16px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .month-goal-modal {
+  width: min(520px, calc(100vw - 32px)) !important;
+  max-width: calc(100vw - 32px) !important;
+  height: auto !important;
+  max-height: 84dvh !important;
+}
+/* 平板端周计划 / 单日聚焦：沿用单一大框 + 1px 可拖拽分界线（仅微调左侧内边距） */
+body.sb-tablet-mode .istarry-v5-root[data-skin] .week-desk-v4-side {
+  padding: 10px 10px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+/* 平板端统一所有弹窗高度与垂直弹出位置（以新建/编辑年计划 top:112px · max-height:calc(100dvh - 140px) 为唯一基准） */
+body.sb-tablet-mode .istarry-v5-root .capture-modal-backdrop,
+body.sb-tablet-mode .istarry-v5-root .month-goal-modal-overlay,
+body.sb-tablet-mode #riyue-decompose-portal.decompose-portal,
+body.sb-tablet-mode .sb-mobile-edit-backdrop,
+body.sb-tablet-mode .week-overview-portal,
+body.sb-tablet-mode .riyue-retro-confirm-overlay,
+body.sb-tablet-mode .trash-notice-modal-overlay {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding: 112px 16px 28px !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .istarry-v5-root .capture-modal-backdrop .capture-modal,
+body.sb-tablet-mode .istarry-v5-root .month-goal-modal-overlay .month-goal-modal,
+body.sb-tablet-mode #riyue-decompose-portal .decompose-modal,
+body.sb-tablet-mode .sb-mobile-edit-backdrop .sb-mobile-edit-sheet,
+body.sb-tablet-mode .week-overview-portal .week-overview-modal,
+body.sb-tablet-mode .riyue-retro-confirm-overlay .riyue-retro-confirm-card,
+body.sb-tablet-mode .trash-notice-modal-overlay .trash-notice-modal {
+  margin: 0 auto !important;
+  height: auto !important;
+  max-height: calc(100dvh - 140px) !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* 平板端 · 彻底隐藏所有弹窗拖动图标与提示标签，并禁用拖拽手势 */
+body.sb-tablet-mode .istarry-v5-root .sky-drag-tag,
+body.sb-tablet-mode .istarry-v5-root .annual-editor-drag-grip,
+body.sb-tablet-mode .istarry-v5-root .capture-modal-drag-pill,
+body.sb-tablet-mode .sb-mobile-edit-grip {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root [data-drag-handle],
+body.sb-tablet-mode .istarry-v5-root [data-capture-modal-drag-handle],
+body.sb-tablet-mode .istarry-v5-root [data-annual-drag-handle],
+body.sb-tablet-mode .istarry-v5-root [data-sky-station-drag-header],
+body.sb-tablet-mode .sb-mobile-edit-head {
+  cursor: default !important;
+  touch-action: auto !important;
+}
+
+/* 平板端 · 周计划「全览」弹窗整体缩减约 10%（外框宽高与内部间距字号同步等比收紧） */
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .week-overview-modal {
+  width: min(1044px, 86vw) !important;
+  max-width: 86vw !important;
+  max-height: calc(88dvh - 140px) !important;
+  border-radius: 13px !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .week-overview-modal.is-compact {
+  width: min(648px, 82vw) !important;
+  max-width: 82vw !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .week-overview-head {
+  padding: 11px 16px !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .week-overview-title-row h3 {
+  font-size: 15.5px !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .week-overview-range,
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .week-overview-summary {
+  font-size: 11.5px !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .week-overview-body {
+  padding: 12px 16px 15px !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .week-overview-grid {
+  gap: 10px !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .wov-day-col {
+  padding: 9px 11px !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .wov-day-label {
+  font-size: 13px !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .wov-day-date,
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .wov-item-meta,
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .wov-item-time {
+  font-size: 11px !important;
+}
+body.sb-tablet-mode .istarry-v5-root[data-skin].week-overview-portal .wov-item-title {
+  font-size: 12.5px !important;
+}
+
+/* 平板端出勤统计表：显示「多选样式 / 设置样式」按钮、优化触控长按防系统气泡 */
+body.sb-tablet-mode .istarry-v5-root .att-tablet-only-btn {
+  display: inline-flex !important;
+}
+body.sb-tablet-mode .istarry-v5-root .att-tablet-only-btn.att-tablet-style-btn {
+  display: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .att-tablet-only-btn.is-active + .att-tablet-style-btn {
+  display: inline-flex !important;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  font-size: 12.5px;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-page,
+body.sb-tablet-mode .istarry-v5-root .attendance-sheet-card {
+  overscroll-behavior-x: none !important;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-sheet-card {
+  overflow: clip !important;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+body.sb-tablet-mode .istarry-v5-root:not(.zhiku-active) .attendance-table-scroll {
+  overscroll-behavior-x: none !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: auto !important;
+  touch-action: pan-x pan-y;
+  border-radius: 11px !important;
+  padding-bottom: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root:not(.zhiku-active) .attendance-table-scroll.is-header-frozen {
+  max-height: calc(100vh - 118px);
+}
+/* 平板端紧凑表头与单元格留白：收紧横向外边距，保底容纳 3 个中文字不换行，超过 3 字再折行 */
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table thead th {
+  padding: 5px 4px;
+  font-size: 12px;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-th-edit-btn {
+  padding: 1px 2px;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table td {
+  padding: 4px 4px;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-col-index,
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-td-index,
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-colgroup-index {
+  width: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  padding: 4px 2px;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .is-sticky-first {
+  left: 32px;
+  min-width: 58px;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-td.is-text-cell {
+  min-width: 58px;
+  padding: 2px 3px;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-text-cell-btn {
+  padding: 2px 3px;
+  min-height: 26px;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-text-cell-val {
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.32;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-td.is-status-cell {
+  min-width: 64px;
+  padding: 3px 2px;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-col-ops,
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-td-ops,
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-foot-ops,
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-colgroup-ops {
+  position: static !important;
+  right: auto !important;
+  width: 34px;
+  min-width: 34px;
+  max-width: 34px;
+  padding: 0 !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-row-del-btn {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  font-size: 15px !important;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-col-rate,
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-td-rate,
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-td-foot.is-rate-foot,
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-colgroup-rate {
+  position: static !important;
+  right: auto !important;
+  box-shadow: none !important;
+  width: 56px;
+  min-width: 56px;
+  max-width: 56px;
+  padding: 3px 2px;
+}
+body.sb-tablet-mode .istarry-v5-root .attendance-excel-table .att-td-rate .glow-tag {
+  padding: 0 5px !important;
+  font-size: 11px !important;
+}
+body.sb-tablet-mode .att-context-menu button.att-ctx-item {
+  min-height: 36px !important;
+  padding: 8px 12px !important;
+  font-size: 13.5px !important;
+}
+body.sb-tablet-mode .att-context-menu button.att-ctx-swatch {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  min-height: 22px !important;
+}
+body.sb-tablet-mode .att-context-menu button.att-ctx-align-btn,
+body.sb-tablet-mode .att-context-menu button.att-ctx-fmt-btn {
+  width: 34px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+}
+
+/* 平板端：计划管理「四象限」触控适配 */
+body.sb-tablet-mode .istarry-v5-root .quadrant-matrix-grid {
+  gap: 12px;
+}
+body.sb-tablet-mode .istarry-v5-root .quadrant-card {
+  padding: 10px 11px;
+}
+body.sb-tablet-mode .istarry-v5-root .quadrant-card-actions {
+  opacity: 0.92;
+  gap: 4px;
+}
+body.sb-tablet-mode .istarry-v5-root .quadrant-card-action-btn {
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+}
+
+/* 工作台首页 · 智慧书房强化书架卡（平板端专属适配：严格 3 行不裁切 + 禁止横向溢出） */
+body.sb-tablet-mode .istarry-v5-root .home-study-card {
+  padding: 14px !important;
+  gap: 10px;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .istarry-v5-root .home-study-book-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+body.sb-tablet-mode .istarry-v5-root .home-study-body {
+  max-height: 214px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+}
+body.sb-tablet-mode .istarry-v5-root :is(.home-study-hero, .home-study-recent-row, .home-study-note-item) {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* 平板竖屏：切换到「随手记账」时，下方不展示其他模块，独立为完整融合记账专属页面 */
+@media (max-width: 960px) {
+  body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .workbench-layout.is-finance-exclusive .home-daily-quote-card,
+  body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .workbench-layout.is-finance-exclusive .home-study-card,
+  body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .workbench-layout.is-finance-exclusive .altar-slab,
+  body.sb-tablet-mode .istarry-v5-root .pixel-flow-wrap .workbench-layout.is-finance-exclusive .workbench-heatmap-slab,
+  body.sb-tablet-mode .istarry-v5-root .home-finance-slab {
+    display: none !important;
+  }
+  body.sb-tablet-mode .istarry-v5-root .finance-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  body.sb-tablet-mode .istarry-v5-root .finance-accounts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body.sb-tablet-mode .istarry-v5-root .finance-charts-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+/* 平板触屏端：隐藏卡片去边框与浮动 */
+body.sb-tablet-mode .istarry-v5-root .is-hidden-card,
+body.sb-tablet-mode .istarry-v5-root .is-hidden-card:hover,
+body.sb-tablet-mode .istarry-v5-root .is-hidden-card:active,
+body.sb-tablet-mode .istarry-v5-root .is-hidden-card:focus {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* ==================== 平板端智慧书房 · 单书阅读/学习页（竖版 & 横版统一修复） ====================
+   修复两类问题：
+   1. 竖版（<=960px）外层未锁视口高度导致整页滚动，工具栏/头卡/目录一起滚走并在左侧留下大片空白；
+   2. 横版（>=961px）头卡 sticky 浮在滚动容器上导致正文滚入头卡下方缝隙被半截裁切，且目录 100vh-235px 溢出底部被截断。
+   方案：在平板端书籍模式下统一锁定视口高度链，将阅读/学习主区改为「固定头卡 + 下方独立滚动的左目录/右正文」三区布局。 */
+body.sb-tablet-mode .istarry-v5-root:has(.sb-root.sb-book-mode) #main {
+  overflow: hidden !important;
+}
+body.sb-tablet-mode .istarry-v5-root .zhiku-workspace:has(.sb-root.sb-book-mode) {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 12px 16px 14px !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .istarry-v5-root .zhiku-workspace:has(.sb-root.sb-book-mode) > .wp-body {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .zhiku-workspace:has(.sb-root.sb-book-mode) .wp-page-content {
+  flex: 1 1 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+body.sb-tablet-mode .istarry-v5-root .zhiku-embedded-host.sb-root.sb-book-mode {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content.sb-content-book {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 0 20px 14px !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content.sb-content-book > .sb-book-toolbar {
+  flex: 0 0 auto !important;
+  margin-bottom: 10px !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content.sb-content-book > .sb-book-space {
+  flex: 1 1 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  align-items: stretch !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-space > .sb-book-sidebar {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-space > .sb-book-main {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  padding-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 阅读原著 & 重点知识：固定头卡 + 下方左目录/右正文各自独立滚动，杜绝正文穿透头卡被裁切与目录底边溢出 */
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-space > .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding-right: 0 !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) > .sb-detail-head.sb-book-study-head {
+  position: static !important;
+  top: auto !important;
+  flex: 0 0 auto !important;
+  margin: 0 0 12px 0 !important;
+  z-index: 2 !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) > .sb-detail-body {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-reading-layout .sb-reader {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-reading-layout .sb-reader-cols.sb-reader-with-directory,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-learning-layout .sb-ch-layout {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  align-items: stretch !important;
+  margin-top: 0 !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) .sb-book-directory {
+  position: static !important;
+  top: auto !important;
+  margin: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) .sb-book-directory > summary {
+  flex: 0 0 auto !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) .sb-book-chapter-list {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  padding-bottom: 6px !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-reading-layout .sb-reader-cols.sb-reader-with-directory.dir-collapsed,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-learning-layout .sb-ch-layout.dir-collapsed {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-reading-layout .sb-reader-cols.sb-reader-with-directory.dir-collapsed > .sb-book-directory,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-learning-layout .sb-ch-layout.dir-collapsed > .sb-book-directory {
+  display: none !important;
+}
+/* 平板端目录折叠后：隐藏原左侧占位按钮，改由头卡工具栏「目录」按钮重新展开，正文左右完全对称 */
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) button.sb-dir-reopen {
+  display: none !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-main.sb-dir-is-collapsed .sb-reading-header-tools button.sb-tablet-dir-reopen {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-reading-layout .sb-reader-with-directory > .sb-reader-body,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-learning-layout .sb-ch-layout > .sb-ch-panel {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  box-sizing: border-box !important;
+  padding: 2px 14px 48px 6px !important;
+}
+/* 折叠目录时，正文左右内边距完全对称，且内部文本按黄金阅读行宽（约 32-34 字/行）居中 */
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-reading-layout .sb-reader-with-directory.dir-collapsed > .sb-reader-body,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-learning-layout .sb-ch-layout.dir-collapsed > .sb-ch-panel {
+  padding: 2px 24px 48px 24px !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-reading-layout .sb-reader-with-directory.dir-collapsed > .sb-reader-body > *,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-reader-with-directory > .sb-reader-body > * {
+  max-width: min(100%, 34em) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* 平板竖屏（<=960px）：收窄目录列与边距，为正文留出更宽敞舒适的阅读行宽 */
+@media (max-width: 960px) {
+  body.sb-tablet-mode .istarry-v5-root .zhiku-workspace:has(.sb-root.sb-book-mode) {
+    padding: 10px 12px 12px !important;
+  }
+  body.sb-tablet-mode .sb-root.sb-book-mode .sb-content.sb-content-book {
+    padding: 0 14px 12px !important;
+  }
+  body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) > .sb-detail-head.sb-book-study-head {
+    padding: 10px 14px 8px !important;
+    margin: 0 0 10px 0 !important;
+  }
+  body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) > .sb-detail-head.sb-book-study-head .sb-header-progressline {
+    flex: 0 0 calc(100% + 28px) !important;
+    width: calc(100% + 28px) !important;
+    margin: 2px -14px -8px !important;
+  }
+  body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-reading-layout .sb-reader-cols.sb-reader-with-directory:not(.dir-collapsed),
+  body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-learning-layout .sb-ch-layout:not(.dir-collapsed) {
+    grid-template-columns: 188px minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+  body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-reading-layout .sb-reader-with-directory > .sb-reader-body,
+  body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-learning-layout .sb-ch-layout > .sb-ch-panel {
+    padding: 2px 10px 44px 4px !important;
+  }
+  body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-reading-layout .sb-reader-with-directory.dir-collapsed > .sb-reader-body,
+  body.sb-tablet-mode .sb-root.sb-book-mode .sb-book-learning-layout .sb-ch-layout.dir-collapsed > .sb-ch-panel {
+    padding: 2px 18px 44px 18px !important;
+  }
+}
+
+/* 沉浸式阅读（横/竖屏统一）：彻底隐藏顶栏/头卡/侧栏/目录，单列居中舒适阅读，轻点屏幕底部唤出微信读书式控制条 */
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive > .sb-book-toolbar,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-detail-head,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-book-sidebar,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-book-directory,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-ch-toc,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-dir-reopen {
+  display: none !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) .sb-reader-cols.sb-reader-with-directory,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-book-main:is(.sb-book-reading-layout, .sb-book-learning-layout) .sb-reader-cols.sb-reader-with-directory:not(.dir-collapsed),
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-book-learning-layout .sb-ch-layout,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-book-learning-layout .sb-ch-layout:not(.dir-collapsed) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-reader-with-directory > .sb-reader-body,
+body.sb-tablet-mode .sb-root.sb-book-mode .sb-content-book.sb-book-immersive .sb-ch-layout > .sb-ch-panel {
+  padding: 20px 28px 64px 28px !important;
+}
+
+/* 平板端沉浸式微信读书浮层 HUD（参考手机端样式：非沉浸态隐藏，沉浸态轻点屏幕底部浮现，滚动自动收起） */
+body.sb-tablet-mode .sb-root .sb-content-book:not(.sb-book-immersive) .sb-mobile-read-hud {
+  display: none !important;
+}
+body.sb-tablet-mode .sb-root .sb-content-book.sb-book-immersive .sb-mobile-read-hud {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 24px !important;
+  width: min(520px, calc(100vw - 36px)) !important;
+  z-index: 970 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 12px 14px !important;
+  background: color-mix(in srgb, var(--sb-bg, #f7efe2) 96%, var(--sb-card, #fffdf9) 4%) !important;
+  border: 1.2px solid color-mix(in srgb, var(--sb-line, #d9cbb8) 90%, var(--sb-accent, #c47a5a) 10%) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 28px rgba(42, 35, 60, 0.16) !important;
+  opacity: 0 !important;
+  transform: translate3d(-50%, 14px, 0) !important;
+  will-change: opacity, transform !important;
+  pointer-events: none !important;
+  touch-action: manipulation !important;
+  transition: opacity 0.16s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+body.sb-tablet-mode .sb-root .sb-content-book.sb-book-immersive .sb-mobile-read-hud.is-visible {
+  opacity: 1 !important;
+  transform: translate3d(-50%, 0, 0) !important;
+  pointer-events: auto !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-prog-info {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-prog-text {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #5c5146 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-prog-track {
+  width: 100% !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(180, 83, 9, 0.14) !important;
+  overflow: hidden !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-prog-fill {
+  display: block !important;
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: var(--sb-accent, #c47a5a) !important;
+  transition: width 0.2s ease !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-imm-btn {
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid #d5c5b0 !important;
+  background: #fff9ef !important;
+  color: #8c4a1c !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-controls {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-btn {
+  flex: 0 0 auto !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--sb-line, #e0d4c3) !important;
+  background: color-mix(in srgb, var(--sb-card, #fffdf9) 88%, transparent) !important;
+  color: var(--sb-text, #362d25) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-btn.is-open {
+  background: rgba(180, 83, 9, 0.12) !important;
+  border-color: rgba(180, 83, 9, 0.35) !important;
+  color: #9a4710 !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-fs {
+  flex: 1 1 110px !important;
+  min-width: 0 !important;
+  display: grid !important;
+  grid-template-columns: 1fr auto 1fr !important;
+  align-items: center !important;
+  height: 34px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--sb-line, #e0d4c3) !important;
+  background: color-mix(in srgb, var(--sb-card, #fffdf9) 88%, transparent) !important;
+  padding: 0 4px !important;
+  box-sizing: border-box !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-fs-btn {
+  border: 0 !important;
+  background: transparent !important;
+  color: #362d25 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  height: 100% !important;
+  cursor: pointer !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-fs-val {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  height: 100% !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #8c4a1c !important;
+  padding: 0 6px !important;
+  text-align: center !important;
+  cursor: pointer !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-toc {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  max-height: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+  margin-bottom: -10px !important;
+  border-bottom: 1px solid transparent !important;
+  pointer-events: none !important;
+  transition: max-height 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, margin-bottom 0.2s ease !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-toc.is-open {
+  max-height: 260px !important;
+  opacity: 1 !important;
+  overflow-y: auto !important;
+  padding-bottom: 6px !important;
+  margin-bottom: 0 !important;
+  border-bottom-color: #e9dfd0 !important;
+  pointer-events: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-toc-item {
+  width: 100% !important;
+  text-align: left !important;
+  padding: 8px 10px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #3a3028 !important;
+  font-size: 13px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  cursor: pointer !important;
+}
+body.sb-tablet-mode .sb-root .sb-mobile-hud-toc-item.is-active {
+  background: rgba(180, 83, 9, 0.12) !important;
+  color: #9a4710 !important;
+  font-weight: 700 !important;
+}

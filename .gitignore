@@ -1,0 +1,11 @@
+node_modules/
+main.js
+styles.css
+pdf.worker.min.js
+build/
+release-assets/
+data.json
+.DS_Store
+*.log
+*.env
+.env*

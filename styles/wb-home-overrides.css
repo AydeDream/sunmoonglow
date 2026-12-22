@@ -1,0 +1,168 @@
+/* ==========================================================================
+   工作台首页 · 电脑端最终样式权威层 (wb-home-overrides.css)
+   --------------------------------------------------------------------------
+   说明：
+   - 本文件在 styles/workbench.css 之后、tablet.css / mobile.css 之前加载。
+   - 凡涉及电脑端工作台首页（待办事项 / 随手记录 / 行内编辑 / 筛选按钮 / 悬停态）
+     的视觉与布局调整，统一写在本文件，避免在 3.3 万行 workbench.css 中被后置规则覆盖。
+   ========================================================================== */
+
+/* 1. 待办行右侧操作按钮（「⋯ 更多」及兼容旧类）：严格统一为紧凑正方形 */
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab:not(.is-list-collapsed) .workbench-task-list .workbench-task-item:not(.is-editing) .task-copy-btn,
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab:not(.is-list-collapsed) .workbench-task-list .workbench-task-item:not(.is-editing) .task-more-btn,
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab:not(.is-list-collapsed) .workbench-task-list .workbench-task-item:not(.is-editing) .workbench-task-del {
+  flex: 0 0 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  max-width: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+}
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab:not(.is-list-collapsed) .workbench-task-list .workbench-task-item:not(.is-editing) .task-more-btn {
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  min-width: 24px !important;
+  max-width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  border-radius: 6px !important;
+  color: var(--muted, #7d7468) !important;
+  opacity: 0.72;
+}
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab:not(.is-list-collapsed) .workbench-task-list .workbench-task-item:not(.is-editing) .task-more-btn:hover,
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab:not(.is-list-collapsed) .workbench-task-list .workbench-task-item:not(.is-editing) .task-more-btn.is-menu-open,
+.istarry-v5-root .pixel-flow-wrap .workbench-capture-slab .recent-memo-item .memo-more-btn:hover,
+.istarry-v5-root .pixel-flow-wrap .workbench-capture-slab .recent-memo-item .memo-more-btn.is-menu-open {
+  opacity: 1;
+  color: var(--text, #2a233c) !important;
+  background: rgba(232, 118, 34, 0.1) !important;
+}
+.istarry-v5-root .pixel-flow-wrap .workbench-capture-slab .recent-memo-item .memo-more-btn {
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  min-width: 24px !important;
+  max-width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--muted, #7d7468) !important;
+  opacity: 0.72;
+  cursor: pointer;
+  margin-left: 2px;
+}
+
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab:not(.is-list-collapsed) .workbench-task-list .workbench-task-item:not(.is-editing) .task-copy-btn svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+/* 2. 筛选按钮选中态：保留各自原本的彩色边框，不加黑色外框 */
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab .home-task-period-btn.active,
+.istarry-v5-root .pixel-flow-wrap .workbench-capture-slab .quick-tag-pills .quick-pill.active {
+  outline: none !important;
+}
+
+/* 3. 待办双击原位行内编辑：保持原 42px 行高与原条目分类底色/边框，无套娃双层框 */
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab .workbench-task-list > .workbench-task-item.is-editing {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  padding: 0 10px !important;
+  background: var(--row-tint, #fffdf9) !important;
+  border-color: var(--row-border, #d8c6b3) !important;
+  box-shadow: none !important;
+}
+
+.istarry-v5-root .workbench-todo-slab .workbench-task-item.is-editing .task-inline-edit .task-edit-input-shell,
+.istarry-v5-root .workbench-todo-slab .workbench-task-item.is-editing .task-edit-input-shell:focus-within {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  height: 100% !important;
+}
+
+/* 4. 性能与流畅度隔离：把每秒时钟跳动与高频滚动卡片的布局/绘制严格锁在各自容器内，减少全页样式重算与 GPU 毛玻璃开销 */
+.istarry-v5-root .pixel-pocket-watch,
+.istarry-v5-root .pixel-flip-clock,
+.istarry-v5-root .pixel-mini-watch,
+.istarry-v5-root .pixel-sky-banner {
+  contain: layout style paint !important;
+}
+
+.istarry-v5-root .workbench-task-item:not(.is-editing),
+.istarry-v5-root .recent-memo-item {
+  contain: layout style !important;
+}
+
+.istarry-v5-root.zhiku-active .pixel-sky-banner *,
+.istarry-v5-root.zhiku-active .altar-radar-slab * {
+  animation-play-state: paused !important;
+}
+
+
+/* 首页「待办事项」与「随手记录」空状态统一采用带星标样式，并收紧为右侧紧凑高度使底边齐平 */
+.istarry-v5-root .workbench-task-empty,
+.istarry-v5-root .recent-memo-empty {
+  padding: 10px 16px !important;
+  gap: 3px !important;
+  min-height: 0 !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  color: #8c829a !important;
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.istarry-v5-root .workbench-task-empty .empty-sparkle,
+.istarry-v5-root .recent-memo-empty .empty-sparkle {
+  font-size: 14px !important;
+  line-height: 1 !important;
+  color: #f59e0b !important;
+}
+/* 消除 0 待办时左侧卡片多余的 42px 底部留白，使左右卡片在空态与折叠态下底边与内部按钮完全同一水平 */
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab.has-no-open-tasks .workbench-todo-body,
+.istarry-v5-root .pixel-flow-wrap .workbench-todo-slab.is-list-collapsed .workbench-todo-body,
+.istarry-v5-root .pixel-flow-wrap .workbench-capture-slab.is-list-collapsed .workbench-capture-body {
+  padding-bottom: 16px !important;
+}
+
+/* 右侧「随手记录」与「专注神龛」采用与左侧卡片完全一致的暖米浅色底与淡琥珀微光 */
+.istarry-v5-root:not([data-skin]):not([data-layout]) .pixel-flow-wrap .workbench-capture-slab,
+.istarry-v5-root[data-skin="pixel"] .pixel-flow-wrap .workbench-capture-slab,
+.istarry-v5-root[data-layout="pixel"] .pixel-flow-wrap .workbench-capture-slab {
+  background: #fffdf9 !important;
+}
+.istarry-v5-root:not([data-skin]):not([data-layout]) .pixel-flow-wrap .workbench-capture-slab .missions-head,
+.istarry-v5-root[data-skin="pixel"] .pixel-flow-wrap .workbench-capture-slab .missions-head,
+.istarry-v5-root[data-layout="pixel"] .pixel-flow-wrap .workbench-capture-slab .missions-head {
+  background: #fdfaf3 !important;
+}
+.istarry-v5-root:not([data-skin]):not([data-layout]) .pixel-flow-wrap .workbench-capture-slab .workbench-capture-body,
+.istarry-v5-root[data-skin="pixel"] .pixel-flow-wrap .workbench-capture-slab .workbench-capture-body,
+.istarry-v5-root[data-layout="pixel"] .pixel-flow-wrap .workbench-capture-slab .workbench-capture-body {
+  background: #fffdf9 !important;
+}
+.istarry-v5-root:not([data-skin]):not([data-layout]) .pixel-flow-wrap .altar-radar-slab,
+.istarry-v5-root[data-skin="pixel"] .pixel-flow-wrap .altar-radar-slab,
+.istarry-v5-root[data-layout="pixel"] .pixel-flow-wrap .altar-radar-slab {
+  background-color: #fffdf9 !important;
+  background-image: radial-gradient(circle at 92% -8%, rgba(245, 158, 11, 0.12), transparent 46%) !important;
+}

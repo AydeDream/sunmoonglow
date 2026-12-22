@@ -1,0 +1,39 @@
+{
+  "name": "sunmoonglow",
+  "version": "1.2.2",
+  "description": "SunMoonGlow (日月同辉) - All-in-one personal workbench and AI-assisted reading library plugin for Obsidian.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "node esbuild.config.mjs production",
+    "check": "tsc --noEmit && node scripts/check-v5-symbols.mjs",
+    "test": "node --test scripts/test-thinker.mjs",
+    "verify": "npm run check && npm run build"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "workbench",
+    "dashboard",
+    "reading",
+    "knowledge-base"
+  ],
+  "author": "预见",
+  "license": "MIT",
+  "dependencies": {
+    "pdfjs-dist": "^3.11.174",
+    "pinyin-pro": "^3.29.5",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "builtin-modules": "^3.3.0",
+    "esbuild": "^0.21.5",
+    "esbuild-svelte": "^0.8.2",
+    "obsidian": "^1.7.2",
+    "postcss": "^8.5.32",
+    "svelte": "^4.2.20",
+    "svelte-preprocess": "^5.1.4",
+    "typescript": "^5.5.0"
+  }
+}
