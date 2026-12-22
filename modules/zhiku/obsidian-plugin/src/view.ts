@@ -4654,8 +4654,10 @@ export class SecondBrainView extends ItemView {
       }
     } else {
       const isDemoBook = book.id === "befa9dd0974a8e145";
-      const no = h("div", "sb-reader-no");
-      no.style.cssText = "max-width:460px;margin:48px auto;padding:26px 24px;border-radius:16px;background:#fffdf9;border:1px solid #e7dccb;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;";
+      const no = h("div", "glow-card sb-reader-no");
+      no.dataset.variant = "section";
+      no.dataset.hover = "none";
+      no.style.cssText = "max-width:460px;margin:48px auto;padding:26px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;";
       no.appendChild(h("span", "ic", "📖"));
       no.appendChild(h("b", null, isDemoBook ? "内置演示样书（不含版权原文）" : "本书暂未包含原文正文"));
       no.appendChild(
@@ -4800,8 +4802,10 @@ export class SecondBrainView extends ItemView {
     bodyEl.appendChild(headerEl);
 
     if (!text.text) {
-      const emptyBox = h("div", "sb-reader-no");
-      emptyBox.style.cssText = "max-width:440px;margin:28px auto;padding:22px 20px;border-radius:14px;background:#fffdf9;border:1px solid #e7dccb;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;";
+      const emptyBox = h("div", "glow-card sb-reader-no");
+      emptyBox.dataset.variant = "section";
+      emptyBox.dataset.hover = "none";
+      emptyBox.style.cssText = "max-width:440px;margin:28px auto;padding:22px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;";
       emptyBox.appendChild(h("b", null, "本章节暂未包含原文正文"));
       emptyBox.appendChild(h("p", null, "内置演示样书因版权规范仅提供 AI 拆解后的「重点知识」与「技能库」；导入您自己的电子书即可阅读完整原著。"));
       const goPts = h("button", "gradient-glow-btn", "查看本章「重点知识」→") as HTMLButtonElement;
