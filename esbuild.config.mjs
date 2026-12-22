@@ -54,7 +54,7 @@ const manifestVersion = JSON.parse(readFileSync("manifest.json", "utf8")).versio
 const context = await esbuild.context({
   entryPoints: ["src/main.ts"],
   bundle: true,
-  loader: { ".md": "text" },
+  loader: { ".md": "text", ".webp": "dataurl" },
   external: [
     "obsidian",
     "electron",

@@ -4,6 +4,8 @@
 
 import { sunMoonLogoSvg, dynamicSunMoonLogoSvg } from './brand-logo';
 import { isProUnlocked, openProUpgradeModal, proLabel } from './pro-gate';
+import gokuFormsDataUrl from '../assets/goku-forms.webp';
+import gokuNimbusDataUrl from '../assets/images/goku_nimbus_clean.webp';
 import { parseBatchScheduleFromText, parseMonthGoalEntry, parseNaturalDateAndTitle, extractScheduleTimeRange, editPencilIcon, deleteCloseIcon } from './one-line-plan';
 import { renderCapturePage as renderCapturePageModular, renderCaptureStudio as renderCaptureStudioModular, renderTrashPage as renderTrashPageModular, renderAttendancePage as renderAttendancePageModular, renderFinancePageModular, buildFinanceCsv, parseSmartFinanceText, EXPENSE_CATEGORIES, INCOME_CATEGORIES, FINANCE_ACCOUNTS, type FinanceType, ensureAttendanceSheet, ensureAttendanceBook, getFilteredAttendanceSheets, createAttendanceSheetFromTemplate, ATTENDANCE_CATEGORIES, getAttendanceStatusCycle, buildAttendanceCsv, type AttendanceCategory, ViewContext, extractPreservedRichHtml, extractPlainTextFromEditor, studioIcon, sanitizeStudioPastedHtml, updateStudioWordCount } from './views';
 import { buildAttendanceTemplateCsv, parseAttendanceImportFile } from './utils/attendance-io';
@@ -200,12 +202,8 @@ export function mountIStarryV5(rootEl: HTMLElement, mountZhiku: (host: HTMLEleme
   window.addEventListener('riyue-zhiku-reading-updated', onZhikuReadingUpdated);
   window.addEventListener('riyue-zhiku-external-sync', onZhikuReadingUpdated);
   refreshHomeStudySnapshot();
-  const gokuFormsUrl = app
-    ? app.vault.adapter.getResourcePath(`${app.vault.configDir}/plugins/riyue-tonghui-pro/assets/goku-forms.webp`)
-    : 'assets/goku-forms.webp';
-  const GOKU_NIMBUS_BASE64 = app
-    ? app.vault.adapter.getResourcePath(`${app.vault.configDir}/plugins/riyue-tonghui-pro/assets/images/goku_nimbus_clean.webp`)
-    : 'assets/images/goku_nimbus_clean.webp';
+  const gokuFormsUrl = gokuFormsDataUrl;
+  const GOKU_NIMBUS_BASE64 = gokuNimbusDataUrl;
   rootEl.style.setProperty('--goku-forms-image', `url("${gokuFormsUrl}")`);
   const preloadGoku = new Image();
   preloadGoku.src = gokuFormsUrl;
