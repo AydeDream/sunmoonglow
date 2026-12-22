@@ -7019,14 +7019,18 @@
 .istarry-v5-root[data-nav-pos="right"] .nav-goku-aura-wrap {
   transform: scaleX(1) !important;
 }
+@keyframes smgGokuNimbusFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -6px, 0) rotate(-1.5deg); }
+}
 .istarry-v5-root .nav-goku-img {
   width: 100% !important;
   max-width: 120px !important;
   height: auto !important;
   object-fit: contain !important;
   filter: drop-shadow(0 4px 10px rgba(245, 158, 11, 0.55)) !important;
-  animation: none !important;
-  transition: none !important;
+  animation: smgGokuNimbusFloat 3.4s ease-in-out infinite !important;
+  transition: transform 0.25s ease, filter 0.25s ease !important;
   -webkit-user-drag: none !important;
   -khtml-user-drag: none !important;
   -moz-user-drag: none !important;

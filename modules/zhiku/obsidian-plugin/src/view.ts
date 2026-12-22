@@ -4653,10 +4653,40 @@ export class SecondBrainView extends ItemView {
         void this.rdShowChapter(book, body);
       }
     } else {
+      const isDemoBook = book.id === "befa9dd0974a8e145";
       const no = h("div", "sb-reader-no");
+      no.style.cssText = "max-width:460px;margin:48px auto;padding:26px 24px;border-radius:16px;background:#fffdf9;border:1px solid #e7dccb;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;";
       no.appendChild(h("span", "ic", "📖"));
-      no.appendChild(h("b", null, "这本书还没有可阅读的原文"));
-      no.appendChild(h("p", null, "「整本阅读」只展示真实原文，不用 AI 摘要代替。当前这本书的原始文本尚未生成，你可以先用「章节概论」阅读拆解后的知识点。"));
+      no.appendChild(h("b", null, isDemoBook ? "内置演示样书（不含版权原文）" : "本书暂未包含原文正文"));
+      no.appendChild(
+        h(
+          "p",
+          null,
+          isDemoBook
+            ? `《${book.title}》为内置开箱体验样书，用于演示 AI 拆书效果（含 ${book.chapters.reduce((s, c) => s + (c.pts?.length || 0), 0)} 条重点知识与 ${book.skills?.length || 0} 项技能），因版权规范不包含原书正文。导入您自己的 EPUB / PDF / TXT 电子书后，即可在此享受完整原著沉浸阅读。`
+            : "当前书籍仅包含拆解后的重点知识与技能。导入您自己的 EPUB / PDF / TXT 电子书后，即可在此阅读完整原著。"
+        )
+      );
+      const actRow = h("div", null);
+      actRow.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px;";
+      const toPointsBtn = h("button", "gradient-glow-btn", "去查看「重点知识」→") as HTMLButtonElement;
+      toPointsBtn.type = "button";
+      toPointsBtn.dataset.variant = "primary";
+      toPointsBtn.dataset.size = "sm";
+      toPointsBtn.dataset.particle = "off";
+      toPointsBtn.onclick = () => {
+        this.detailTab = "chapters";
+        this.chapterIndex = Math.max(0, Math.min(this.readCi, book.chapters.length - 1));
+        this.render();
+      };
+      const importBtn = h("button", "gradient-glow-btn", "+ 导入我的电子书") as HTMLButtonElement;
+      importBtn.type = "button";
+      importBtn.dataset.variant = "secondary";
+      importBtn.dataset.size = "sm";
+      importBtn.dataset.particle = "off";
+      importBtn.onclick = () => this.plugin.pickFileToDissect();
+      actRow.append(toPointsBtn, importBtn);
+      no.appendChild(actRow);
       body.appendChild(no);
     }
   }
@@ -4770,7 +4800,22 @@ export class SecondBrainView extends ItemView {
     bodyEl.appendChild(headerEl);
 
     if (!text.text) {
-      bodyEl.appendChild(h("p", "sb-reader-empty", "这一章暂时没有可显示的原文。"));
+      const emptyBox = h("div", "sb-reader-no");
+      emptyBox.style.cssText = "max-width:440px;margin:28px auto;padding:22px 20px;border-radius:14px;background:#fffdf9;border:1px solid #e7dccb;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;";
+      emptyBox.appendChild(h("b", null, "本章节暂未包含原文正文"));
+      emptyBox.appendChild(h("p", null, "内置演示样书因版权规范仅提供 AI 拆解后的「重点知识」与「技能库」；导入您自己的电子书即可阅读完整原著。"));
+      const goPts = h("button", "gradient-glow-btn", "查看本章「重点知识」→") as HTMLButtonElement;
+      goPts.type = "button";
+      goPts.dataset.variant = "primary";
+      goPts.dataset.size = "sm";
+      goPts.dataset.particle = "off";
+      goPts.onclick = () => {
+        this.detailTab = "chapters";
+        this.chapterIndex = Math.max(0, Math.min(this.readCi, book.chapters.length - 1));
+        this.render();
+      };
+      emptyBox.appendChild(goPts);
+      bodyEl.appendChild(emptyBox);
       return;
     }
     const H2_RE = /^(第[一二三四五六七八九十0-9]+[节部卷篇讲回幕]|([一二三四五六七八九十百]+[、.．])|\d+[、.．])\s*([^\n。！？!?]+)$/;
