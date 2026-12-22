@@ -154,7 +154,7 @@ export function mountIStarryV5(rootEl: HTMLElement, mountZhiku: (host: HTMLEleme
       const raw = localStorage.getItem(homeStudyCacheKey);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.books)) {
+        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.shelfBooks)) {
           lastStudySnapSig = raw;
           return parsed as HomeStudySnapshot;
         }
