@@ -413,9 +413,10 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 	const titleLine = brandRight.createDiv({ cls: "riyue-brand-title-line" });
 	titleLine.createSpan({ cls: "riyue-brand-name-zh", text: "日月同辉" });
 	titleLine.createSpan({ cls: "riyue-brand-name-en", text: IS_PERSONAL ? "SunMoonGlow Pro" : "SunMoonGlow" });
+	const isProActive = plugin.licenseManager.checkValidity().isValid;
 	const versionTag = titleLine.createSpan({
 		cls: "glow-tag",
-		text: `${IS_PERSONAL ? "Pro版" : "正版"} v${plugin.manifest.version || "1.0.0"}`,
+		text: `${isProActive ? "Pro 已激活" : "社区免费版"} v${plugin.manifest.version || "1.0.0"}`,
 	});
 	versionTag.dataset.variant = "warm";
 	versionTag.dataset.size = "md";
@@ -502,16 +503,16 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 	const SVG_LOCK = `<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>`;
 
 	// =========================================================================
-	// 模块一：商业正版授权与订阅管理
+	// 模块一：SunMoonGlow Pro 许可证管理（免费版永久可用，输入授权码解锁全部高阶模块）
 	// =========================================================================
-	if (LICENSE_GATE_ENABLED) {
+	{
 		const licBox = createSettingsCard("license");
 
 		const licHeader = licBox.createDiv({ cls: "riyue-box-header" });
 		const licTitleEl = licHeader.createEl("h2", { cls: "riyue-box-title" });
-		setHeadingIcon(licTitleEl, SVG_KEY, "商业正版授权管理");
+		setHeadingIcon(licTitleEl, SVG_KEY, "SunMoonGlow Pro 许可证");
 		licHeader.createEl("p", {
-			text: "日月同辉授权自首次激活起算（支持 3天体验 / 30天月度 / 365天年度），剩余天数按自然日递减，支持续费无损延续叠加与自助换机。",
+			text: "基础工作台与免费导入 / 完整拆解 2 本书永久免费使用；激活 Pro 许可证即可一次性解锁无限电子书拆解、AI 知识库、智囊团、四象限法、出勤统计与财务管理。",
 			cls: "riyue-box-desc",
 		});
 
@@ -542,7 +543,7 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 		} else if (validity.reason === "DEVICE_MISMATCH") {
 			settingItem.descEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;color:#9f1239;">${mkInlineSvg(SVG_ALERT, 14, "#e11d48")}<span>该授权码已绑定其他设备，请先在原设备解绑</span></span>`;
 		} else {
-			settingItem.descEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">${mkInlineSvg(SVG_LOCK, 13, "#6b7280")}<span>尚未激活（打开工作台或下方输入授权码即可激活）</span></span>`;
+			settingItem.descEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">${mkInlineSvg(SVG_LOCK, 13, "#6b7280")}<span>当前为社区免费版（如需解锁 Pro 高级模块，可在下方输入授权码激活）</span></span>`;
 		}
 
 		if (validity.isValid) {
@@ -702,11 +703,11 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 	const centerTitleEl = centerHeader.createEl("h2", { cls: "riyue-box-title" });
 	setHeadingIcon(centerTitleEl, SVG_SLIDERS, "设置中心已统一收口至插件内部");
 	centerHeader.createEl("p", {
-		text: "「核心模块显隐」「智库 AI 与本地仓库融合」「视觉伴侣」「龙珠专注」「数据备份与换机」及「版本更新」均已整合至 SunMoonGlow Pro 顶部右上角「⚙ 设置」中，所见即所得、即时生效。",
+		text: "「核心模块显隐」「智库 AI 与本地仓库融合」「视觉伴侣」「龙珠专注」「数据备份与换机」均已整合至 SunMoonGlow 顶部右上角「⚙ 设置」中，所见即所得、即时生效。",
 		cls: "riyue-box-desc",
 	});
 	new Setting(centerBox)
-		.setName("打开 SunMoonGlow Pro 偏好设置")
+		.setName("打开 SunMoonGlow 偏好设置")
 		.setDesc("一键关闭当前弹窗并直达工作台内部设置中心")
 		.addButton((btn) => {
 			applyGlowBtn(btn.buttonEl, "primary");

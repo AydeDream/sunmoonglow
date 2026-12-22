@@ -1,5 +1,7 @@
 import { Notice } from "obsidian";
 import type { LicenseManager } from "./license-manager";
+import { makeDraggable } from "./draggable-modal";
+import { applyBackdropBlur, syncModalCenterOffset } from "./modal-shell";
 
 /**
  * SunMoonGlow 社区版 Freemium（A + B 融合）统一配置中心
@@ -7,7 +9,8 @@ import type { LicenseManager } from "./license-manager";
  */
 export const FREE_BOOK_LIMIT = 2;
 export const FREE_DISSECT_LIMIT = 2;
-export const PRO_PURCHASE_URL = "https://psytt.cn";
+// 安全公开说明页（绝不指向授权管理后台；后续可替换为小红书店铺/爱发电等正式购买页）
+export const PRO_PURCHASE_URL = "https://github.com/AydeDream/sunmoonglow#free-vs-pro";
 const FREE_DISSECT_COUNT_KEY = "smg-community-free-dissect-count-v1";
 
 export function getFreeDissectCount(): number {
@@ -55,7 +58,7 @@ export function proLabel(label: string): string {
   return isProUnlocked() ? label : `${label} 🔒`;
 }
 
-/** 弹出优雅的 SunMoonGlow Pro 解锁与激活弹窗（复用 .glow-modal 规范，支持输入授权码立即解锁） */
+/** 弹出 SunMoonGlow Pro 解锁与激活弹窗（完全复用已封版 Glow Modal / Card / Input / Button 组件与拖拽居中规范） */
 export function openProUpgradeModal(featureName?: string): void {
   if (isProUnlocked()) return;
   document.querySelectorAll(".smg-pro-upgrade-backdrop").forEach((el) => el.remove());
@@ -63,107 +66,169 @@ export function openProUpgradeModal(featureName?: string): void {
   const backdrop = document.createElement("div");
   backdrop.className = "glow-modal-backdrop smg-pro-upgrade-backdrop";
   backdrop.style.cssText =
-    "position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(28,24,36,0.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-sizing:border-box;";
+    "position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:transparent;";
+  applyBackdropBlur(backdrop);
 
   const modal = document.createElement("div");
   modal.className = "glow-modal smg-pro-upgrade-modal";
   modal.dataset.size = "sm";
-  modal.style.cssText =
-    "width:min(440px,92vw);border-radius:14px;background:#fffdf9;border:1px solid #d8c8b6;box-shadow:0 16px 42px rgba(42,35,60,0.18);color:#2a233c;overflow:hidden;display:flex;flex-direction:column;";
+  modal.dataset.draggablePanel = "";
+  modal.setAttribute("role", "dialog");
+  modal.setAttribute("aria-modal", "true");
+  modal.style.cssText = "width:min(468px,92vw);max-height:88vh;display:flex;flex-direction:column;";
 
+  // 头部（复用 glow-modal-head + 按住可拖动胶囊 + glow-modal-close）
   const head = document.createElement("div");
   head.className = "glow-modal-head";
-  head.style.cssText =
-    "display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#f6f0e6;border-bottom:1px solid #e6dacb;";
+  head.dataset.dragHandle = "";
+  head.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;";
+
+  const headLeft = document.createElement("div");
+  headLeft.style.cssText = "display:flex;align-items:center;gap:8px;min-width:0;";
+
+  const dot = document.createElement("span");
+  dot.style.cssText =
+    "width:9px;height:9px;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 0 0 3px rgba(245,158,11,0.18);flex:0 0 auto;";
+
   const titleEl = document.createElement("strong");
-  titleEl.textContent = "解锁 SunMoonGlow Pro 高级许可证";
-  titleEl.style.cssText = "font-size:15px;font-weight:700;color:#2a233c;";
+  titleEl.textContent = "解锁 SunMoonGlow Pro";
+  titleEl.style.cssText = "font-size:15px;font-weight:700;color:#2a233c;letter-spacing:0.01em;";
+
+  const dragHint = document.createElement("span");
+  dragHint.className = "glow-tag";
+  dragHint.dataset.variant = "neutral";
+  dragHint.dataset.size = "sm";
+  dragHint.textContent = "按住可拖动";
+  dragHint.style.cssText = "font-size:11px;opacity:0.8;";
+
+  headLeft.append(dot, titleEl, dragHint);
+
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
-  closeBtn.textContent = "×";
+  closeBtn.className = "glow-modal-close";
+  closeBtn.dataset.noDrag = "";
   closeBtn.setAttribute("aria-label", "关闭");
-  closeBtn.style.cssText =
-    "border:0;background:transparent;font-size:20px;line-height:1;color:#6b7280;cursor:pointer;padding:2px 6px;";
-  head.append(titleEl, closeBtn);
+  closeBtn.textContent = "×";
+  head.append(headLeft, closeBtn);
 
+  // 主体（复用 glow-modal-body + glow-card + glow-input + gradient-glow-btn）
   const body = document.createElement("div");
   body.className = "glow-modal-body";
-  body.style.cssText = "padding:16px 18px;display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.6;";
+  body.style.cssText = "display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.6;";
 
   if (featureName) {
-    const tip = document.createElement("div");
-    tip.style.cssText =
-      "padding:9px 12px;border-radius:9px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.32);color:#9a4710;font-weight:600;font-size:13px;";
-    tip.textContent = `「${featureName}」属于 Pro 高级权益`;
-    body.appendChild(tip);
+    const tipCard = document.createElement("div");
+    tipCard.className = "glow-card";
+    tipCard.dataset.variant = "item";
+    tipCard.dataset.hover = "none";
+    tipCard.style.cssText =
+      "padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(254,243,199,0.55);border-color:rgba(217,119,6,0.35);";
+
+    const tipText = document.createElement("span");
+    tipText.style.cssText = "color:#9a4710;font-weight:600;font-size:13px;";
+    tipText.textContent = `「${featureName}」属于 Pro 高级权益`;
+
+    const badge = document.createElement("span");
+    badge.className = "glow-tag";
+    badge.dataset.variant = "warm";
+    badge.dataset.size = "sm";
+    badge.textContent = "PRO";
+
+    tipCard.append(tipText, badge);
+    body.appendChild(tipCard);
   }
 
+  const perksCard = document.createElement("div");
+  perksCard.className = "glow-card";
+  perksCard.dataset.variant = "item";
+  perksCard.dataset.hover = "none";
+  perksCard.style.cssText = "padding:12px 14px;display:flex;flex-direction:column;gap:8px;";
+
   const desc = document.createElement("div");
-  desc.style.cssText = "color:#4b4358;font-size:13px;";
-  desc.textContent = "基础工作台与免费导入/完整拆解 2 本书永久免费使用。激活 Pro 许可证即可一次性解锁全部高阶能力：";
-  body.appendChild(desc);
+  desc.style.cssText = "color:#524860;font-size:12.8px;";
+  desc.textContent = "基础工作台与免费导入 / 完整拆解 2 本书永久免费。激活 Pro 许可证即可一次性解锁：";
+  perksCard.appendChild(desc);
 
   const perks = document.createElement("ul");
-  perks.style.cssText = "margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:12.8px;color:#3a3248;";
+  perks.style.cssText =
+    "margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:12.6px;color:#2a233c;";
   for (const text of [
     "无限导入电子书与 AI 全书拆解（重点知识 / 技能库）",
-    "8 位古今先哲智囊团圆桌研讨",
     "AI 知识库（多维表格 / 状态看板 / 联合藏书问答）",
-    "四象限法优先级矩阵与全套高级视觉体验",
+    "8 位古今先哲智囊团圆桌研讨",
+    "四象限法、出勤统计、财务管理等全套进阶工具",
   ]) {
     const li = document.createElement("li");
     li.textContent = text;
     perks.appendChild(li);
   }
-  body.appendChild(perks);
+  perksCard.appendChild(perks);
+  body.appendChild(perksCard);
 
   const form = document.createElement("form");
-  form.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:4px;";
+  form.style.cssText = "display:flex;gap:8px;align-items:center;";
   const input = document.createElement("input");
   input.type = "text";
   input.className = "glow-input";
+  input.dataset.size = "md";
   input.placeholder = "请输入 Pro 授权码（例如 RYTH-XXXX-XXXX）";
-  input.style.cssText =
-    "flex:1 1 auto;min-width:0;height:36px;padding:0 11px;border-radius:8px;border:1px solid #d8cdb8;background:#fdf9f1;color:#2a233c;font-size:13px;";
+  input.style.cssText = "flex:1 1 auto;min-width:0;";
+
   const activateBtn = document.createElement("button");
   activateBtn.type = "submit";
   activateBtn.className = "gradient-glow-btn";
   activateBtn.dataset.variant = "primary";
   activateBtn.dataset.size = "sm";
+  activateBtn.dataset.particle = "off";
   activateBtn.textContent = "立即激活";
-  activateBtn.style.cssText =
-    "flex:0 0 auto;height:36px;padding:0 14px;border-radius:8px;border:0;background:#e87622;color:#fff;font-weight:700;font-size:13px;cursor:pointer;";
+  activateBtn.style.cssText = "flex:0 0 auto;";
   form.append(input, activateBtn);
   body.appendChild(form);
 
   const statusLine = document.createElement("div");
-  statusLine.style.cssText = "font-size:12px;min-height:18px;color:#b9382c;";
+  statusLine.style.cssText = "font-size:12px;min-height:16px;color:#b9382c;";
   body.appendChild(statusLine);
 
+  // 底部（复用 glow-modal-foot + gradient-glow-btn）
   const foot = document.createElement("div");
   foot.className = "glow-modal-foot";
-  foot.style.cssText =
-    "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:#faf6ef;border-top:1px solid #e6dacb;";
+  foot.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;";
 
   const buyLink = document.createElement("a");
   buyLink.href = PRO_PURCHASE_URL;
   buyLink.target = "_blank";
   buyLink.rel = "noopener noreferrer";
-  buyLink.textContent = "获取 Pro 许可证 →";
-  buyLink.style.cssText = "font-size:13px;font-weight:700;color:#c2410c;text-decoration:none;";
+  buyLink.className = "gradient-glow-btn";
+  buyLink.dataset.variant = "ghost";
+  buyLink.dataset.size = "sm";
+  buyLink.dataset.particle = "off";
+  buyLink.textContent = "了解 Pro 权益与获取方式 →";
+  buyLink.style.cssText = "text-decoration:none;";
 
   const laterBtn = document.createElement("button");
   laterBtn.type = "button";
+  laterBtn.className = "gradient-glow-btn";
+  laterBtn.dataset.variant = "secondary";
+  laterBtn.dataset.size = "sm";
+  laterBtn.dataset.particle = "off";
   laterBtn.textContent = "先用免费版";
-  laterBtn.style.cssText =
-    "height:32px;padding:0 12px;border-radius:8px;border:1px solid #d8cdb8;background:#fffdf9;color:#4b4358;font-size:12.5px;cursor:pointer;";
 
   foot.append(buyLink, laterBtn);
   modal.append(head, body, foot);
   backdrop.appendChild(modal);
   document.body.appendChild(backdrop);
 
-  const close = () => backdrop.remove();
+  syncModalCenterOffset();
+  makeDraggable(modal, head);
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape") close();
+  };
+  const close = () => {
+    window.removeEventListener("keydown", onKeyDown);
+    backdrop.remove();
+  };
+  window.addEventListener("keydown", onKeyDown);
   closeBtn.onclick = close;
   laterBtn.onclick = close;
   backdrop.onclick = (e) => {
@@ -200,6 +265,4 @@ export function openProUpgradeModal(featureName?: string): void {
       activateBtn.textContent = "立即激活";
     }
   };
-
-  requestAnimationFrame(() => input.focus());
 }
