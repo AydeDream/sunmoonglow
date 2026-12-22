@@ -6,7 +6,31 @@ import type { LicenseManager } from "./license-manager";
  * 以后调整免费书本上限、Pro 购买链接、加锁功能说明，均只需修改此处。
  */
 export const FREE_BOOK_LIMIT = 2;
+export const FREE_DISSECT_LIMIT = 2;
 export const PRO_PURCHASE_URL = "https://psytt.cn";
+const FREE_DISSECT_COUNT_KEY = "smg-community-free-dissect-count-v1";
+
+export function getFreeDissectCount(): number {
+  try {
+    const raw = Number(localStorage.getItem(FREE_DISSECT_COUNT_KEY) || "0");
+    return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+export function recordFreeDissectUsage(): void {
+  if (isProUnlocked()) return;
+  try {
+    localStorage.setItem(FREE_DISSECT_COUNT_KEY, String(getFreeDissectCount() + 1));
+  } catch (_) {}
+}
+
+/** 校验当前是否还可免费导入/拆解书籍（书架数 < 2 且累计免费拆书次数 < 2，防删除后反复无限拆） */
+export function canUseFreeBookOrDissect(currentBookCount: number): boolean {
+  if (isProUnlocked()) return true;
+  return currentBookCount < FREE_BOOK_LIMIT && getFreeDissectCount() < FREE_DISSECT_LIMIT;
+}
 
 let _lm: LicenseManager | null = null;
 let _onUnlocked: (() => void) | null = null;
@@ -76,7 +100,7 @@ export function openProUpgradeModal(featureName?: string): void {
 
   const desc = document.createElement("div");
   desc.style.cssText = "color:#4b4358;font-size:13px;";
-  desc.textContent = "基础工作台与书房阅读（限 2 本书）永久免费使用。激活 Pro 许可证即可一次性解锁全部高阶能力：";
+  desc.textContent = "基础工作台与免费导入/完整拆解 2 本书永久免费使用。激活 Pro 许可证即可一次性解锁全部高阶能力：";
   body.appendChild(desc);
 
   const perks = document.createElement("ul");

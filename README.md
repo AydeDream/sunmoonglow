@@ -15,9 +15,9 @@ SunMoonGlow follows a **Freemium** model:
 
 - **Free Forever**:
   - Flow Workbench core: Home dashboard (daily/weekly/monthly tasks, quick memos, focus timer, activity heatmap), Plan management, Creative Studio, Trash.
-  - Wisdom Library reading: Bookshelf (up to **2 books** free), full-text reader, bookmarks, highlights, and notes.
+  - Wisdom Library: Import and AI-dissect up to **2 books** free (full-text reader, key points, skills, bookmarks, highlights, and notes).
 - **Pro License (Optional Upgrade)**:
-  - Unlimited book imports & AI-assisted book dissection (Key Points & Skills).
+  - Unlimited book imports & AI-assisted book dissections.
   - 8-Thinker AI Roundtable discussions.
   - Vault Notes AI Knowledge Base (Database Table, Status Kanban, AI Q&A).
   - Eisenhower Quadrant matrix.

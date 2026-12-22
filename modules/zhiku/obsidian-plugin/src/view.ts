@@ -10,7 +10,7 @@ import type { LearningEntry, LearningRecords, SessionRecord } from "./store";
 import { chatCompletion, chatCompletionStream, searchWeb, hasAIConfiguration, isLocalAI } from "./ai";
 import { getZhikuExportDir, listUserVaultNotes, searchVaultNotesForQuestion, formatVaultNotesContext, type VaultNoteHit, type VaultNoteItem, type VaultNotesIndex } from "./vaultNotes";
 import { createDefaultNotesLibraryState, renderNotesLibraryView, type NotesLibraryUIState } from "./notesLibraryView";
-import { FREE_BOOK_LIMIT, isProUnlocked, openProUpgradeModal } from "../../../../src/pro-gate";
+import { canUseFreeBookOrDissect, FREE_DISSECT_LIMIT, openProUpgradeModal } from "../../../../src/pro-gate";
 
 declare const __FEATURE_NOTES_LIBRARY__: boolean | undefined;
 const NOTES_LIBRARY_ENABLED = typeof __FEATURE_NOTES_LIBRARY__ !== "undefined" ? __FEATURE_NOTES_LIBRARY__ : true;
@@ -2077,8 +2077,8 @@ export class SecondBrainView extends ItemView {
     addBookIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9.5 4 6.4 3.7 3 4.5v14c3.4-.8 6.5-.5 9 1 2.5-1.5 5.6-1.8 9-1v-14c-3.4-.8-6.5-.5-9 1Z"/><path d="M12 5.5v14M16 9v5m-2.5-2.5h5"/></svg>';
     addBookNav.append(addBookIcon, h("span", null, "拆一本书"));
     addBookNav.onclick = () => {
-      if (!isProUnlocked() && this.books.length >= FREE_BOOK_LIMIT) {
-        openProUpgradeModal(`无限导入电子书与全书拆解（免费版最多 ${FREE_BOOK_LIMIT} 本）`);
+      if (!canUseFreeBookOrDissect(this.books.length)) {
+        openProUpgradeModal(`无限导入与 AI 拆书（免费版限免费拆解 ${FREE_DISSECT_LIMIT} 本书）`);
         return;
       }
       this.plugin.pickFileToDissect();
@@ -2139,8 +2139,8 @@ export class SecondBrainView extends ItemView {
       addBook.dataset.particle = "off";
       addBook.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9.5 4 6.4 3.7 3 4.5v14c3.4-.8 6.5-.5 9 1 2.5-1.5 5.6-1.8 9-1v-14c-3.4-.8-6.5-.5-9 1Z"/><path d="M12 5.5v14M16 9v5m-2.5-2.5h5"/></svg><span>拆一本书</span>';
       addBook.onclick = () => {
-        if (!isProUnlocked() && this.books.length >= FREE_BOOK_LIMIT) {
-          openProUpgradeModal(`无限导入电子书与全书拆解（免费版最多 ${FREE_BOOK_LIMIT} 本）`);
+        if (!canUseFreeBookOrDissect(this.books.length)) {
+          openProUpgradeModal(`无限导入与 AI 拆书（免费版限免费拆解 ${FREE_DISSECT_LIMIT} 本书）`);
           return;
         }
         this.plugin.pickFileToDissect();
@@ -6561,10 +6561,6 @@ export class SecondBrainView extends ItemView {
         item.appendChild(chev);
       }
       item.onclick = () => {
-        if (!isProUnlocked() && (key === "chapters" || key === "skills")) {
-          openProUpgradeModal(key === "chapters" ? "AI 重点知识拆解" : "AI 技能库拆解");
-          return;
-        }
         if (key === "skills") {
           if (this.detailTab === "skills") {
             if (displayBookSkills.length && navSkillsWrap) {

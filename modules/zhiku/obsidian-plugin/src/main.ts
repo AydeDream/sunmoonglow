@@ -10,6 +10,7 @@ import { extractJson } from "./normalize";
 import { DATA_DIR, loadBooks, loadSkills, saveBook, commitBookSkills } from "./store";
 import { exportBookMarkdown, exportAllBooksMarkdown } from "./markdownExport";
 import { getZhikuExportDir } from "./vaultNotes";
+import { canUseFreeBookOrDissect, FREE_DISSECT_LIMIT, openProUpgradeModal, recordFreeDissectUsage } from "../../../../src/pro-gate";
 import { IS_PERSONAL } from "../../../../src/edition";
 import { runPostDissect } from "./post";
 import { extractPdfText, extractPdfCover, getLastExtractedPdfFigures, createOcrController, OcrController } from "./pdftext";
@@ -1641,8 +1642,14 @@ export default class SecondBrainPlugin extends Plugin {
    * 点击「拆一本书」的主入口：打开电脑本地文件选择窗口
    */
   async pickFileToDissect(): Promise<void> {
+    const existingBooks = await loadBooks(this.app);
+    if (!canUseFreeBookOrDissect(existingBooks.length)) {
+      openProUpgradeModal(`无限导入与 AI 拆书（免费版限免费拆解 ${FREE_DISSECT_LIMIT} 本书）`);
+      return;
+    }
     const file = await pickLocalBookFile();
     if (!file) return;
+    recordFreeDissectUsage();
     await this.processBookFile(file.name, file.path, file.buffer);
   }
 
@@ -1650,11 +1657,17 @@ export default class SecondBrainPlugin extends Plugin {
    * 拆解当前正在查看的笔记
    */
   async dissectActiveNote(): Promise<void> {
+    const existingBooks = await loadBooks(this.app);
+    if (!canUseFreeBookOrDissect(existingBooks.length)) {
+      openProUpgradeModal(`无限导入与 AI 拆书（免费版限免费拆解 ${FREE_DISSECT_LIMIT} 本书）`);
+      return;
+    }
     const f = this.app.workspace.getActiveFile();
     if (!f) {
       new Notice("当前没有打开的笔记");
       return;
     }
+    recordFreeDissectUsage();
     await this.dissectVaultFile(f);
   }
 
