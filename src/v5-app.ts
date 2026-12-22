@@ -3052,7 +3052,7 @@ function renderPixelBody(st: any): string {
             </div>`}
           </section>
 
-          ${ATTENDANCE_ENABLED && !(st.hiddenSubModules && st.hiddenSubModules['wb:finance']) ? `
+          ${ATTENDANCE_ENABLED && isProUnlocked() && !(st.hiddenSubModules && st.hiddenSubModules['wb:finance']) ? `
           <!-- 卡片 6: 财务管理简化版（点击四角折叠至金额输入框，点击标题进完整面板） -->
           <section class="glow-card home-finance-slab ${st.homeFinanceCollapsed ? 'is-collapsed' : ''}" data-variant="page" data-hover="none">
             ${['top-left','top-right','bottom-left','bottom-right'].map(corner => `<button type="button" class="altar-corner-toggle is-${corner}" data-toggle-home-finance-collapse title="${st.homeFinanceCollapsed ? '展开支出分类构成' : '折叠支出分类构成'}" aria-label="${st.homeFinanceCollapsed ? '展开支出分类构成' : '折叠支出分类构成'}"></button>`).join('')}
@@ -7238,8 +7238,8 @@ function setupMobileHomeSwipe(): void {
   const capture = layout.querySelector<HTMLElement>('.workbench-capture-slab');
   if (!todo || !capture) return;
 
-  const enableQuadrantSlide = !(st.hiddenSubModules && st.hiddenSubModules['wb:quadrant']);
-  const enableFinanceSlide = ATTENDANCE_ENABLED && !(st.hiddenSubModules && st.hiddenSubModules['wb:finance']);
+  const enableQuadrantSlide = isProUnlocked() && !(st.hiddenSubModules && st.hiddenSubModules['wb:quadrant']);
+  const enableFinanceSlide = ATTENDANCE_ENABLED && isProUnlocked() && !(st.hiddenSubModules && st.hiddenSubModules['wb:finance']);
   const tabDefs: Array<{ kind: 'todo' | 'capture' | 'quadrant' | 'finance'; label: string }> = [
     { kind: 'todo', label: '待办事项' },
     { kind: 'capture', label: '灵感创作' },

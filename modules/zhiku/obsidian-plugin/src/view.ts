@@ -1157,7 +1157,7 @@ export class SecondBrainView extends ItemView {
     } else if (preferTab === "overview") {
       this.detailTab = "overview";
     } else {
-      this.detailTab = this.hasBookText(matched.id) ? "read" : "overview";
+      this.detailTab = this.hasBookText(matched.id) ? "read" : (jumpQuote || (typeof chapterIndex === "number" && chapterIndex > 0) ? "chapters" : "overview");
     }
     if (jumpQuote && this.detailTab === "read") {
       this.readJumpCi = ch;
@@ -1792,7 +1792,7 @@ export class SecondBrainView extends ItemView {
         this.conceptIndex = 0;
         if (req.preferTab === "chapters") this.detailTab = "chapters";
         else if (req.preferTab === "overview") this.detailTab = "overview";
-        else this.detailTab = this.hasBookText(matched.id) ? "read" : "overview";
+        else this.detailTab = this.hasBookText(matched.id) ? "read" : (req.jumpQuote || (typeof req.chapterIndex === "number" && req.chapterIndex > 0) ? "chapters" : "overview");
         if (req.jumpQuote && this.detailTab === "read") {
           this.readJumpCi = ch;
           this.readJumpExact = req.jumpQuote;
@@ -4447,7 +4447,6 @@ export class SecondBrainView extends ItemView {
     return null;
   }
   private hasBookText(bookId: string): boolean {
-    if (bookId === "befa9dd0974a8e145") return true;
     return !!(this.readManifest && this.readManifest[bookId] && this.readManifest[bookId].located > 0);
   }
   private async loadReadManifest(): Promise<Record<string, { title: string; chapters: number; located: number; chars: number }> | null> {
