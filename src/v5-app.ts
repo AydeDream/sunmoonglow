@@ -14198,9 +14198,10 @@ const onSyncSettings = (e: any) => {
     draw();
   }
 };
-const onOpenInternalSettings = () => {
+const onOpenInternalSettings = (ev?: Event) => {
+  const tab = (ev as CustomEvent)?.detail?.tab;
   st.page = 'settings';
-  st.settingsPrefActiveTab = 'all';
+  st.settingsPrefActiveTab = tab || 'all';
   save();
   draw();
 };

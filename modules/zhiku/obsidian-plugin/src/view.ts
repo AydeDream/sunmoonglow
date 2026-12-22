@@ -1810,11 +1810,7 @@ export class SecondBrainView extends ItemView {
   openAISettings(): void {
     (window as any).__riyueActiveSettingsTab = "ai";
     try {
-      const setting = (this.app as any).setting;
-      if (setting) {
-        setting.open();
-        setting.openTabById(this.plugin.manifest.id);
-      }
+      window.dispatchEvent(new CustomEvent("riyue-open-internal-settings", { detail: { tab: "ai" } }));
     } catch (e) {
       console.error("打开智库 AI 设置失败", e);
     }

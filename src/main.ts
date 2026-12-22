@@ -168,12 +168,13 @@ export default class IStarryPlugin extends SecondBrainPlugin {
 			},
 		});
 
-		// Live Sync / Hot Reload: immediately re-render active workbench leaves
-		const reRenderActiveLeaves = () => {
+		// Live Sync / Hot Reload: only re-render active workbench leaves that haven't mounted yet (prevents blank-flash double mount on Obsidian startup)
+		const reRenderActiveLeaves = (force = false) => {
 			try {
 				const leaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_ISTARRY_WORKBENCH);
 				for (const leaf of leaves) {
 					if (leaf.view instanceof WorkbenchView) {
+						if (!force && leaf.view.containerEl?.querySelector(".istarry-v5-root")) continue;
 						leaf.view.render();
 					}
 				}
@@ -182,14 +183,14 @@ export default class IStarryPlugin extends SecondBrainPlugin {
 			}
 		};
 
-		// Run immediately for Hot Reload
-		reRenderActiveLeaves();
+		// Run immediately for Hot Reload (skip leaves already mounted by onOpen)
+		reRenderActiveLeaves(false);
 
 		// 授权门禁关闭时，不做任何后台核验（不请求授权服务器）
 		if (LICENSE_GATE_ENABLED) {
 			// 监听授权状态改变，自动刷新所有打开的工作台视图
 			this.licenseManager.onStatusChanged = () => {
-				reRenderActiveLeaves();
+				reRenderActiveLeaves(true);
 			};
 
 			// 监听窗口聚焦事件：从后台管理页面切回 Obsidian 时同步服务端状态
@@ -205,31 +206,14 @@ export default class IStarryPlugin extends SecondBrainPlugin {
 			);
 		}
 
-		// Also schedule on initial startup
+		// Also schedule on initial startup (do NOT tear down already-mounted views)
 		this.app.workspace.onLayoutReady(() => {
 			window.setTimeout(() => {
-				reRenderActiveLeaves();
+				reRenderActiveLeaves(false);
 				if (this.workbenchSettings.openOnStartup) {
 					void this.activateWorkbenchView();
 				}
 			}, 100);
-		});
-
-		// 启动后 2.5 秒联网检测版本更新（仅在启动/重开软件时标记允许弹一次升级提示窗，并亮起右上角胶囊）
-		this.updateBootTimer = window.setTimeout(() => {
-			void this.checkUpdateInBackground(true, true);
-		}, 2500);
-		// 使用期间每 30 分钟后台检测一次：只点亮右上角「新版本」胶囊，不打断弹窗
-		this.registerInterval(
-			window.setInterval(() => {
-				void this.checkUpdateInBackground(true, false);
-			}, 30 * 60 * 1000)
-		);
-		// 切回窗口且距上次检查超过 15 分钟时顺手复检：只点亮右上角胶囊，不弹窗
-		this.registerDomEvent(document, "visibilitychange", () => {
-			if (document.visibilityState === "visible") {
-				void this.checkUpdateInBackground(false, false);
-			}
 		});
 	}
 
