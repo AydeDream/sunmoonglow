@@ -68,7 +68,7 @@ export default class IStarryPlugin extends SecondBrainPlugin {
 		this.licenseManager = new LicenseManager(this);
 		await this.licenseManager.init();
 		initProGate(this.licenseManager, () => {
-			this.app.workspace.getLeavesOfType(VIEW_TYPE_WORKBENCH).forEach((leaf) => {
+			this.app.workspace.getLeavesOfType(VIEW_TYPE_ISTARRY_WORKBENCH).forEach((leaf) => {
 				const v = leaf.view as any;
 				if (typeof v?.render === "function") v.render();
 			});
