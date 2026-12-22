@@ -10,7 +10,7 @@ declare const __FEATURE_MOBILE__: boolean | undefined;
 export const MOBILE_ENABLED = typeof __FEATURE_MOBILE__ !== 'undefined' ? __FEATURE_MOBILE__ : true;
 
 declare const __FEATURE_ATTENDANCE__: boolean | undefined;
-export const ATTENDANCE_ENABLED = typeof __FEATURE_ATTENDANCE__ !== 'undefined' ? __FEATURE_ATTENDANCE__ : false;
+export const ATTENDANCE_ENABLED = typeof __FEATURE_ATTENDANCE__ !== 'undefined' ? __FEATURE_ATTENDANCE__ : true;
 
 declare const __FEATURE_NOTES_LIBRARY__: boolean | undefined;
 export const NOTES_LIBRARY_ENABLED = typeof __FEATURE_NOTES_LIBRARY__ !== 'undefined' ? __FEATURE_NOTES_LIBRARY__ : true;

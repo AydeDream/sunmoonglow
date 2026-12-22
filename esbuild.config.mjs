@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 
 const production = process.argv[2] === "production";
 const enableMobile = process.env.ENABLE_MOBILE !== "false" && process.env.ENABLE_MOBILE !== "0";
-const enableAttendance = false;
+const enableAttendance = true;
 const enableNotesLibrary = true;
 
 function assembleStyles(minifyOutput) {
