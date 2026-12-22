@@ -432,7 +432,7 @@ export function glowButton(o: GlowButtonOptions): string {
   const particle = o.particle || 'auto';
   const shouldCanvas =
     particle === 'on' ||
-    (particle === 'auto' && (variant === 'primary' || variant === 'nav'));
+    (particle === 'auto' && variant === 'primary');
 
   const cls = [
     'gradient-glow-btn',

@@ -78,6 +78,16 @@ export function applyBackdropBlur(backdrop: Element | null | undefined): void {
  * 写进 --modal-center-dx，所有弹窗的 CSS 都用 left: calc(50% + var(--modal-center-dx)) 居中。
  * 这样导航栏宽度、窗口宽度怎么变都自动跟着。
  */
+let _lastModalCenterDx: number | null = null;
+
+function applyModalCenterDx(dx: number): void {
+  if (_lastModalCenterDx === dx) return;
+  _lastModalCenterDx = dx;
+  document.documentElement.style.setProperty("--modal-center-dx", `${dx}px`);
+  // 兼容历史变量名（新建灵感 / 年度目标曾各自用过）
+  document.documentElement.style.setProperty("--capture-modal-dx", `${dx}px`);
+}
+
 export function syncModalCenterOffset(): void {
   if (!MODAL_SHELL.CENTER) return;
   try {
@@ -87,19 +97,17 @@ export function syncModalCenterOffset(): void {
       || document.querySelector<HTMLElement>(".pixel-inner-container");
     const vw = window.innerWidth || document.documentElement.clientWidth || 0;
     if (!content || vw <= 0) {
-      document.documentElement.style.setProperty("--modal-center-dx", "0px");
+      applyModalCenterDx(0);
       return;
     }
     const r = content.getBoundingClientRect();
     // 内容区异常（未布局 / 比视口还宽）时退回 0，避免把弹窗推到屏幕外
     if (r.width < 160 || r.width > vw + 2) {
-      document.documentElement.style.setProperty("--modal-center-dx", "0px");
+      applyModalCenterDx(0);
       return;
     }
     const dx = Math.round(r.left + r.width / 2 - vw / 2);
-    document.documentElement.style.setProperty("--modal-center-dx", `${dx}px`);
-    // 兼容历史变量名（新建灵感 / 年度目标曾各自用过）
-    document.documentElement.style.setProperty("--capture-modal-dx", `${dx}px`);
+    applyModalCenterDx(dx);
   } catch (_) { /* 布局未就绪时忽略 */ }
 }
 

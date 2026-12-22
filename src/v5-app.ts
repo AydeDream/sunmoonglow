@@ -5063,7 +5063,7 @@ function initGlowParticles(container?: ParentNode | HTMLElement | null): void {
       if (btn.dataset.particle === 'off') return;
       const wantsParticle =
         btn.dataset.particle === 'on' ||
-        (btn.dataset.variant === 'primary' || btn.dataset.variant === 'nav');
+        btn.dataset.variant === 'primary';
       if (!wantsParticle) return;
       if (btn.querySelector('.particle-layer')) return;
       const cv = document.createElement('canvas');
@@ -5101,13 +5101,7 @@ function initGlowParticles(container?: ParentNode | HTMLElement | null): void {
       cv.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // 粒子数量：按面积 × 密度系数（0.015~0.025/px²），并按尺寸档封顶
-      const isLarge = btn.dataset.size === 'lg' || btn.dataset.variant === 'nav';
-      const density = 0.015 + Math.random() * 0.01; // 0.015 ~ 0.025
-      const areaCount = Math.round(w * h * density);
-      const min = isLarge ? 55 : 35;
-      const max = isLarge ? 90 : 60;
-      const count = Math.min(max, Math.max(min, areaCount), 100); // 全局硬上限 100
+      const count = Math.min(32, Math.max(18, Math.round(w * h * 0.012))); // 轻量上限 32，避免 hover 掉帧
 
       const pts: any[] = [];
       for (let i = 0; i < count; i++) {
@@ -5196,15 +5190,21 @@ function stopButton(btn: HTMLElement): void {
   if (__activeParticleBtn === btn) __activeParticleBtn = null;
 }
 
+let _postDrawRafId: number | null = null;
 function draw(restore=false){
   drawCore(restore);
   syncDecomposePortal();
-  syncCaptureModalOffset();
   syncAnnualEditorPortal();
   syncCapturePortal();
-  initGlowParticles();
   // 创作空间字数统计：重绘/切换手稿后实时刷新
   try { updateStudioWordCount(rootEl); } catch (_) {}
+  // 将非首帧必需的几何测量与粒子绑定延后到下一帧，避免点击导航栏时触发同步强制回流
+  if (_postDrawRafId !== null) cancelAnimationFrame(_postDrawRafId);
+  _postDrawRafId = requestAnimationFrame(() => {
+    _postDrawRafId = null;
+    syncCaptureModalOffset();
+    initGlowParticles();
+  });
 }
 
 /**
@@ -5475,7 +5475,6 @@ function drawCore(restore=false){
         skyStage.classList.remove('is-collapsed');
 
         bodySlot.innerHTML = renderPixelBody(st);
-        void rootEl.scrollHeight;
 
         // Update nav active states and badges
         const syncNavActiveClasses = (menuEl: Element | null) => {
@@ -6789,14 +6788,10 @@ function navigate(p: string, detail?: any) {
       rootEl.querySelector<HTMLElement>('.wp-body'),
     ];
     for (const el of scrollers) {
-      if (!el) continue;
-      const prev = el.style.scrollBehavior;
-      el.style.scrollBehavior = 'auto';
+      if (!el || el.scrollTop === 0) continue;
       el.scrollTop = 0;
-      el.style.scrollBehavior = prev;
     }
   };
-  resetScrollInstant();
   draw();
   resetScrollInstant();
   if (st.page === 'zhiku') saveUiRouteSilently();
