@@ -209,7 +209,7 @@ export function getOrCreateDeviceId(app?: any): string {
       if (Platform?.isMobile && existing.startsWith("MAC_") && prefix !== "MAC") {
         let canMigrate = true;
         try {
-          const mirrorRaw = localStorage.getItem(`riyue_license_local_v1:${existing}`);
+          const mirrorRaw = localStorage.getItem(`smg_community_license_v1:${existing}`);
           if (mirrorRaw) {
             const mirror = JSON.parse(mirrorRaw);
             if (mirror?.isActivated && mirror?.status === "active") canMigrate = false;
@@ -276,7 +276,7 @@ export class LicenseManager {
   }
 
   private getLocalStorageLicenseKey(deviceId: string): string {
-    return `riyue_license_local_v1:${deviceId}`;
+    return `smg_community_license_v1:${deviceId}`;
   }
 
   private readLocalLicenseMirror(deviceId: string): Partial<RiyueLicenseData> | null {
