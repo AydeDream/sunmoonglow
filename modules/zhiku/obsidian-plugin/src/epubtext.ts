@@ -2,8 +2,6 @@
 // EPUB 本质是 ZIP 文件；使用 Node.js 内置 zlib 解压，DOMParser 解析 XML/XHTML 内容。
 // 此文件只在 Obsidian Desktop（Electron 环境）中运行。
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 // ---------- 最小 ZIP 解析器 ----------
 // 在 Obsidian Desktop 的 Electron 环境中，require('zlib') 始终可用。
 declare const require: (id: string) => any;

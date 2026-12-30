@@ -1,3 +1,4 @@
+import { setSafeHtml } from "../../../../src/utils/safe-dom";
 import { Component, MarkdownRenderer, Notice } from "obsidian";
 import type { App } from "obsidian";
 import { chatCompletionStream, hasAIConfiguration, type AISettings } from "./ai";
@@ -102,7 +103,7 @@ function makeGlowBtn(opts: {
   if (opts.active) btn.setAttribute("aria-pressed", "true");
   if (opts.title) btn.title = opts.title;
   if (opts.ariaLabel) btn.setAttribute("aria-label", opts.ariaLabel);
-  if (opts.html !== undefined) btn.innerHTML = opts.html;
+  if (opts.html !== undefined) setSafeHtml(btn, opts.html);
   else if (opts.label !== undefined) btn.textContent = opts.label;
   return btn;
 }
@@ -190,7 +191,7 @@ export async function renderNotesLibraryView(opts: RenderNotesLibraryOptions): P
     index = await buildVaultNotesIndex(app, settings, { includeZhikuBooks: state.includeZhikuBooks });
     opts.onIndexLoaded?.(index);
     if (!mount.isConnected) return;
-    mount.innerHTML = "";
+    mount.replaceChildren();
   }
 
   // 若正在阅读某篇笔记，直接渲染纸质阅读器视图
@@ -362,7 +363,7 @@ export async function renderNotesLibraryView(opts: RenderNotesLibraryOptions): P
   for (const vd of viewDefs) {
     const vb = el("button", `glow-segment-btn${state.layout === vd.key ? " is-active active" : ""}`) as HTMLButtonElement;
     vb.type = "button";
-    vb.innerHTML = vd.svg;
+    setSafeHtml(vb, vd.svg);
     vb.title = vd.title;
     vb.setAttribute("aria-label", vd.title);
     vb.setAttribute("aria-pressed", String(state.layout === vd.key));
@@ -541,7 +542,7 @@ export async function renderNotesLibraryView(opts: RenderNotesLibraryOptions): P
   aiPanel.appendChild(aiResultBox);
 
   const renderAiResult = () => {
-    aiResultBox.innerHTML = "";
+    aiResultBox.replaceChildren();
     if (state.aiError) {
       aiResultBox.appendChild(el("div", "sb-notes-ai-error", state.aiError));
       return;
@@ -637,7 +638,7 @@ export async function renderNotesLibraryView(opts: RenderNotesLibraryOptions): P
     state.aiAnswer = "";
     state.aiHits = [];
     aiSubmit.disabled = true;
-    aiSubmit.innerHTML = `${AI_SPARK_SVG}<span>思考中…</span>`;
+    setSafeHtml(aiSubmit, `${AI_SPARK_SVG}<span>思考中…</span>`);
     renderAiResult();
 
     try {
@@ -683,7 +684,7 @@ export async function renderNotesLibraryView(opts: RenderNotesLibraryOptions): P
     } finally {
       state.aiLoading = false;
       aiSubmit.disabled = false;
-      aiSubmit.innerHTML = `${AI_SPARK_SVG}<span>问知识库</span>`;
+      setSafeHtml(aiSubmit, `${AI_SPARK_SVG}<span>问知识库</span>`);
       if (mount.isConnected) renderAiResult();
     }
   };
@@ -798,7 +799,7 @@ export async function renderNotesLibraryView(opts: RenderNotesLibraryOptions): P
   mount.appendChild(listHost);
 
   renderFilteredList = () => {
-    listHost.innerHTML = "";
+    listHost.replaceChildren();
     const q = state.query.trim().toLowerCase();
     const filtered = index!.items.filter((it) => {
       if (state.selectedTop !== "all" && it.topGroup !== state.selectedTop) return false;
@@ -1087,7 +1088,7 @@ export async function renderNotesLibraryView(opts: RenderNotesLibraryOptions): P
       const linkTotal = item.outlinks.length + item.backlinks.length;
       if (linkTotal > 0) {
         const lk = el("span", "sb-note-meta-item");
-        lk.innerHTML = `${LINK_SVG}<span>${linkTotal} 关联</span>`;
+        setSafeHtml(lk, `${LINK_SVG}<span>${linkTotal} 关联</span>`);
         footLeft.appendChild(lk);
       }
       if (item.tags.length > 0) {
@@ -1223,12 +1224,12 @@ async function renderNoteReader(
       let expanded = refs.length <= DEFAULT_LINKS_LIMIT;
 
       const renderChips = () => {
-        row.innerHTML = "";
+        row.replaceChildren();
         const slice = expanded ? refs : refs.slice(0, DEFAULT_LINKS_LIMIT);
         for (const ref of slice) {
           const chip = el("button", "sb-note-link-chip") as HTMLButtonElement;
           chip.type = "button";
-          chip.innerHTML = `${LINK_SVG}<span>${ref.title}</span>`;
+          setSafeHtml(chip, `${LINK_SVG}<span>${ref.title}</span>`);
           chip.title = ref.path;
           chip.onclick = () => {
             if (index.items.some((x) => x.path === ref.path)) {

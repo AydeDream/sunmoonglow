@@ -1,4 +1,5 @@
 // 智库 · Obsidian 插件入口
+import { applyCssProps, setCssPropImportant, setSafeHtml } from "../../../../src/utils/safe-dom";
 import { App, FileSystemAdapter, FuzzySuggestModal, Modal, Notice, Plugin, TFile } from "obsidian";
 import { SecondBrainView, VIEW_TYPE_ZHIKU, BOOK_COVER_FILES } from "./view";
 import { DEFAULT_HOW_TO_READ_COVER_DATA_URI } from "./default-book-cover";
@@ -82,7 +83,7 @@ async function pickLocalBookFile(): Promise<PickedBookFile | null> {
     const input = document.createElement("input");
     input.type = "file";
     input.accept = ".pdf,.epub,.docx,.txt,.md,.markdown,.html,.htm";
-    input.style.display = "none";
+    applyCssProps(input, { "display": "none" });
     document.body.appendChild(input);
 
     let finished = false;
@@ -323,11 +324,11 @@ class ImportChoiceModal extends Modal {
       origLeft = rect.left;
       origTop = rect.top;
 
-      modalEl.style.position = "fixed";
-      modalEl.style.margin = "0";
+      applyCssProps(modalEl, { "position": "fixed" });
+      applyCssProps(modalEl, { "margin": "0" });
       modalEl.style.left = `${origLeft}px`;
       modalEl.style.top = `${origTop}px`;
-      modalEl.style.transform = "none";
+      applyCssProps(modalEl, { "transform": "none" });
       modalEl.addClass("is-dragging");
 
       const onMouseMove = (ev: MouseEvent) => {
@@ -375,7 +376,7 @@ class ImportChoiceModal extends Modal {
       img.src = this.coverSrc;
       img.alt = `《${this.title}》封面`;
     } else {
-      iconBox.innerHTML = DISSECT_ICONS.book;
+      setSafeHtml(iconBox, DISSECT_ICONS.book);
     }
 
     const titleBox = header.createDiv({ cls: "sb-import-titles" });
@@ -408,12 +409,12 @@ class ImportChoiceModal extends Modal {
 
     const metaRow = body.createDiv({ cls: "sb-import-meta-row" });
     const tagToc = metaRow.createSpan({ cls: "sb-import-tag sb-btn-with-icon" });
-    tagToc.innerHTML = `${DISSECT_ICONS.book}<span>共 ${this.tocCount} 个目录章节</span>`;
+    setSafeHtml(tagToc, `${DISSECT_ICONS.book}<span>共 ${this.tocCount} 个目录章节</span>`);
 
     // 模型选择器：根据用户配置的后端提供下拉选择
     const tagModel = metaRow.createDiv({ cls: "sb-import-tag sb-import-model-selector" });
     const sparkIcon = tagModel.createSpan({ cls: "sb-btn-icon-svg" });
-    sparkIcon.innerHTML = DISSECT_ICONS.spark;
+    setSafeHtml(sparkIcon, DISSECT_ICONS.spark);
     tagModel.createSpan({ cls: "sb-model-select-label", text: `模型:` });
 
     const selectEl = tagModel.createEl("select", { cls: "sb-import-model-dropdown" });
@@ -466,7 +467,7 @@ class ImportChoiceModal extends Modal {
     // 费用与数据传输提示
     const tip = contentEl.createDiv({ cls: "sb-import-notice-tip" });
     const tipSpark = tip.createSpan({ cls: "sb-status-spark" });
-    tipSpark.innerHTML = DISSECT_ICONS.spark;
+    setSafeHtml(tipSpark, DISSECT_ICONS.spark);
     tip.createSpan({
       cls: "sb-tip-text",
       text: `拆解提示：点击「开始智能拆解」将调用设置中配置的 AI 模型逐章提炼。书籍正文将分段发送至模型服务商，可能产生少量 API 费用。`,
@@ -485,7 +486,7 @@ class ImportChoiceModal extends Modal {
     const configBtn = row.createEl("button", {
       cls: `sb-btn-ghost sb-btn-with-icon sb-modal-config-ai-btn ${!this.hasApiKey ? "sb-btn-needs-config" : ""}`,
     });
-    configBtn.innerHTML = `⚙️ <span>${!this.hasApiKey ? "去配置智库 AI (API Key)" : "智库 AI 配置"}</span>`;
+    setSafeHtml(configBtn, `⚙️ <span>${!this.hasApiKey ? "去配置智库 AI (API Key)" : "智库 AI 配置"}</span>`);
     configBtn.title = "打开插件设置并直达「智库 AI」页面，配置或测试大模型 API 密钥";
     configBtn.onclick = () => {
       try { this.close(); } catch (_) {}
@@ -504,7 +505,7 @@ class ImportChoiceModal extends Modal {
     const dissect = row.createEl("button", {
       cls: "mod-cta sb-btn-with-icon",
     });
-    dissect.innerHTML = `${DISSECT_ICONS.spark}<span>开始智能拆解</span>`;
+    setSafeHtml(dissect, `${DISSECT_ICONS.spark}<span>开始智能拆解</span>`);
     dissect.onclick = () => {
       const s = this.plugin.settings;
       const hasKey = hasAIConfiguration(s);
@@ -617,11 +618,11 @@ export class DissectProgressWidget {
       this.badgeEl.textContent = this.stage === "scan" ? "电子书扫描解析" : "智能拆书工作台";
     }
     if (this.stage === "scan") {
-      if (this.logBoxEl) this.logBoxEl.style.display = "none";
-      if (this.logToggleBtn) this.logToggleBtn.style.display = "none";
+      if (this.logBoxEl) applyCssProps(this.logBoxEl, { "display": "none" });
+      if (this.logToggleBtn) applyCssProps(this.logToggleBtn, { "display": "none" });
     } else {
-      if (this.logToggleBtn) this.logToggleBtn.style.display = "";
-      if (this.logBoxEl) this.logBoxEl.style.display = this.isLogsExpanded ? "block" : "none";
+      if (this.logToggleBtn) applyCssProps(this.logToggleBtn, { "display": "" });
+      if (this.logBoxEl) applyCssProps(this.logBoxEl, { "display": this.isLogsExpanded ? "block" : "none" });
     }
     this.renderFooter();
   }
@@ -698,8 +699,8 @@ export class DissectProgressWidget {
       ? maxTop : Math.max(pad, Math.min(maxTop, rect.top));
     root.style.setProperty("left", `${left}px`, "important");
     root.style.setProperty("top", `${top}px`, "important");
-    root.style.setProperty("right", "auto", "important");
-    root.style.setProperty("bottom", "auto", "important");
+    setCssPropImportant(root, "right", "auto", "important");
+    setCssPropImportant(root, "bottom", "auto", "important");
     document.body.appendChild(root);
   }
 
@@ -715,9 +716,9 @@ export class DissectProgressWidget {
       const maxLeft = Math.max(pad, window.innerWidth - (this.rootEl.offsetWidth || 260) - pad);
       const maxTop = Math.max(pad, window.innerHeight - (this.rootEl.offsetHeight || 44) - pad);
       this.rootEl.style.setProperty("top", `${Math.max(pad, Math.min(maxTop, top))}px`, "important");
-      this.rootEl.style.setProperty("right", "auto", "important");
+      setCssPropImportant(this.rootEl, "right", "auto", "important");
       this.rootEl.style.setProperty("left", `${Math.max(pad, Math.min(maxLeft, rect.left))}px`, "important");
-      this.rootEl.style.setProperty("bottom", "auto", "important");
+      setCssPropImportant(this.rootEl, "bottom", "auto", "important");
     }
     void this.plugin?.view?.refresh();
   }
@@ -725,10 +726,10 @@ export class DissectProgressWidget {
   toggleLogs(): void {
     this.isLogsExpanded = !this.isLogsExpanded;
     if (this.logBoxEl) {
-      this.logBoxEl.style.display = this.isLogsExpanded ? "block" : "none";
+      applyCssProps(this.logBoxEl, { "display": this.isLogsExpanded ? "block" : "none" });
     }
     if (this.logToggleBtn) {
-      this.logToggleBtn.innerHTML = `${DISSECT_ICONS.logToggle}<span>${this.isLogsExpanded ? "收起日志" : "展开日志"}</span>`;
+      setSafeHtml(this.logToggleBtn, `${DISSECT_ICONS.logToggle}<span>${this.isLogsExpanded ? "收起日志" : "展开日志"}</span>`);
     }
   }
 
@@ -788,8 +789,8 @@ export class DissectProgressWidget {
       const newTop = Math.max(pad, Math.min(maxTop, origTop + dy));
       this.rootEl.style.setProperty("left", `${newLeft}px`, "important");
       this.rootEl.style.setProperty("top", `${newTop}px`, "important");
-      this.rootEl.style.setProperty("right", "auto", "important");
-      this.rootEl.style.setProperty("bottom", "auto", "important");
+      setCssPropImportant(this.rootEl, "right", "auto", "important");
+      setCssPropImportant(this.rootEl, "bottom", "auto", "important");
     };
 
     const finishDrag = (triggerTapIfIdle: boolean): void => {
@@ -865,7 +866,7 @@ export class DissectProgressWidget {
     this.initDraggable(this.pillEl, () => this.toggleMinimize());
 
     const pillIcon = this.pillEl.createSpan({ cls: "sb-dissect-pill-icon" });
-    pillIcon.innerHTML = DISSECT_ICONS.brain;
+    setSafeHtml(pillIcon, DISSECT_ICONS.brain);
     this.pillTextEl = this.pillEl.createSpan({
       cls: "sb-dissect-pill-text",
       text: `《${this.bookTitle}》 拆解中…`,
@@ -890,7 +891,7 @@ export class DissectProgressWidget {
 
     const titleBox = header.createDiv({ cls: "sb-dissect-title-box" });
     const brainIcon = titleBox.createSpan({ cls: "sb-dissect-brain-icon" });
-    brainIcon.innerHTML = DISSECT_ICONS.brain;
+    setSafeHtml(brainIcon, DISSECT_ICONS.brain);
     const titles = titleBox.createDiv({ cls: "sb-dissect-title-text" });
     this.badgeEl = titles.createEl("span", {
       cls: "sb-dissect-badge",
@@ -902,15 +903,15 @@ export class DissectProgressWidget {
     this.logToggleBtn = headerActions.createEl("button", {
       cls: "sb-dissect-btn-icon sb-btn-with-icon",
     });
-    this.logToggleBtn.innerHTML = `${DISSECT_ICONS.logToggle}<span>收起日志</span>`;
+    setSafeHtml(this.logToggleBtn, `${DISSECT_ICONS.logToggle}<span>收起日志</span>`);
     this.logToggleBtn.onclick = () => this.toggleLogs();
-    if (this.stage === "scan") this.logToggleBtn.style.display = "none";
+    if (this.stage === "scan") applyCssProps(this.logToggleBtn, { "display": "none" });
 
     const minBtn = headerActions.createEl("button", {
       cls: "sb-dissect-btn-icon",
       title: "最小化到右下角胶囊",
     });
-    minBtn.innerHTML = DISSECT_ICONS.minimize;
+    setSafeHtml(minBtn, DISSECT_ICONS.minimize);
     minBtn.onclick = () => this.toggleMinimize();
 
     // Progress Section
@@ -927,7 +928,7 @@ export class DissectProgressWidget {
 
     const track = progressSec.createDiv({ cls: "sb-dissect-track" });
     this.progressFillEl = track.createDiv({ cls: "sb-dissect-fill" });
-    this.progressFillEl.style.width = "0%";
+    applyCssProps(this.progressFillEl, { "width": "0%" });
 
     // Time estimate row
     this.timeRowEl = progressSec.createDiv({ cls: "sb-dissect-time-row" });
@@ -937,13 +938,13 @@ export class DissectProgressWidget {
     // Current Action
     this.statusTextEl = this.cardEl.createDiv({ cls: "sb-dissect-current-status" });
     const spark = this.statusTextEl.createSpan({ cls: "sb-status-spark" });
-    spark.innerHTML = DISSECT_ICONS.spark;
+    setSafeHtml(spark, DISSECT_ICONS.spark);
     this.statusTextEl.createSpan({ cls: "sb-status-text", text: this.currentAction });
 
     // Log Stream
     this.logBoxEl = this.cardEl.createDiv({ cls: "sb-dissect-logs-box" });
     this.logListEl = this.logBoxEl.createDiv({ cls: "sb-dissect-log-list" });
-    if (this.stage === "scan") this.logBoxEl.style.display = "none";
+    if (this.stage === "scan") applyCssProps(this.logBoxEl, { "display": "none" });
 
     // Footer
     this.footerEl = this.cardEl.createDiv({ cls: "sb-dissect-widget-footer" });
@@ -1054,7 +1055,7 @@ export class DissectProgressWidget {
     if (this.statusTextEl) {
       this.statusTextEl.empty();
       const spark = this.statusTextEl.createSpan({ cls: "sb-status-spark" });
-      spark.innerHTML = this.isPaused ? DISSECT_ICONS.pause : DISSECT_ICONS.spark;
+      setSafeHtml(spark, this.isPaused ? DISSECT_ICONS.pause : DISSECT_ICONS.spark);
       this.statusTextEl.createSpan({ cls: "sb-status-text", text: this.currentAction });
     }
     if (this.pillTextEl) {
@@ -1096,7 +1097,7 @@ export class DissectProgressWidget {
     if (this.statusTextEl) {
       this.statusTextEl.empty();
       const iconSpan = this.statusTextEl.createSpan({ cls: "sb-status-spark" });
-      iconSpan.innerHTML = DISSECT_ICONS.pause;
+      setSafeHtml(iconSpan, DISSECT_ICONS.pause);
       this.statusTextEl.createSpan({ text: msg });
       this.statusTextEl.removeClass("has-error");
       this.statusTextEl.addClass("is-paused");
@@ -1148,7 +1149,7 @@ export class DissectProgressWidget {
     if (this.statusTextEl) {
       this.statusTextEl.empty();
       const chk = this.statusTextEl.createSpan({ cls: "sb-status-spark" });
-      chk.innerHTML = DISSECT_ICONS.check;
+      setSafeHtml(chk, DISSECT_ICONS.check);
       this.statusTextEl.createSpan({ text: skippedChapters > 0 ? completionText : `《${this.bookTitle}》已完整拆解完毕！` });
       this.statusTextEl.addClass("is-done");
     }
@@ -1172,7 +1173,7 @@ export class DissectProgressWidget {
         cls: "sb-btn-ghost sb-btn-danger sb-btn-with-icon",
         title: "终止并取消本次扫描",
       });
-      cancelBtn.innerHTML = `${DISSECT_ICONS.trash}<span>彻底删除</span>`;
+      setSafeHtml(cancelBtn, `${DISSECT_ICONS.trash}<span>彻底删除</span>`);
       cancelBtn.onclick = async () => {
         const ok = (window as any).showRetroConfirm
           ? await (window as any).showRetroConfirm({
@@ -1203,7 +1204,7 @@ export class DissectProgressWidget {
         cls: "sb-dissect-cancel-btn sb-btn-with-icon",
       });
       if (this.isPaused) {
-        pauseBtn.innerHTML = `${DISSECT_ICONS.play}<span>继续扫描</span>`;
+        setSafeHtml(pauseBtn, `${DISSECT_ICONS.play}<span>继续扫描</span>`);
         pauseBtn.addClass("is-paused");
         pauseBtn.onclick = () => {
           this.isPaused = false;
@@ -1211,7 +1212,7 @@ export class DissectProgressWidget {
           this.onResumeScan?.();
         };
       } else {
-        pauseBtn.innerHTML = `${DISSECT_ICONS.pause}<span>暂停扫描</span>`;
+        setSafeHtml(pauseBtn, `${DISSECT_ICONS.pause}<span>暂停扫描</span>`);
         pauseBtn.removeClass("is-paused");
         pauseBtn.onclick = () => {
           this.isPaused = true;
@@ -1225,7 +1226,7 @@ export class DissectProgressWidget {
         cls: "sb-btn-ghost sb-btn-with-icon",
         title: "收起为右下角胶囊",
       });
-      bgBtn.innerHTML = `${DISSECT_ICONS.minimize}<span>后台运行</span>`;
+      setSafeHtml(bgBtn, `${DISSECT_ICONS.minimize}<span>后台运行</span>`);
       bgBtn.onclick = () => this.toggleMinimize();
 
       return;
@@ -1239,7 +1240,7 @@ export class DissectProgressWidget {
       const closeBtn = actions.createEl("button", { text: "完成关闭", cls: "sb-btn-ghost" });
       closeBtn.onclick = () => this.close();
       const openBtn = actions.createEl("button", { cls: "mod-cta sb-btn-with-icon" });
-      openBtn.innerHTML = `${DISSECT_ICONS.book}<span>立即打开书籍</span>`;
+      setSafeHtml(openBtn, `${DISSECT_ICONS.book}<span>立即打开书籍</span>`);
       openBtn.onclick = () => {
         this.close();
         this.onOpenBook?.();
@@ -1259,7 +1260,7 @@ export class DissectProgressWidget {
 
       // 1. 清空放弃 (sb-btn-danger)
       const discardBtn = actions.createEl("button", { cls: "sb-btn-ghost sb-btn-danger sb-btn-with-icon", title: "清除断点缓存并退出" });
-      discardBtn.innerHTML = `${DISSECT_ICONS.trash}<span>清空放弃</span>`;
+      setSafeHtml(discardBtn, `${DISSECT_ICONS.trash}<span>清空放弃</span>`);
       discardBtn.onclick = async () => {
         const ok = (window as any).showRetroConfirm
           ? await (window as any).showRetroConfirm({
@@ -1283,7 +1284,7 @@ export class DissectProgressWidget {
 
       // 2. 稍后继续
       const laterBtn = actions.createEl("button", { cls: "sb-btn-ghost sb-btn-with-icon", title: "保留断点并在稍后恢复" });
-      laterBtn.innerHTML = `${DISSECT_ICONS.clock}<span>稍后继续</span>`;
+      setSafeHtml(laterBtn, `${DISSECT_ICONS.clock}<span>稍后继续</span>`);
       laterBtn.onclick = () => {
         new Notice(`已暂存《${this.bookTitle}》拆解断点。您可在「书架」顶部随时一键恢复拆解，无需重新选择文件。`, 5000);
         this.close();
@@ -1292,7 +1293,7 @@ export class DissectProgressWidget {
       // 3. 继续拆解
       if (this.onRetry && !contentRejected) {
         const resumeBtn = actions.createEl("button", { cls: "mod-cta sb-btn-with-icon" });
-        resumeBtn.innerHTML = `${DISSECT_ICONS.play}<span>继续拆解</span>`;
+        setSafeHtml(resumeBtn, `${DISSECT_ICONS.play}<span>继续拆解</span>`);
         resumeBtn.onclick = () => {
           this.isError = false;
           this.isPaused = false;
@@ -1320,11 +1321,11 @@ export class DissectProgressWidget {
     const actions = this.footerEl.createDiv({ cls: "sb-dissect-actions" });
 
     const bgBtn = actions.createEl("button", { cls: "sb-btn-ghost sb-btn-with-icon", title: "收起为右下角胶囊" });
-    bgBtn.innerHTML = `${DISSECT_ICONS.minimize}<span>后台运行</span>`;
+    setSafeHtml(bgBtn, `${DISSECT_ICONS.minimize}<span>后台运行</span>`);
     bgBtn.onclick = () => this.toggleMinimize();
 
     const pauseBtn = actions.createEl("button", { cls: "sb-dissect-cancel-btn sb-btn-with-icon" });
-    pauseBtn.innerHTML = `${DISSECT_ICONS.pause}<span>暂停拆解</span>`;
+    setSafeHtml(pauseBtn, `${DISSECT_ICONS.pause}<span>暂停拆解</span>`);
     pauseBtn.onclick = () => {
       pauseBtn.textContent = "正在暂停…";
       (pauseBtn as HTMLButtonElement).disabled = true;
@@ -1347,7 +1348,7 @@ class InputModal extends Modal {
     contentEl.createEl("h3", { text: "输入" });
     const input = contentEl.createEl("input", { type: "text" });
     input.placeholder = this.ph;
-    input.style.width = "100%";
+    applyCssProps(input, { "width": "100%" });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) {
         e.preventDefault();
@@ -1375,7 +1376,15 @@ class InputModal extends Modal {
 
 export default class SecondBrainPlugin extends Plugin {
   settings: AISettings;
-  view: SecondBrainView | null = null;
+  private _embeddedView: SecondBrainView | null = null;
+  get view(): SecondBrainView | null {
+    if (this._embeddedView) return this._embeddedView;
+    const leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE_ZHIKU)[0];
+    return leaf?.view instanceof SecondBrainView ? leaf.view : null;
+  }
+  set view(v: SecondBrainView | null) {
+    this._embeddedView = v;
+  }
   activeDissectWidget: DissectProgressWidget | null = null;
 
   async findBookCover(bookId: string): Promise<string | undefined> {
@@ -1441,10 +1450,7 @@ export default class SecondBrainPlugin extends Plugin {
         vr.unregisterView(VIEW_TYPE_ZHIKU);
       }
     } catch (_) {}
-    this.registerView(VIEW_TYPE_ZHIKU, (leaf) => {
-      this.view = new SecondBrainView(leaf, this);
-      return this.view;
-    });
+    this.registerView(VIEW_TYPE_ZHIKU, (leaf) => new SecondBrainView(leaf, this));
 
     this.app.workspace.onLayoutReady(async () => {
       const leaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_ZHIKU);

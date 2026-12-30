@@ -1,3 +1,4 @@
+import { applyCssProps, setCssPropImportant, setSafeHtml } from "./safe-dom";
 /**
  * 手机端统一丝滑左右滑动分页组件（原生 scroll-snap 60fps 跟手 + 桌面 DevTools 拖拽兼容 + 动态高度同步 + 小圆点指示器）
  * 全站所有左右滑动卡片（首页待办/随手记录、书房重点知识、书房技能库）均复用此单一组件。
@@ -105,7 +106,7 @@ export function attachMobileSwipeTrack(options: AttachSwipeTrackOptions): SwipeP
     // 必须先用 !important 临时关闭 scroll-snap，精准落位后再恢复，确保点击顶部页签 100% 同步不串页
     programmaticTarget = clamped;
     programmaticUntil = Date.now() + 260;
-    track.style.setProperty("scroll-snap-type", "none", "important");
+    setCssPropImportant(track, "scroll-snap-type", "none", "important");
     track.scrollLeft = targetLeft;
     // 下一帧二次校验位置并恢复原生手势 scroll-snap（兼顾外层 is-finance-exclusive 切换引起的布局回流）
     requestAnimationFrame(() => {
@@ -187,7 +188,7 @@ export function attachMobileSwipeTrack(options: AttachSwipeTrackOptions): SwipeP
       dragAxis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
     }
     if (dragAxis === "x") {
-      track.style.scrollSnapType = "none";
+      applyCssProps(track, { "scroll-snap-type": "none" });
       track.scrollLeft = dragStartScroll - dx;
     }
   };
@@ -197,7 +198,7 @@ export function attachMobileSwipeTrack(options: AttachSwipeTrackOptions): SwipeP
     const wasX = dragAxis === "x";
     dragActive = false;
     dragAxis = null;
-    track.style.scrollSnapType = "";
+    applyCssProps(track, { "scroll-snap-type": "" });
     if (!wasX) return;
     const w = track.clientWidth || 1;
     const threshold = Math.min(48, w * 0.14);
@@ -333,7 +334,7 @@ export function createUnifiedDropdown(options: {
   const chevron = document.createElement("span");
   chevron.className = "sb-unified-dropdown-chevron";
   chevron.setAttribute("aria-hidden", "true");
-  chevron.innerHTML = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 8 4 4 4-4"/></svg>';
+  setSafeHtml(chevron, '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 8 4 4 4-4"/></svg>');
 
   trigger.append(textSpan, chevron);
   field.appendChild(trigger);

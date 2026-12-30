@@ -1,3 +1,4 @@
+import { setCssPropImportant, setCssTextSafe, setSafeHtml } from "./utils/safe-dom";
 import { Notice, ItemView, WorkspaceLeaf, normalizePath } from "obsidian";
 import type IStarryPlugin from "./main";
 import { mountIStarryV5, reloadWorkbenchState, getWorkbenchStateSnapshot } from "./v5-app";
@@ -400,7 +401,7 @@ export class WorkbenchView extends ItemView {
 		const root = container.createDiv({ cls: "istarry-v5-root" });
 		root.dataset.layout = "pixel";
 		root.dataset.skin = "pixel";
-		root.innerHTML = V5_HTML;
+		setSafeHtml(root, V5_HTML);
 		// Obsidian 的 .workspace-leaf 带 contain:strict + overflow:hidden，它既是「包含块」又会裁剪，
 		// 于是本视图里所有 position:fixed 的遮罩只能铺到 leaf 的盒子里 —— 平板/手机上 leaf 比视口矮
 		// 约 20px（底部安全区），遮罩下面就露出一条没被压暗/模糊的亮带；键盘一弹 leaf 还会跟着缩，
@@ -606,10 +607,7 @@ export class WorkbenchView extends ItemView {
 					activeField = ev.target as HTMLElement;
 					if (!document.body.classList.contains("sb-kb-open")) captureTabletScroll();
 					document.body.classList.add("sb-kb-open");
-					document.documentElement.style.setProperty(
-						"--sb-kb-pad",
-						document.body.classList.contains("sb-tablet-mode") ? "24px" : "320px",
-					);
+					setCssPropImportant(document.documentElement, "--sb-kb-pad", document.body.classList.contains("sb-tablet-mode") ? "24px" : "320px");
 					measureKeyboard();
 					setTimeout(measureKeyboard, 120);
 					setTimeout(measureKeyboard, 340);
@@ -736,7 +734,7 @@ export class WorkbenchView extends ItemView {
 			if (main) {
 				main.empty();
 				const errEl = main.createDiv({ text: `Mount Error: ${e?.message || String(e)}` });
-				errEl.style.cssText = "padding: 20px; color: red;";
+				setCssTextSafe(errEl, "padding: 20px; color: red;");
 			}
 		}
 

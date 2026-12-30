@@ -7,6 +7,7 @@
  * - 所有事件均为具名监听并在返回 cleanup 中完整清理，杜绝内存泄漏
  */
 
+import { applyCssProps } from "./safe-dom";
 import type { AttendanceColumn, AttendanceSheetState } from '../views/attendance-view';
 
 export const ATT_COL_MIN_WIDTH = 56;
@@ -278,7 +279,7 @@ export function installAttendanceResizeHandlers(
 
       const sheet = getSheet();
       // 清除固定行高，恢复浏览器按单元格内容自动撑开/收缩的自然高度
-      tr.style.height = '';
+      applyCssProps(tr, { "height": '' });
       if (sheet.rowHeights && Object.prototype.hasOwnProperty.call(sheet.rowHeights, rowId)) {
         delete sheet.rowHeights[rowId];
       }

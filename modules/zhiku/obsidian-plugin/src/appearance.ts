@@ -1,3 +1,4 @@
+import { applyCssProps, setCssPropImportant, setSafeHtml } from "../../../../src/utils/safe-dom";
 // 智库外观与书灵拖拽系统。网页端在 index.html 中保持同样的设置与交互。
 export type Background =
   | "none"
@@ -227,7 +228,7 @@ export function applyAppearance(root: HTMLElement): void {
   root.style.setProperty("--sb-wallpaper-opacity", String(strength / 100));
   root.style.setProperty("--sb-appearance-card-opacity", `${opacity}%`);
   root.style.setProperty("--sb-appearance-card-blur", `${blur}px`);
-  root.style.setProperty("--sb-appearance-card-backdrop", blur > 0 ? `blur(${blur}px)` : "none");
+  setCssPropImportant(root, "--sb-appearance-card-backdrop", blur > 0 ? `blur(${blur}px)` : "none");
   root.removeAttribute("data-global-wallpaper");
   root.setAttribute("data-home-wallpaper", state.homeOverride ? state.home : state.all);
   root.setAttribute("data-shelf-wallpaper", state.shelfOverride ? state.shelf : state.all);
@@ -841,9 +842,9 @@ export function openAppearance(root: HTMLElement, trigger: HTMLButtonElement): v
     cachedMaxTop = Math.max(10, rootRect.height - 70);
 
     box.style.setProperty("transform", `translate3d(${boxOrigLeft}px, ${boxOrigTop}px, 0)`, "important");
-    box.style.setProperty("right", "auto", "important");
-    box.style.setProperty("left", "0px", "important");
-    box.style.setProperty("top", "0px", "important");
+    setCssPropImportant(box, "right", "auto", "important");
+    setCssPropImportant(box, "left", "0px", "important");
+    setCssPropImportant(box, "top", "0px", "important");
     event.preventDefault();
   };
 
@@ -973,13 +974,13 @@ export function applyPetStyle(pet: HTMLElement): void {
   pet.style.setProperty("--sb-pet-scale", String((style.size || 100) / 100));
   const glyph = pet.querySelector<HTMLElement>(".sb-pet-glyph");
   if (glyph) {
-    if (PET_ART[art]) glyph.innerHTML = PET_ART[art];
+    if (PET_ART[art]) setSafeHtml(glyph, PET_ART[art]);
     else glyph.textContent = style.symbol || "";
   }
   const dockArt = pet.querySelector<HTMLElement>(".sb-pet-dock-art");
   if (dockArt) {
-    if (art === "book") dockArt.innerHTML = bookArt;
-    else if (PET_ART[art]) dockArt.innerHTML = PET_ART[art];
+    if (art === "book") setSafeHtml(dockArt, bookArt);
+    else if (PET_ART[art]) setSafeHtml(dockArt, PET_ART[art]);
     else dockArt.textContent = style.symbol || "✦";
   }
 }
@@ -991,7 +992,7 @@ export function mountPetDraggable(pet: HTMLElement, area: HTMLElement, ask?: Pet
   const dockButton = document.createElement("button");
   dockButton.type = "button";
   dockButton.className = "sb-pet-dock-button";
-  dockButton.innerHTML = '<span class="sb-pet-dock-art" aria-hidden="true"></span>';
+  setSafeHtml(dockButton, '<span class="sb-pet-dock-art" aria-hidden="true"></span>');
   dockButton.title = "唤出书灵";
   dockButton.setAttribute("aria-label", "唤出书灵，可上下拖动");
   let dockDragged = false;
@@ -1024,12 +1025,12 @@ export function mountPetDraggable(pet: HTMLElement, area: HTMLElement, ask?: Pet
     pet.classList.remove("is-docked");
   };
   pet.appendChild(dockButton);
-  pet.style.setProperty("--sb-pet-dock-y", localStorage.getItem("sb-pet-dock-y-v1") || "42vh");
+  setCssPropImportant(pet, "--sb-pet-dock-y", localStorage.getItem("sb-pet-dock-y-v1") || "42vh");
   applyPetStyle(pet);
   const minimizeButton = document.createElement("button");
   minimizeButton.type = "button";
   minimizeButton.className = "sb-pet-minimize";
-  minimizeButton.innerHTML = '<span aria-hidden="true"></span>';
+  setSafeHtml(minimizeButton, '<span aria-hidden="true"></span>');
   minimizeButton.title = "将书灵收至屏幕边缘";
   minimizeButton.setAttribute("aria-label", "收起书灵");
   minimizeButton.onclick = (event) => {
@@ -1259,8 +1260,8 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
   const cockpitH = Math.min(620, Math.max(380, window.innerHeight - 32));
   const initTop = Math.min(80, Math.max(12, window.innerHeight - cockpitH - 12));
 
-  box.style.setProperty("left", "auto", "important");
-  box.style.setProperty("right", "8px", "important");
+  setCssPropImportant(box, "left", "auto", "important");
+  setCssPropImportant(box, "right", "8px", "important");
   box.style.setProperty("top", initTop + "px", "important");
 
   const closeCockpit = function(): void {
@@ -1629,10 +1630,10 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
     customPreview.style.setProperty("--sb-pet-scale", String(Number(sizeInput.value) / 100));
     customPreview.dataset.petMotion = motionChoice;
     customPreview.classList.toggle("has-aura", auraChoice);
-    if (artChoice === "book") customPreviewArt.innerHTML = bookArt;
-    else if (PET_ART[artChoice]) customPreviewArt.innerHTML = PET_ART[artChoice];
-    else customPreviewArt.innerHTML = bookArt;
-    customHeadingPreview.innerHTML = customPreviewArt.innerHTML;
+    if (artChoice === "book") setSafeHtml(customPreviewArt, bookArt);
+    else if (PET_ART[artChoice]) setSafeHtml(customPreviewArt, PET_ART[artChoice]);
+    else setSafeHtml(customPreviewArt, bookArt);
+    setSafeHtml(customHeadingPreview, customPreviewArt.innerHTML);
     customHeadingPreview.style.color = colorInput.value;
     customHeadingPreview.style.backgroundColor = backgroundInput.value;
     sizeValue.textContent = sizeInput.value + "%";
@@ -1672,7 +1673,7 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
       button.dataset.art = style.preset;
       button.classList.toggle("is-active", artChoice === style.preset);
       const preview = el("span", "sb-pet-style-preview");
-      preview.innerHTML = style.preset === "book" ? bookArt : PET_ART[style.preset];
+      setSafeHtml(preview, style.preset === "book" ? bookArt : PET_ART[style.preset]);
       preview.style.color = style.color;
       preview.style.backgroundColor = style.background;
       preview.style.setProperty("--sb-pet-color", style.color);
@@ -1733,7 +1734,7 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
 
   const resetCtrl = el("button", "sb-pet-secondary-ctrl", "放弃本次") as HTMLButtonElement;
   resetCtrl.type = "button";
-  resetCtrl.style.display = pomodoroState.active ? "inline-block" : "none";
+  applyCssProps(resetCtrl, { "display": pomodoroState.active ? "inline-block" : "none" });
 
   ctrlRow.appendChild(primaryCtrl);
   ctrlRow.appendChild(resetCtrl);
@@ -1765,7 +1766,7 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
       const txt = el("span", "", (idx + 1) + ". " + th);
       const del = el("button", "sb-pet-action-btn", "✕") as HTMLButtonElement;
       del.type = "button";
-      del.style.padding = "1px 5px";
+      applyCssProps(del, { "padding": "1px 5px" });
       del.onclick = function() {
         pomodoroState.strayThoughts.splice(idx, 1);
         renderStrays();
@@ -1794,7 +1795,7 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
   // 伴读心流纪要与今日成就卡片（填补空白，提升丰满度）
   const achieveCard = el("div", "sb-pet-achieve-card");
   const achieveHead = el("div", "sb-pet-achieve-head");
-  achieveHead.innerHTML = "<span>📈 今日心流纪要 · 伴读成就</span><span style=\"font-size:10.5px;color:var(--sb-muted)\">深度沉浸</span>";
+  setSafeHtml(achieveHead, "<span>📈 今日心流纪要 · 伴读成就</span><span style=\"font-size:10.5px;color:var(--sb-muted)\">深度沉浸</span>");
   achieveCard.appendChild(achieveHead);
 
   const achieveGrid = el("div", "sb-pet-achieve-grid");
@@ -1832,7 +1833,7 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
 
   const barTrack = el("div", "sb-pet-achieve-track");
   const barFill = el("div", "sb-pet-achieve-fill");
-  barFill.style.width = "0%";
+  applyCssProps(barFill, { "width": "0%" });
   barTrack.appendChild(barFill);
   barWrap.appendChild(barTrack);
   achieveCard.appendChild(barWrap);
@@ -1868,7 +1869,7 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
   // -------------------------------------------------------------
   const onPomodoroTick = function(): void {
     timeVal.textContent = formatMinSec(pomodoroState.remainingSeconds);
-    focusDot.style.display = pomodoroState.active ? "inline-block" : "none";
+    applyCssProps(focusDot, { "display": pomodoroState.active ? "inline-block" : "none" });
     updatePetBadge(pet);
   };
 
@@ -1876,9 +1877,9 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
     pomodoroState.active = true;
     pomodoroState.paused = false;
     primaryCtrl.textContent = "暂停专注";
-    resetCtrl.style.display = "inline-block";
+    applyCssProps(resetCtrl, { "display": "inline-block" });
     statusLbl.textContent = "正在专注阅读";
-    focusDot.style.display = "inline-block";
+    applyCssProps(focusDot, { "display": "inline-block" });
     dialCard.classList.add("is-active-focus");
     updatePetBadge(pet);
 
@@ -1923,7 +1924,7 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
 
         updateStatsText();
         primaryCtrl.textContent = "开始专注";
-        resetCtrl.style.display = "none";
+        applyCssProps(resetCtrl, { "display": "none" });
         statusLbl.textContent = "完成了一段专注阅读";
       }
     }, 1000);
@@ -1953,10 +1954,10 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
     pomodoroState.active = false;
     pomodoroState.paused = false;
     pomodoroState.remainingSeconds = pomodoroState.durationSeconds;
-    focusDot.style.display = "none";
+    applyCssProps(focusDot, { "display": "none" });
     dialCard.classList.remove("is-active-focus");
     primaryCtrl.textContent = "开始专注";
-    resetCtrl.style.display = "none";
+    applyCssProps(resetCtrl, { "display": "none" });
     statusLbl.textContent = "专注已重置";
     timeVal.textContent = formatMinSec(pomodoroState.remainingSeconds);
     updatePetBadge(pet);
@@ -2026,11 +2027,11 @@ export function openPetCockpit(pet: HTMLElement, area: HTMLElement, ask?: PetAsk
     cachedMaxLeft = Math.max(10, (area.clientWidth || window.innerWidth) - bRect.width - 10);
     cachedMaxTop = Math.max(10, (area.clientHeight || window.innerHeight) - bRect.height - 10);
 
-    box.style.setProperty("left", "auto", "important");
+    setCssPropImportant(box, "left", "auto", "important");
     box.style.setProperty("top", boxOrigTop + "px", "important");
     box.style.setProperty("right", boxOrigRight + "px", "important");
-    box.style.setProperty("bottom", "auto", "important");
-    box.style.setProperty("transform", "none", "important");
+    setCssPropImportant(box, "bottom", "auto", "important");
+    setCssPropImportant(box, "transform", "none", "important");
     event.preventDefault();
   };
 

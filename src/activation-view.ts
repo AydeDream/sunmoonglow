@@ -1,3 +1,4 @@
+import { applyCssProps, setCssTextSafe, setSafeHtml } from "./utils/safe-dom";
 import { Notice } from "obsidian";
 import { sunMoonLogoSvg } from "./brand-logo";
 import { getPlanDisplayName, type LicenseManager, type LicenseCheckResult } from "./license-manager";
@@ -15,7 +16,7 @@ export function renderActivationCard(
 
   // 包装容器：使用米香暖色与点阵栅格
   const wrapper = containerEl.createDiv({ cls: "riyue-activation-screen" });
-  wrapper.style.cssText = `
+  setCssTextSafe(wrapper, `
     display: flex;
     align-items: center;
     justify-content: center;
@@ -27,13 +28,13 @@ export function renderActivationCard(
     background-size: 18px 18px;
     box-sizing: border-box;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
-  `;
+  `);
 
   // 核心卡片 (组件化温润手账微质感：1px 暖细边 + 柔和弥散底影，无黑色硬阴影)
   const card = wrapper.createDiv({ cls: "riyue-activation-card glow-card" });
   card.dataset.variant = "page";
   card.dataset.hover = "none";
-  card.style.cssText = `
+  setCssTextSafe(card, `
     background: #fffdf9;
     border: 1px solid #d8cdb8;
     border-radius: 20px;
@@ -44,35 +45,35 @@ export function renderActivationCard(
     box-sizing: border-box;
     color: #2a233c;
     text-align: center;
-  `;
+  `);
 
   // 1. 顶部 Header 与天体图标
   const header = card.createDiv({ cls: "activation-header" });
-  header.style.cssText = `margin-bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px;`;
+  setCssTextSafe(header, `margin-bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 10px;`);
 
   const logoWrapper = header.createDiv();
-  logoWrapper.innerHTML = sunMoonLogoSvg("activation-card-logo", 60);
+  setSafeHtml(logoWrapper, sunMoonLogoSvg("activation-card-logo", 60));
 
   const licData = licenseManager.getLicenseData();
   const planName = getPlanDisplayName(licData).name;
   const title = header.createEl("h1", { text: "日月同辉 · 正版授权激活" });
-  title.style.cssText = `
+  setCssTextSafe(title, `
     margin: 4px 0 0;
     font-size: 22px;
     font-weight: 800;
     color: #2a233c;
     letter-spacing: -0.5px;
-  `;
+  `);
 
   const subtitle = header.createEl("p", {
     text: "沉浸式东方美学手账工作台 · 专注计划与知识沉淀"
   });
-  subtitle.style.cssText = `
+  setCssTextSafe(subtitle, `
     margin: 0;
     font-size: 12px;
     color: rgba(42, 35, 60, 0.7);
     line-height: 1.5;
-  `;
+  `);
 
   const svgIcon = (paths: string, size = 13, stroke = "currentColor") =>
     `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;vertical-align:-2px;">${paths}</svg>`;
@@ -88,13 +89,13 @@ export function renderActivationCard(
 
   // 2. 权益胶囊标签栏
   const tagRow = card.createDiv();
-  tagRow.style.cssText = `
+  setCssTextSafe(tagRow, `
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
     margin-bottom: 20px;
-  `;
+  `);
   const tags = [
     { icon: tagIconSvg, text: "多档正版授权", bg: "#fffbeb", color: "#b45309", border: "#fde68a" },
     { icon: calIconSvg, text: "3天 / 30天 / 365天", bg: "#f0fdf4", color: "#15803d", border: "#bbf7d0" },
@@ -102,7 +103,7 @@ export function renderActivationCard(
   ];
   for (const tag of tags) {
     const span = tagRow.createSpan();
-    span.style.cssText = `
+    setCssTextSafe(span, `
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -114,13 +115,13 @@ export function renderActivationCard(
       color: ${tag.color};
       border: 1px solid ${tag.border};
       line-height: 1.2;
-    `;
-    span.innerHTML = `${tag.icon}<span>${tag.text}</span>`;
+    `);
+    setSafeHtml(span, `${tag.icon}<span>${tag.text}</span>`);
   }
 
   const renderStatusBanner = (opts: { bg: string; border: string; color: string; icon: string; title: string; body: string }) => {
     const alertBox = card.createDiv();
-    alertBox.style.cssText = `
+    setCssTextSafe(alertBox, `
       background: ${opts.bg};
       border: 1.5px solid ${opts.border};
       color: ${opts.color};
@@ -133,10 +134,10 @@ export function renderActivationCard(
       display: flex;
       align-items: flex-start;
       gap: 8px;
-    `;
+    `);
     const iconWrap = alertBox.createSpan();
-    iconWrap.style.cssText = "margin-top:1px;flex:0 0 auto;display:inline-flex;";
-    iconWrap.innerHTML = opts.icon;
+    setCssTextSafe(iconWrap, "margin-top:1px;flex:0 0 auto;display:inline-flex;");
+    setSafeHtml(iconWrap, opts.icon);
     const textWrap = alertBox.createSpan();
     const titleEl = textWrap.createEl("b");
     titleEl.textContent = `${opts.title}：`;
@@ -195,7 +196,7 @@ export function renderActivationCard(
   const checkIconSvg = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 
   const deviceBox = card.createDiv();
-  deviceBox.style.cssText = `
+  setCssTextSafe(deviceBox, `
     background: #faf6ef;
     border: 1px solid #e7ddcb;
     border-radius: 10px;
@@ -206,20 +207,20 @@ export function renderActivationCard(
     justify-content: space-between;
     gap: 8px;
     font-size: 12px;
-  `;
+  `);
   const deviceLeft = deviceBox.createDiv();
-  deviceLeft.style.cssText = `display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto;`;
+  setCssTextSafe(deviceLeft, `display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto;`);
   const devIconWrap = deviceLeft.createSpan();
-  devIconWrap.style.cssText = "display:inline-flex;flex:0 0 auto;";
-  devIconWrap.innerHTML = deviceIconSvg;
+  setCssTextSafe(devIconWrap, "display:inline-flex;flex:0 0 auto;");
+  setSafeHtml(devIconWrap, deviceIconSvg);
   const devLabel = deviceLeft.createSpan({ text: "本机标识:" });
-  devLabel.style.cssText = "color: #2a233c; font-weight: 700; font-size: 12.5px; white-space: nowrap; flex-shrink: 0;";
+  setCssTextSafe(devLabel, "color: #2a233c; font-weight: 700; font-size: 12.5px; white-space: nowrap; flex-shrink: 0;");
   const devCode = deviceLeft.createEl("b", { text: String(deviceId || "") });
-  devCode.style.cssText = "font-family: monospace; font-size: 12.5px; font-weight: 700; color: #2a233c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;";
+  setCssTextSafe(devCode, "font-family: monospace; font-size: 12.5px; font-weight: 700; color: #2a233c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;");
 
   const copyDevBtn = deviceBox.createEl("button", { attr: { type: "button", title: "复制本机标识", "aria-label": "复制本机标识" } });
-  copyDevBtn.innerHTML = copyIconSvg;
-  copyDevBtn.style.cssText = `
+  setSafeHtml(copyDevBtn, copyIconSvg);
+  setCssTextSafe(copyDevBtn, `
     flex: 0 0 28px;
     width: 28px;
     height: 28px;
@@ -232,7 +233,7 @@ export function renderActivationCard(
     align-items: center;
     justify-content: center;
     cursor: pointer;
-  `;
+  `);
   copyDevBtn.onclick = async () => {
     let copied = false;
     try {
@@ -246,7 +247,7 @@ export function renderActivationCard(
         const ta = document.createElement("textarea");
         ta.value = deviceId;
         ta.setAttribute("readonly", "");
-        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        setCssTextSafe(ta, "position:fixed;left:-9999px;top:0;opacity:0;");
         document.body.appendChild(ta);
         ta.select();
         copied = document.execCommand("copy");
@@ -254,9 +255,9 @@ export function renderActivationCard(
       } catch (_) {}
     }
     if (copied) {
-      copyDevBtn.innerHTML = checkIconSvg;
+      setSafeHtml(copyDevBtn, checkIconSvg);
       new Notice(`已复制本机标识: ${deviceId}`);
-      window.setTimeout(() => { copyDevBtn.innerHTML = copyIconSvg; }, 1400);
+      window.setTimeout(() => { setSafeHtml(copyDevBtn, copyIconSvg); }, 1400);
     } else {
       new Notice("复制失败，请手动长按或选择复制本机标识");
     }
@@ -264,17 +265,17 @@ export function renderActivationCard(
 
   // 4. 输入框区（不自动回填真实授权码，仅展示 RYTH-XXXX-XXXX-XXXX 占位符）
   const inputSection = card.createDiv();
-  inputSection.style.cssText = `margin-bottom: 20px; text-align: left; display: flex; flex-direction: column; gap: 8px;`;
+  setCssTextSafe(inputSection, `margin-bottom: 20px; text-align: left; display: flex; flex-direction: column; gap: 8px;`);
 
   const inputLabel = inputSection.createEl("label", { text: "请输入您的 16 位专属授权码" });
-  inputLabel.style.cssText = `
+  setCssTextSafe(inputLabel, `
     display: block;
     font-size: 12.5px;
     font-weight: 700;
     line-height: 1.4;
     margin: 0;
     color: #2a233c;
-  `;
+  `);
 
   const inputEl = inputSection.createEl("input", {
     cls: "glow-input",
@@ -283,7 +284,7 @@ export function renderActivationCard(
   });
   inputEl.dataset.size = "md";
   inputEl.autocomplete = "off";
-  inputEl.style.cssText = `
+  setCssTextSafe(inputEl, `
     display: block;
     width: 100%;
     height: 44px;
@@ -302,29 +303,29 @@ export function renderActivationCard(
     box-shadow: none;
     letter-spacing: 1px;
     transition: border-color 0.16s ease, box-shadow 0.16s ease;
-  `;
+  `);
   inputEl.onfocus = () => {
-    inputEl.style.borderColor = "#f59e0b";
-    inputEl.style.boxShadow = "0 0 0 3px rgba(245, 158, 11, 0.14)";
+    applyCssProps(inputEl, { "border-color": "#f59e0b" });
+    applyCssProps(inputEl, { "box-shadow": "0 0 0 3px rgba(245, 158, 11, 0.14)" });
   };
   inputEl.onblur = () => {
-    inputEl.style.borderColor = "#d8cdb8";
-    inputEl.style.boxShadow = "none";
+    applyCssProps(inputEl, { "border-color": "#d8cdb8" });
+    applyCssProps(inputEl, { "box-shadow": "none" });
   };
 
   // 5. 提示信息占位区
   const msgBox = card.createDiv();
-  msgBox.style.cssText = `display: none; margin-bottom: 16px; font-size: 12px; text-align: left; padding: 10px 14px; border-radius: 10px;`;
+  setCssTextSafe(msgBox, `display: none; margin-bottom: 16px; font-size: 12px; text-align: left; padding: 10px 14px; border-radius: 10px;`);
 
   // 6. 操作按钮区 (组件化暖橙主按钮，无黑色硬阴影、无浮动)
   const btnRow = card.createDiv();
-  btnRow.style.cssText = `display: flex; flex-direction: column; gap: 10px;`;
+  setCssTextSafe(btnRow, `display: flex; flex-direction: column; gap: 10px;`);
 
   const activateBtn = btnRow.createEl("button", { cls: "gradient-glow-btn" });
   activateBtn.dataset.variant = "primary";
   activateBtn.dataset.size = "lg";
   activateBtn.dataset.particle = "off";
-  activateBtn.style.cssText = `
+  setCssTextSafe(activateBtn, `
     width: 100%;
     height: 44px;
     padding: 0 16px;
@@ -342,14 +343,14 @@ export function renderActivationCard(
     align-items: center;
     justify-content: center;
     gap: 8px;
-  `;
-  activateBtn.innerHTML = `${svgIcon(`<path d="M12 3l2.2 6.2L20.5 12l-6.3 2.8L12 21l-2.2-6.2L3.5 12l6.3-2.8L12 3z"/>`, 15, "#ffffff")}<span>立即激活正版授权</span>`;
+  `);
+  setSafeHtml(activateBtn, `${svgIcon(`<path d="M12 3l2.2 6.2L20.5 12l-6.3 2.8L12 21l-2.2-6.2L3.5 12l6.3-2.8L12 3z"/>`, 15, "#ffffff")}<span>立即激活正版授权</span>`);
 
   activateBtn.onmouseenter = () => {
-    activateBtn.style.filter = "brightness(1.04)";
+    applyCssProps(activateBtn, { "filter": "brightness(1.04)" });
   };
   activateBtn.onmouseleave = () => {
-    activateBtn.style.filter = "none";
+    applyCssProps(activateBtn, { "filter": "none" });
   };
 
   // 7. 执行激活动作
@@ -368,17 +369,17 @@ export function renderActivationCard(
     }
 
     activateBtn.disabled = true;
-    activateBtn.style.opacity = "0.7";
-    activateBtn.innerHTML = `<span>⏳</span><span>正在核验授权与到期日...</span>`;
-    msgBox.style.display = "none";
+    applyCssProps(activateBtn, { "opacity": "0.7" });
+    setSafeHtml(activateBtn, `<span>⏳</span><span>正在核验授权与到期日...</span>`);
+    applyCssProps(msgBox, { "display": "none" });
 
     const result = await licenseManager.activate(rawVal);
 
     if (result.success) {
       showMsg(`🎉 ${result.message}（有效期至: ${result.expiresAt || "已解锁"}）`, "success");
-      activateBtn.innerHTML = `<span>✅</span><span>已成功激活！正在解锁工作台...</span>`;
-      activateBtn.style.background = "#059669";
-      activateBtn.style.color = "#ffffff";
+      setSafeHtml(activateBtn, `<span>✅</span><span>已成功激活！正在解锁工作台...</span>`);
+      applyCssProps(activateBtn, { "background": "#059669" });
+      applyCssProps(activateBtn, { "color": "#ffffff" });
 
       // 1 秒后无缝淡入工作台
       window.setTimeout(() => {
@@ -386,23 +387,23 @@ export function renderActivationCard(
       }, 1000);
     } else {
       activateBtn.disabled = false;
-      activateBtn.style.opacity = "1";
-      activateBtn.innerHTML = `${sparkIconSvg}<span>立即激活正版授权</span>`;
+      applyCssProps(activateBtn, { "opacity": "1" });
+      setSafeHtml(activateBtn, `${sparkIconSvg}<span>立即激活正版授权</span>`);
       showMsg(result.message, "error");
     }
   }
 
   function showMsg(text: string, type: "error" | "success") {
-    msgBox.style.display = "block";
+    applyCssProps(msgBox, { "display": "block" });
     if (type === "success") {
-      msgBox.style.background = "#ecfdf5";
-      msgBox.style.color = "#065f46";
-      msgBox.style.border = "1.5px solid #a7f3d0";
+      applyCssProps(msgBox, { "background": "#ecfdf5" });
+      applyCssProps(msgBox, { "color": "#065f46" });
+      applyCssProps(msgBox, { "border": "1.5px solid #a7f3d0" });
       msgBox.innerText = text;
     } else {
-      msgBox.style.background = "#fff1f2";
-      msgBox.style.color = "#9f1239";
-      msgBox.style.border = "1.5px solid #fecdd3";
+      applyCssProps(msgBox, { "background": "#fff1f2" });
+      applyCssProps(msgBox, { "color": "#9f1239" });
+      applyCssProps(msgBox, { "border": "1.5px solid #fecdd3" });
       msgBox.innerText = `❌ ${text}`;
     }
   }
@@ -414,15 +415,15 @@ export function renderActivationCard(
 
   // 8. 底部安全背书
   const footerNote = card.createDiv();
-  footerNote.style.cssText = `
+  setCssTextSafe(footerNote, `
     margin-top: 24px;
     padding-top: 14px;
     border-top: 1px dashed rgba(42, 35, 60, 0.15);
     font-size: 11px;
     color: rgba(42, 35, 60, 0.55);
     line-height: 1.5;
-  `;
-  footerNote.innerHTML = `
+  `);
+  setSafeHtml(footerNote, `
     <span style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">${shieldIconSvg}<b>纯本地优先保障：</b></span>所有日记、待办与笔记数据 100% 留存在本地 Vault 中，绝不上云。
-  `;
+  `);
 }

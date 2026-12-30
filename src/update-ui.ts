@@ -1,3 +1,4 @@
+import { applyCssProps, setCssTextSafe, setSafeHtml } from "./utils/safe-dom";
 import { Notice } from "obsidian";
 import type IStarryPlugin from "./main";
 import { sunMoonLogoSvg } from "./brand-logo";
@@ -158,13 +159,13 @@ export function openUpdateModal(
   if (activeSkin === "lunar" || activeSkin === "vinyl") {
     portal.setAttribute("data-riyue-theme", activeSkin);
   }
-  portal.style.cssText = [
+  setCssTextSafe(portal, [
     "position:fixed",
     "inset:0",
     "z-index:10050",
     "background:transparent",
     "pointer-events:auto",
-  ].join(";");
+  ].join(";"));
 
   const panel = document.createElement("div");
   panel.className = "glow-modal riyue-update-modal";
@@ -172,7 +173,7 @@ export function openUpdateModal(
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-modal", "true");
   panel.setAttribute("aria-labelledby", "riyueUpdateModalTitle");
-  panel.style.cssText = [
+  setCssTextSafe(panel, [
     "position:fixed",
     "inset:0",
     "margin:auto",
@@ -184,7 +185,7 @@ export function openUpdateModal(
     "overflow:hidden",
     "box-sizing:border-box",
     "font-family:-apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Noto Sans SC\",sans-serif",
-  ].join(";");
+  ].join(";"));
 
   const isWhatsNew = Boolean(opts.isWhatsNew);
   const isPreview = Boolean(opts.isPreview);
@@ -198,7 +199,7 @@ export function openUpdateModal(
   if (updateInfo.releasedAt) subParts.push(`${updateInfo.releasedAt} 发布`);
   if (isPreview) subParts.push("样式预览");
 
-  panel.innerHTML = `
+  setSafeHtml(panel, `
     <div class="glow-modal-head riyue-update-head" style="padding:16px 20px 14px;">
       <div style="display:flex;align-items:center;gap:12px;min-width:0;">
         <div class="riyue-update-logo-box">
@@ -230,7 +231,7 @@ export function openUpdateModal(
         </div>
       `}
     </div>
-  `;
+  `);
 
   portal.appendChild(panel);
   document.body.appendChild(portal);
@@ -248,7 +249,7 @@ export function openUpdateModal(
   const head = panel.querySelector<HTMLElement>(".riyue-update-head")!;
   const isTouchNoDrag = document.body.classList.contains("sb-phone-mode") || document.body.classList.contains("sb-tablet-mode");
   if (isTouchNoDrag) {
-    head.style.cursor = "default";
+    applyCssProps(head, { "cursor": "default" });
   }
   const onPointerDown = (ev: PointerEvent) => {
     if (document.body.classList.contains("sb-phone-mode") || document.body.classList.contains("sb-tablet-mode")) return;
@@ -259,7 +260,7 @@ export function openUpdateModal(
     startY = ev.clientY;
     startDx = totalDx;
     startDy = totalDy;
-    head.style.cursor = "grabbing";
+    applyCssProps(head, { "cursor": "grabbing" });
     try { head.setPointerCapture(ev.pointerId); } catch {}
   };
   const onPointerMove = (ev: PointerEvent) => {
@@ -275,7 +276,7 @@ export function openUpdateModal(
   const onPointerUp = (ev: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
-    head.style.cursor = "grab";
+    applyCssProps(head, { "cursor": "grab" });
     try { head.releasePointerCapture(ev.pointerId); } catch {}
   };
 
@@ -331,7 +332,7 @@ export function openUpdateModal(
 
       nowBtn.disabled = true;
       nowBtn.textContent = "正在更新…";
-      if (errEl) errEl.style.display = "none";
+      if (errEl) applyCssProps(errEl, { "display": "none" });
 
       const ok = await performHotUpdate(plugin, updateInfo);
       if (ok) {
@@ -343,7 +344,7 @@ export function openUpdateModal(
         nowBtn.textContent = "重试更新";
         if (errEl) {
           errEl.textContent = "更新未能完成，已自动回滚保留原版本。请检查网络后重试。";
-          errEl.style.display = "block";
+          applyCssProps(errEl, { "display": "block" });
         }
       }
     });
@@ -367,13 +368,13 @@ export function syncTopbarUpdatePill(
 
   if (!shouldShow || !updateInfo) {
     chip.hidden = true;
-    chip.style.display = "none";
+    applyCssProps(chip, { "display": "none" });
     chip.onclick = null;
     return;
   }
 
   chip.hidden = false;
-  chip.style.display = "inline-flex";
+  applyCssProps(chip, { "display": "inline-flex" });
   const label = chip.querySelector<HTMLElement>(".topbar-update-label");
   if (label) label.textContent = `新版本 v${updateInfo.latestVersion}`;
   chip.title = `发现新版本 v${updateInfo.latestVersion}（当前 v${updateInfo.currentVersion}），点击查看更新内容`;

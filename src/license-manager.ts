@@ -185,16 +185,12 @@ export const DEFAULT_LICENSE_DATA: RiyueLicenseData = {
 
 /** 识别当前设备清晰前缀（方便后台和用户一眼区分设备类型） */
 function detectDevicePrefix(): string {
-  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
   if (Platform?.isIosApp && Platform?.isTablet) return "IPAD";
   if (Platform?.isIosApp) return "IPHONE";
-  if (/HarmonyOS|HUAWEI|HMSCore|HONOR/i.test(ua)) return "HUAWEI";
-  if (Platform?.isAndroidApp || /Android/i.test(ua)) return "ANDROID";
-  if (/iPad/i.test(ua)) return "IPAD";
-  if (/iPhone|iPod/i.test(ua)) return "IPHONE";
-  if (/Macintosh|Mac OS X/i.test(ua)) return "MAC";
-  if (/Windows/i.test(ua)) return "WIN";
-  if (/Linux/i.test(ua)) return "LIN";
+  if (Platform?.isAndroidApp) return "ANDROID";
+  if (Platform?.isMacOS) return "MAC";
+  if (Platform?.isWin) return "WIN";
+  if (Platform?.isLinux) return "LIN";
   return "DEV";
 }
 
@@ -225,14 +221,11 @@ export function getOrCreateDeviceId(app?: any): string {
     }
   } catch (_) {}
 
-  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-
-  // 组合 Vault ID 与环境特征
-  let seed = "";
+  // 组合 Vault ID 与平台特征
+  let seed = prefix;
   try {
     if (app && app.appId) seed += app.appId;
   } catch (_) {}
-  seed += ua;
   if (typeof screen !== "undefined") {
     seed += `${screen.width}x${screen.height}`;
   }

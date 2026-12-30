@@ -1,6 +1,28 @@
 /* 智囊团双端共用交互：网页与 Obsidian 通过 adapter 接入各自的 AI 和 vault 存储。 */
 (function (host) {
   "use strict";
+
+  function setSafeHtml(el, html) {
+    if (!html) { el.replaceChildren(); return; }
+    const doc = new DOMParser().parseFromString(String(html), "text/html");
+    el.replaceChildren(...Array.from(doc.body.childNodes).map((n) => document.importNode(n, true)));
+  }
+  function setCssStylesSafe(el, styles) {
+    if (el && typeof el.setCssStyles === "function") { el.setCssStyles(styles); return; }
+    if (el && el.style) { Object.assign(el.style, styles); }
+  }
+  function setCssTextSafe(el, cssText) {
+    const props = {};
+    for (const part of String(cssText || "").split(";")) {
+      const idx = part.indexOf(":");
+      if (idx <= 0) continue;
+      const k = part.slice(0, idx).trim();
+      const v = part.slice(idx + 1).trim();
+      if (k) props[k] = v;
+    }
+    if (el && typeof el.setCssProps === "function") el.setCssProps(props);
+  }
+
   const busy = new Set();
   const paused = new Set();
   const aborters = new Map();
@@ -84,7 +106,7 @@
       node.setAttribute("aria-label", next ? "关闭联网补充" : "开启联网补充");
       node.title = next ? "联网补充已开启；书籍仍是优先依据" : "开启联网补充；书籍仍是优先依据";
     });
-    node.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9M12 3c-3 3-4 6-4 9s1 6 4 9"/></svg>';
+    setSafeHtml(node, '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9M12 3c-3 3-4 6-4 9s1 6 4 9"/></svg>');
     node.setAttribute("aria-pressed", String(enabled));
     node.setAttribute("aria-label", enabled ? "关闭联网补充" : "开启联网补充");
     node.title = enabled ? "联网补充已开启；书籍仍是优先依据" : "开启联网补充；书籍仍是优先依据";
@@ -294,13 +316,13 @@
       if (unavailable) {
         sendButton.classList.add("is-stop");
         sendButton.disabled = false;
-        sendButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>';
+        setSafeHtml(sendButton, '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>');
         sendButton.setAttribute("aria-label", "暂停生成");
         sendButton.title = "暂停当前生成";
       } else {
         sendButton.classList.remove("is-stop");
         sendButton.disabled = !input?.value.trim();
-        sendButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m0 0-6 6m6-6 6 6"/></svg>';
+        setSafeHtml(sendButton, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m0 0-6 6m6-6 6 6"/></svg>');
         sendButton.setAttribute("aria-label", "发送追问");
         sendButton.title = "发送追问";
       }
@@ -347,7 +369,7 @@
     });
     if (node.isConnected) {
       const ids = new Set((message.citations || []).map(source => source.id));
-      body.innerHTML = ctx.mdToHtml(normalizeCitationPositions(full, ids));
+      setSafeHtml(body, ctx.mdToHtml(normalizeCitationPositions(full, ids)));
       renderCitations(body, message.citations);
       extra.forEach(item => { item.hidden = false; });
       scrollConversation(page);
@@ -920,9 +942,9 @@
           await ctx.deleteSession(s.id);
           const wasActive = ctx.activeId() === s.id;
           if (wasActive) ctx.setActive("");
-          item.style.transition = "all 0.22s cubic-bezier(0.16, 1, 0.3, 1)";
-          item.style.opacity = "0";
-          item.style.transform = "translateX(20px)";
+          setCssStylesSafe(item, { transition: "all 0.22s cubic-bezier(0.16, 1, 0.3, 1)" });
+          setCssStylesSafe(item, { opacity: "0" });
+          setCssStylesSafe(item, { transform: "translateX(20px)" });
           setTimeout(() => {
             item.remove();
             const remaining = list.querySelectorAll(".sb-th-history-item").length;
@@ -1092,7 +1114,7 @@
     );
     if (ctx.allowWeb) {
       submitBtn.classList.add("sb-th-send-icon");
-      submitBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m0 0-7 7m7-7 7 7"/></svg>';
+      setSafeHtml(submitBtn, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m0 0-7 7m7-7 7 7"/></svg>');
       submitBtn.setAttribute("aria-label", ctx.mode() === "consult" ? "发送问题" : "发起圆桌讨论");
       submitBtn.title = ctx.mode() === "consult" ? "发送问题" : "发起圆桌讨论";
     }
@@ -1215,7 +1237,7 @@
     if (message.role === "user") body.textContent = message.text;
     else {
       const ids = new Set((message.citations || []).map(source => source.id));
-      body.innerHTML = ctx.mdToHtml(normalizeCitationPositions(message.text, ids));
+      setSafeHtml(body, ctx.mdToHtml(normalizeCitationPositions(message.text, ids)));
       renderCitations(body, message.citations);
     }
     node.appendChild(body);
@@ -1224,7 +1246,7 @@
       supBox.appendChild(h("span", "sb-th-web-supplement-tag", "联网补充"));
       const supBody = h("div", "sb-th-message-body sb-md");
       const supIds = new Set((message.citations || []).map(source => source.id));
-      supBody.innerHTML = ctx.mdToHtml(normalizeCitationPositions(message.webSupplement, supIds));
+      setSafeHtml(supBody, ctx.mdToHtml(normalizeCitationPositions(message.webSupplement, supIds)));
       renderCitations(supBody, message.citations);
       supBox.appendChild(supBody);
       node.appendChild(supBox);
@@ -1374,7 +1396,7 @@
         editingPeople = false;
         ctx.render();
       });
-      newChatBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg>';
+      setSafeHtml(newChatBtn, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg>');
       newChatBtn.setAttribute("aria-label", "新对话");
       newChatBtn.title = "新对话（保留当前顾问，开启一个新话题）";
       tools.appendChild(newChatBtn);
@@ -1391,11 +1413,11 @@
       if (unavailable) {
         sendBtn.classList.add("is-stop");
         sendBtn.disabled = false;
-        sendBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>';
+        setSafeHtml(sendBtn, '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>');
         sendBtn.setAttribute("aria-label", "暂停生成");
         sendBtn.title = "暂停当前生成";
       } else {
-        sendBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m0 0-6 6m6-6 6 6"/></svg>';
+        setSafeHtml(sendBtn, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m0 0-6 6m6-6 6 6"/></svg>');
         sendBtn.setAttribute("aria-label", "发送追问");
         sendBtn.title = "发送追问";
         sendBtn.disabled = !input.value.trim();

@@ -1,3 +1,4 @@
+import { setCssPropImportant, setCssTextSafe } from "./utils/safe-dom";
 import { Plugin } from "obsidian";
 
 /**
@@ -10,35 +11,7 @@ import { Plugin } from "obsidian";
 export function setupPluginPinner(plugin: Plugin): () => void {
   const pluginName = plugin.manifest.name; // "SunMoonGlow Pro" 或 "SunMoonGlow"
 
-  // 1. 注入 CSS 保证 visual order 永远排在第 1 位
-  const styleEl = document.createElement("style");
-  styleEl.id = "riyue-plugin-pinner-style";
-  styleEl.textContent = `
-    .installed-plugins-container {
-      display: flex !important;
-      flex-direction: column !important;
-    }
-    .installed-plugins-container .setting-item[data-riyue-pinned="true"],
-    .setting-item.riyue-pinned-first {
-      order: -999999 !important;
-      border-left: 3px solid #f59e0b !important;
-      background: rgba(245, 158, 11, 0.05) !important;
-      border-radius: 8px !important;
-      padding-left: 12px !important;
-      margin-bottom: 6px !important;
-    }
-    .vertical-tab-header-group-items {
-      display: flex !important;
-      flex-direction: column !important;
-    }
-    .vertical-tab-header-group-items .vertical-tab-nav-item[data-riyue-pinned="true"],
-    .vertical-tab-nav-item.riyue-pinned-first {
-      order: -999999 !important;
-      font-weight: 700 !important;
-      color: var(--text-normal) !important;
-    }
-  `;
-  document.head.appendChild(styleEl);
+  // 1. CSS 已合并至 styles.css
 
   let isModalHooked = false;
 
@@ -62,12 +35,12 @@ export function setupPluginPinner(plugin: Plugin): () => void {
           if (container && (container.classList.contains("installed-plugins-container") || container.closest(".installed-plugins-container"))) {
             item.setAttribute("data-riyue-pinned", "true");
             item.classList.add("riyue-pinned-first");
-            item.style.setProperty("order", "-999999", "important");
-            item.style.setProperty("border-left", "3px solid #f59e0b", "important");
-            item.style.setProperty("background", "rgba(245, 158, 11, 0.05)", "important");
-            item.style.setProperty("border-radius", "8px", "important");
-            item.style.setProperty("padding-left", "12px", "important");
-            item.style.setProperty("margin-bottom", "6px", "important");
+            setCssPropImportant(item, "order", "-999999", "important");
+            setCssPropImportant(item, "border-left", "3px solid #f59e0b", "important");
+            setCssPropImportant(item, "background", "rgba(245, 158, 11, 0.05)", "important");
+            setCssPropImportant(item, "border-radius", "8px", "important");
+            setCssPropImportant(item, "padding-left", "12px", "important");
+            setCssPropImportant(item, "margin-bottom", "6px", "important");
 
             if (container.firstElementChild !== item) {
               container.prepend(item);
@@ -79,7 +52,7 @@ export function setupPluginPinner(plugin: Plugin): () => void {
               const badge = document.createElement("span");
               badge.className = "riyue-core-badge";
               badge.textContent = "✦ 置顶";
-              badge.style.cssText = `
+              setCssTextSafe(badge, `
                 font-size: 10px;
                 font-weight: 800;
                 background: #FEF3C7;
@@ -90,7 +63,7 @@ export function setupPluginPinner(plugin: Plugin): () => void {
                 margin-left: 8px;
                 vertical-align: middle;
                 display: inline-block;
-              `;
+              `);
               nameEl.appendChild(badge);
             }
           }
@@ -104,8 +77,8 @@ export function setupPluginPinner(plugin: Plugin): () => void {
         if (text.includes("SunMoonGlow") || text.includes("日月同辉") || text.includes("Second Brain") || text.includes(pluginName)) {
           nav.setAttribute("data-riyue-pinned", "true");
           nav.classList.add("riyue-pinned-first");
-          nav.style.setProperty("order", "-999999", "important");
-          nav.style.setProperty("font-weight", "700", "important");
+          setCssPropImportant(nav, "order", "-999999", "important");
+          setCssPropImportant(nav, "font-weight", "700", "important");
           const parent = nav.parentElement;
           if (parent && parent.firstElementChild !== nav) {
             parent.prepend(nav);
@@ -143,7 +116,7 @@ export function setupPluginPinner(plugin: Plugin): () => void {
                     if (txt.includes("SunMoonGlow") || txt.includes("日月同辉")) {
                       child.setAttribute("data-riyue-pinned", "true");
                       child.classList.add("riyue-pinned-first");
-                      child.style.setProperty("order", "-999999", "important");
+                      setCssPropImportant(child, "order", "-999999", "important");
                       if (container.firstElementChild !== child) {
                         container.prepend(child);
                       }
@@ -250,7 +223,7 @@ export function setupPluginPinner(plugin: Plugin): () => void {
       modalObserver = null;
       observer?.disconnect();
       observer = null;
-      styleEl.remove();
+      // styleEl moved to styles.css
     } catch (_) {}
   };
 }

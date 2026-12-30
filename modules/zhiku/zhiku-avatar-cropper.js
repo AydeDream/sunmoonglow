@@ -6,27 +6,7 @@
   const MAX_ZOOM = 6;
   const STYLE_ID = "zhiku-avatar-cropper-style";
 
-  function styles() {
-    if (document.getElementById(STYLE_ID)) return;
-    const style = document.createElement("style");
-    style.id = STYLE_ID;
-    style.textContent = `
-      .sb-avatar-cropper-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(31,27,23,.62)}
-      .sb-avatar-cropper-dialog{box-sizing:border-box;width:min(100%,460px);max-height:calc(100vh - 40px);overflow:auto;padding:24px;background:#fffdf9;color:#302b26;border:1px solid #e2d6c8;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.24);font-family:system-ui,-apple-system,sans-serif}
-      .sb-avatar-cropper-dialog h2{margin:0 0 8px;font-size:21px;line-height:1.4;color:inherit}
-      .sb-avatar-cropper-dialog p{margin:0 0 18px;color:#756d64;font-size:13px;line-height:1.6}
-      .sb-avatar-cropper-frame{position:relative;box-sizing:border-box;width:min(100%,380px);aspect-ratio:1;margin:0 auto 20px;overflow:hidden;border:2px solid #ad8267;border-radius:12px;background:#ded8d0;box-shadow:0 0 0 4px #f3e9de}
-      .sb-avatar-cropper-canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-      .sb-avatar-cropper-canvas:active{cursor:grabbing}
-      .sb-avatar-cropper-actions{display:flex;justify-content:flex-end;gap:10px}
-      .sb-avatar-cropper-actions button{box-sizing:border-box;min-height:42px;padding:9px 16px;border:1px solid #dacdc0;border-radius:9px;background:#fffdf9;color:#302b26;font:inherit;cursor:pointer}
-      .sb-avatar-cropper-actions button:hover{background:#f4ebe2}
-      .sb-avatar-cropper-actions .sb-avatar-cropper-use{border-color:#8b6048;background:#8b6048;color:white}
-      .sb-avatar-cropper-actions .sb-avatar-cropper-use:hover{background:#744b36;color:white}
-      .sb-avatar-cropper-actions button:focus-visible,.sb-avatar-cropper-canvas:focus-visible{outline:3px solid #c47a5a;outline-offset:2px}
-    `;
-    document.head.appendChild(style);
-  }
+  function styles() { /* Styles loaded via styles.css */ }
 
   function loadImage(url) {
     return new Promise((resolve, reject) => {

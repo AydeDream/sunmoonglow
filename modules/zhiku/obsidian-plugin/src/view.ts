@@ -1,4 +1,5 @@
 // 智库主视图：书架 / 书籍详情 / 图谱 / 能力训练 / 智囊团
+import { applyCssProps, setCssPropImportant, setCssTextSafe, setSafeHtml } from "../../../../src/utils/safe-dom";
 import { ItemView, Modal, Notice, TFile, WorkspaceLeaf } from "obsidian";
 import type { App } from "obsidian";
 import { applyTheme } from "./theme";
@@ -697,7 +698,7 @@ const SKILL_DOMAIN_ICON_PATHS: Record<string, string> = {
 function skillDomainIcon(domain: string, className: string): HTMLElement {
   const icon = h("span", className);
   icon.setAttribute("aria-hidden", "true");
-  icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">${SKILL_DOMAIN_ICON_PATHS[domain] || SKILL_DOMAIN_ICON_PATHS["决策与选择"]}</svg>`;
+  setSafeHtml(icon, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">${SKILL_DOMAIN_ICON_PATHS[domain] || SKILL_DOMAIN_ICON_PATHS["决策与选择"]}</svg>`);
   return icon;
 }
 function skillDomainBadge(domain: string, className: string, label: string): HTMLElement {
@@ -1836,13 +1837,13 @@ export class SecondBrainView extends ItemView {
     if (el) {
       el.empty?.();
       const wrap = document.createElement("div");
-      wrap.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;";
+      setCssTextSafe(wrap, "display:flex;align-items:center;gap:8px;flex-wrap:wrap;");
       const txt = document.createElement("span");
       txt.textContent = "尚未配置大模型 API";
       const btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = "点击去设置接入 →";
-      btn.style.cssText = "padding:3px 10px;border-radius:5px;border:1.2px solid #2a233c;background:#f59e0b;color:#2a233c;font-size:12px;font-weight:700;cursor:pointer;";
+      setCssTextSafe(btn, "padding:3px 10px;border-radius:5px;border:1.2px solid #2a233c;background:#f59e0b;color:#2a233c;font-size:12px;font-weight:700;cursor:pointer;");
       btn.onclick = (ev) => {
         ev.stopPropagation();
         notice.hide();
@@ -2005,7 +2006,7 @@ export class SecondBrainView extends ItemView {
     logo.type = "button";
     logo.setAttribute("aria-label", "回到首页");
     const brandMark = h("span", "sb-brand-mark");
-    brandMark.innerHTML = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 8.5c3.1-1.6 6.3-1.5 9.5.2v15c-3.2-1.7-6.4-1.8-9.5-.2v-15Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M25.5 8.5c-3.1-1.6-6.3-1.5-9.5.2v15c3.2-1.7 6.4-1.8 9.5-.2v-15Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 8.8v14.8M10 12.4c1.4-.3 2.7 0 3.8.7M22 12.4c-1.4-.3-2.7 0-3.8.7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="m25.5 4 .7 1.7 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.7Z" fill="#f0cc88"/></svg>';
+    setSafeHtml(brandMark, '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.5 8.5c3.1-1.6 6.3-1.5 9.5.2v15c-3.2-1.7-6.4-1.8-9.5-.2v-15Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M25.5 8.5c-3.1-1.6-6.3-1.5-9.5.2v15c3.2-1.7 6.4-1.8 9.5-.2v-15Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 8.8v14.8M10 12.4c1.4-.3 2.7 0 3.8.7M22 12.4c-1.4-.3-2.7 0-3.8.7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="m25.5 4 .7 1.7 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.7Z" fill="#f0cc88"/></svg>');
     logo.appendChild(brandMark);
     const brandName = h("span", "sb-brand-name", `${this.getNickname()}的智库`);
     brandName.title = brandName.textContent || "";
@@ -2015,7 +2016,7 @@ export class SecondBrainView extends ItemView {
 
     // 位置切换钮：左栏 · 顶栏 · 右栏 循环（图标指示当前位置）
     const posBtn = h("button", "sb-posBtn") as HTMLButtonElement;
-    posBtn.innerHTML = posSvg(this.sidePos);
+    setSafeHtml(posBtn, posSvg(this.sidePos));
     posBtn.setAttribute("aria-label", "切换导航栏位置");
     posBtn.onclick = () => {
       this.sidePos = this.sidePos === "left" ? "top" : this.sidePos === "top" ? "right" : "left";
@@ -2026,8 +2027,7 @@ export class SecondBrainView extends ItemView {
 
     if (this.mode === "home") {
       const searchBtn = h("button", "sb-side-search") as HTMLButtonElement;
-      searchBtn.innerHTML =
-        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span style="flex:1">全局搜索</span><kbd style="font-size:10px;background:#fff;border:1px solid var(--sb-line);border-radius:4px;padding:0 5px;box-shadow:0 1px 0 var(--sb-line)">⌘K</kbd>';
+      setSafeHtml(searchBtn, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span style="flex:1">全局搜索</span><kbd style="font-size:10px;background:#fff;border:1px solid var(--sb-line);border-radius:4px;padding:0 5px;box-shadow:0 1px 0 var(--sb-line)">⌘K</kbd>');
       searchBtn.onclick = () => this.openSearch();
       side.appendChild(searchBtn);
     }
@@ -2043,7 +2043,7 @@ export class SecondBrainView extends ItemView {
       if (this.mode === m || (m === "shelf" && this.mode === "book") || (m === "skills" && this.mode === "skill"))
         b.classList.add("active");
       const ic = h("span", "nav-ico");
-      ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+      setSafeHtml(ic, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>');
       b.appendChild(ic);
       b.appendChild(h("span", null, label));
       b.onclick = () => {
@@ -2059,7 +2059,7 @@ export class SecondBrainView extends ItemView {
     memBtn.setAttribute("aria-label", "对话记忆");
     memBtn.title = "查看与藏书、智囊团的提问与对话记忆";
     const memIc = h("span", "nav-ico");
-    memIc.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>';
+    setSafeHtml(memIc, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>');
     memBtn.appendChild(memIc);
     memBtn.appendChild(h("span", null, "记忆"));
     if (this.mode === "memory") memBtn.classList.add("active");
@@ -2070,7 +2070,7 @@ export class SecondBrainView extends ItemView {
     addBookNav.type = "button";
     addBookNav.setAttribute("aria-label", "拆一本书");
     const addBookIcon = h("span", "nav-ico");
-    addBookIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9.5 4 6.4 3.7 3 4.5v14c3.4-.8 6.5-.5 9 1 2.5-1.5 5.6-1.8 9-1v-14c-3.4-.8-6.5-.5-9 1Z"/><path d="M12 5.5v14M16 9v5m-2.5-2.5h5"/></svg>';
+    setSafeHtml(addBookIcon, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9.5 4 6.4 3.7 3 4.5v14c3.4-.8 6.5-.5 9 1 2.5-1.5 5.6-1.8 9-1v-14c-3.4-.8-6.5-.5-9 1Z"/><path d="M12 5.5v14M16 9v5m-2.5-2.5h5"/></svg>');
     addBookNav.append(addBookIcon, h("span", null, "拆一本书"));
     addBookNav.onclick = () => {
       if (!canUseFreeBookOrDissect(this.books.length)) {
@@ -2108,7 +2108,7 @@ export class SecondBrainView extends ItemView {
         const selected = libraryWallpaper();
         const current = LIBRARY_WALLPAPERS.find(([kind]) => kind === selected);
         name.textContent = current?.[1] ?? "原始";
-        cycle.style.setProperty("--sb-cycle-preview", current ? wallpaper(current[0], "") : "none");
+        setCssPropImportant(cycle, "--sb-cycle-preview", current ? wallpaper(current[0], "") : "none");
         cycle.setAttribute("aria-label", `当前壁纸：${current?.[1] ?? "原始背景"}，点击切换下一种`);
         cycle.title = `当前：${current?.[1] ?? "原始背景"} · 点击切换下一种壁纸`;
       };
@@ -2125,7 +2125,7 @@ export class SecondBrainView extends ItemView {
       toolbar.appendChild(cycle);
       const home = h("button", "sb-module-home sb-home-return", "返回首页") as HTMLButtonElement;
       home.type = "button";
-      home.style.display = (this._homeSearchState?.conversation?.length || this._pendingHomeMemory) ? "" : "none";
+      applyCssProps(home, { "display": (this._homeSearchState?.conversation?.length || this._pendingHomeMemory) ? "" : "none" });
       home.onclick = () => this.showHomeLanding();
       toolbar.appendChild(home);
       const addBook = h("button", "gradient-glow-btn sb-embedded-add-book-btn") as HTMLButtonElement;
@@ -2133,7 +2133,7 @@ export class SecondBrainView extends ItemView {
       addBook.dataset.variant = "secondary";
       addBook.dataset.size = "md";
       addBook.dataset.particle = "off";
-      addBook.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9.5 4 6.4 3.7 3 4.5v14c3.4-.8 6.5-.5 9 1 2.5-1.5 5.6-1.8 9-1v-14c-3.4-.8-6.5-.5-9 1Z"/><path d="M12 5.5v14M16 9v5m-2.5-2.5h5"/></svg><span>拆一本书</span>';
+      setSafeHtml(addBook, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9.5 4 6.4 3.7 3 4.5v14c3.4-.8 6.5-.5 9 1 2.5-1.5 5.6-1.8 9-1v-14c-3.4-.8-6.5-.5-9 1Z"/><path d="M12 5.5v14M16 9v5m-2.5-2.5h5"/></svg><span>拆一本书</span>');
       addBook.onclick = () => {
         if (!canUseFreeBookOrDissect(this.books.length)) {
           openProUpgradeModal(`无限导入与 AI 拆书（免费版限免费拆解 ${FREE_DISSECT_LIMIT} 本书）`);
@@ -2147,7 +2147,7 @@ export class SecondBrainView extends ItemView {
       search.dataset.variant = "primary";
       search.dataset.size = "md";
       search.dataset.particle = "auto";
-      search.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span>全局搜索</span>';
+      setSafeHtml(search, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span>全局搜索</span>');
       search.onclick = () => this.openSearch();
       toolbar.appendChild(search);
       main.appendChild(toolbar);
@@ -2267,7 +2267,7 @@ export class SecondBrainView extends ItemView {
   private buildSkillSearch(opts: { placeholder?: string; button?: string; webSearch?: boolean } = {}): HTMLElement {
     const wrap = h("div", "sb-skillsearch");
     const searchIcon = h("span", "sb-skillsearch-ico");
-    searchIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 8-8h1a7 7 0 0 1 7 7v1a8 8 0 0 1-8 8H8l-4 2v-4a8 8 0 0 1 0-6Z"/><path d="M9 12h6M12 9v6"/></svg>';
+    setSafeHtml(searchIcon, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 8-8h1a7 7 0 0 1 7 7v1a8 8 0 0 1-8 8H8l-4 2v-4a8 8 0 0 1 0-6Z"/><path d="M9 12h6M12 9v6"/></svg>');
     wrap.appendChild(searchIcon);
     const input = document.createElement("input");
     input.className = "sb-skillsearch-in";
@@ -2349,7 +2349,7 @@ export class SecondBrainView extends ItemView {
         followBtn.className = "sb-home-followup-send sb-chat-send-round";
         followBtn.title = "发送追问";
         followBtn.setAttribute("aria-label", "发送追问");
-        followBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+        setSafeHtml(followBtn, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>');
       }
       resetBtn = (panel.querySelector(".sb-home-followup-reset") as HTMLButtonElement | null)
         || (h("button", "sb-home-followup-reset", "新对话") as HTMLButtonElement);
@@ -2357,7 +2357,7 @@ export class SecondBrainView extends ItemView {
       followup.querySelectorAll(".sb-web-toggle, .sb-vault-toggle").forEach((el) => el.remove());
     } else {
       panel = h("div", "sb-skillsearch-panel");
-      panel.style.display = "none";
+      applyCssProps(panel, { "display": "none" });
       thread = h("div", "sb-home-thread");
       followup = h("div", "sb-home-followup");
       followInput = document.createElement("input");
@@ -2370,11 +2370,11 @@ export class SecondBrainView extends ItemView {
       followBtn.setAttribute("aria-label", "发送追问");
       followBtn.disabled = true;
       followBtn.classList.add("is-disabled");
-      followBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+      setSafeHtml(followBtn, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>');
       resetBtn = h("button", "sb-home-followup-reset", "新对话") as HTMLButtonElement;
       resetBtn.type = "button";
       followup.append(followInput, followBtn);
-      followup.style.display = "none";
+      applyCssProps(followup, { "display": "none" });
       panel.append(thread, followup);
       activeResult = thread;
       conversation = [];
@@ -2385,7 +2385,7 @@ export class SecondBrainView extends ItemView {
       go.type = "button";
       go.title = "发送问题";
       go.setAttribute("aria-label", "发送问题");
-      go.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+      setSafeHtml(go, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>');
       const updateGoState = () => { go.disabled = !input.value.trim(); go.classList.toggle("is-active", !go.disabled); go.classList.toggle("is-disabled", go.disabled); };
       input.addEventListener("input", updateGoState);
       updateGoState();
@@ -2412,14 +2412,14 @@ export class SecondBrainView extends ItemView {
 
     const updateVaultBtn = () => {
       if (!vaultBtn) return;
-      vaultBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6M8 11h4"/></svg>';
+      setSafeHtml(vaultBtn, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6M8 11h4"/></svg>');
       vaultBtn.setAttribute("aria-label", vaultNotesEnabled ? "关闭本地笔记关联" : "开启本地笔记关联");
       vaultBtn.title = vaultNotesEnabled ? "关联本库笔记已开启（自动结合你的 .md 笔记）" : "开启关联本库 .md 笔记";
     };
 
     const updateWebBtn = () => {
       if (!webBtn) return;
-      webBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-4.5 6-4.5 9S9 18 12 21M12 3c3 3 4.5 6 4.5 9S15 18 12 21"/></svg>';
+      setSafeHtml(webBtn, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-4.5 6-4.5 9S9 18 12 21M12 3c3 3 4.5 6 4.5 9S15 18 12 21"/></svg>');
       webBtn.setAttribute("aria-label", webEnabled ? "关闭联网搜索" : "开启联网搜索");
       webBtn.title = webEnabled ? "联网搜索已开启" : "开启联网搜索";
     };
@@ -2429,7 +2429,7 @@ export class SecondBrainView extends ItemView {
       wrap.closest(".sb-home")?.classList.toggle("is-chatting", active);
       wrap.closest(".sb-content-home")?.classList.toggle("is-chatting", active);
       const homeReturn = this.contentEl.querySelector(".sb-home-return") as HTMLButtonElement | null;
-      if (homeReturn) homeReturn.style.display = active ? "" : "none";
+      if (homeReturn) applyCssProps(homeReturn, { "display": active ? "" : "none" });
       if (webBtn) {
         if (active) {
           if (followBtn && followup.contains(followBtn)) {
@@ -2437,7 +2437,7 @@ export class SecondBrainView extends ItemView {
           } else {
             followup.appendChild(webBtn);
           }
-          webBtn.style.display = "";
+          applyCssProps(webBtn, { "display": "" });
         } else {
           const go = wrap.querySelector(".sb-skillsearch-go");
           if (go && wrap.contains(go)) {
@@ -2447,7 +2447,7 @@ export class SecondBrainView extends ItemView {
           } else {
             wrap.appendChild(webBtn);
           }
-          webBtn.style.display = "";
+          applyCssProps(webBtn, { "display": "" });
         }
       }
       if (vaultBtn) {
@@ -2459,7 +2459,7 @@ export class SecondBrainView extends ItemView {
           } else {
             followup.appendChild(vaultBtn);
           }
-          vaultBtn.style.display = "";
+          applyCssProps(vaultBtn, { "display": "" });
         } else {
           if (webBtn && wrap.contains(webBtn)) {
             wrap.insertBefore(vaultBtn, webBtn);
@@ -2468,7 +2468,7 @@ export class SecondBrainView extends ItemView {
             if (go && wrap.contains(go)) wrap.insertBefore(vaultBtn, go);
             else wrap.appendChild(vaultBtn);
           }
-          vaultBtn.style.display = "";
+          applyCssProps(vaultBtn, { "display": "" });
         }
       }
       updateFollowSendState();
@@ -2511,7 +2511,7 @@ export class SecondBrainView extends ItemView {
       activeResult = h("div", "sb-home-turn-answer");
       turn.appendChild(activeResult); thread.appendChild(turn);
       conversation.push({ question, context, answer: "", result: activeResult, localReady: false, sufficient: false, webRequested: false, webAllowed: false, modelAnswered: false });
-      panel.style.display = "block"; followup.style.display = "flex";
+      applyCssProps(panel, { "display": "block" }); applyCssProps(followup, { "display": "flex" });
       setChatLayout(true);
       input.value = "";
       followInput.value = "";
@@ -2529,7 +2529,7 @@ export class SecondBrainView extends ItemView {
       result.querySelector(":scope > .sb-web-results")?.remove();
       const card = h("section", "sb-web-results");
       const strong = h("strong", "sb-web-strong");
-      strong.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:-2px; margin-right:6px;"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>网络补充`;
+      setSafeHtml(strong, `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:-2px; margin-right:6px;"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>网络补充`);
       card.appendChild(strong);
       result.appendChild(card);
       const status = h("p", "sb-web-status", "正在检索与整理…");
@@ -2556,14 +2556,14 @@ export class SecondBrainView extends ItemView {
           copyBtn.type = "button";
           copyBtn.title = "复制";
           copyBtn.setAttribute("aria-label", "复制");
-          copyBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+          setSafeHtml(copyBtn, `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`);
           copyBtn.onclick = async () => {
             try {
               await navigator.clipboard.writeText(textToCopy);
-              copyBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+              setSafeHtml(copyBtn, `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`);
               copyBtn.title = "已复制";
               setTimeout(() => {
-                copyBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+                setSafeHtml(copyBtn, `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`);
                 copyBtn.title = "复制";
               }, 2000);
             } catch (_) {
@@ -2575,7 +2575,7 @@ export class SecondBrainView extends ItemView {
           retryBtn.type = "button";
           retryBtn.title = "重新生成";
           retryBtn.setAttribute("aria-label", "重新生成");
-          retryBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M3 21v-5h5"></path></svg>`;
+          setSafeHtml(retryBtn, `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M3 21v-5h5"></path></svg>`);
           retryBtn.onclick = () => {
             turn.webRequested = false;
             void appendWebSupplement();
@@ -2588,7 +2588,7 @@ export class SecondBrainView extends ItemView {
         if (digest && digest.trim()) {
           status.remove();
           const body = h("div", "sb-web-digest");
-          body.innerHTML = mdToHtml(digest.trim());
+          setSafeHtml(body, mdToHtml(digest.trim()));
           card.appendChild(body);
           turn.answer += "\n网络补充：" + digest.trim().slice(0, 500);
           card.appendChild(createActions(digest.trim()));
@@ -2624,7 +2624,7 @@ export class SecondBrainView extends ItemView {
         retryBtn.type = "button";
         retryBtn.title = "重试";
         retryBtn.setAttribute("aria-label", "重试");
-        retryBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M3 21v-5h5"></path></svg>`;
+        setSafeHtml(retryBtn, `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M3 21v-5h5"></path></svg>`);
         retryBtn.onclick = () => {
           turn.webRequested = false;
           void appendWebSupplement();
@@ -2665,7 +2665,7 @@ export class SecondBrainView extends ItemView {
       });
     };
     const renderIntentAnswer = (q: string, intent: "usage" | "perspectives") => {
-      activeResult.innerHTML = "";
+      activeResult.replaceChildren();
       const card = h("div", "sb-home-result sb-home-intent");
       const guide = homeProductAnswer(q);
       card.appendChild(h("h3", "sb-home-result-title", intent === "perspectives" ? "让不同视角一起看这个问题" : guide.title));
@@ -2697,12 +2697,12 @@ export class SecondBrainView extends ItemView {
         };
         actions.appendChild(advisors);
       }
-      card.appendChild(actions); activeResult.appendChild(card); panel.style.display = "block";
+      card.appendChild(actions); activeResult.appendChild(card); applyCssProps(panel, { "display": "block" });
       syncState();
       scrollToLatest();
     };
     const renderBattle = (q: string, data: any, status = "") => {
-      activeResult.innerHTML = "";
+      activeResult.replaceChildren();
       const card = h("div", "sb-home-result");
       const resolved = ((data.concepts || []) as any[]).map(locateConcept).filter((match): match is NonNullable<typeof match> => !!match);
       const methods = status === "loading" || !currentPlan?.methods ? []
@@ -2728,7 +2728,7 @@ export class SecondBrainView extends ItemView {
           if (skill.steps?.[0]) row.appendChild(h("p", null, `先做：${skill.steps[0]}`));
           const go = h("button", "sb-home-result-link", "用这个方法分析") as HTMLButtonElement;
           go.type = "button";
-          go.onclick = () => { panel.style.display = "none"; input.value = ""; this.runSkill(skill, q); };
+          go.onclick = () => { applyCssProps(panel, { "display": "none" }); input.value = ""; this.runSkill(skill, q); };
           row.appendChild(go); methodList.appendChild(row);
         });
         card.appendChild(methodList);
@@ -2827,7 +2827,7 @@ export class SecondBrainView extends ItemView {
       }
       if (actions.children.length) card.appendChild(actions);
       activeResult.appendChild(card);
-      panel.style.display = "block";
+      applyCssProps(panel, { "display": "block" });
       if (status !== "loading") {
         const turn = conversation[conversation.length - 1];
         turn.answer = String(data.reply || (methods.length ? "已找到可尝试的方法" : "暂未找到贴合的藏书依据"));
@@ -2856,7 +2856,7 @@ export class SecondBrainView extends ItemView {
       const clean = cleanArrowMarks(fullText);
       const len = clean.length;
       if (len <= 8 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        container.innerHTML = isMarkdown ? mdToHtml(clean) : clean;
+        setSafeHtml(container, isMarkdown ? mdToHtml(clean) : clean);
         scrollToLatest();
         if (onDone) onDone();
         return;
@@ -2869,7 +2869,7 @@ export class SecondBrainView extends ItemView {
           clearInterval(timer);
           timer = null;
         }
-        container.innerHTML = isMarkdown ? mdToHtml(clean) : clean;
+        setSafeHtml(container, isMarkdown ? mdToHtml(clean) : clean);
         scrollToLatest();
         if (onDone) onDone();
       };
@@ -2879,14 +2879,14 @@ export class SecondBrainView extends ItemView {
         index = Math.min(len, index + step);
         const slice = clean.slice(0, index);
         const cursor = index < len ? '<span class="sb-typing-cursor" aria-hidden="true"></span>' : '';
-        container.innerHTML = (isMarkdown ? mdToHtml(slice) : slice) + cursor;
+        setSafeHtml(container, (isMarkdown ? mdToHtml(slice) : slice) + cursor);
         scrollToLatest();
         if (index >= len) {
           if (timer !== null) {
             clearInterval(timer);
             timer = null;
           }
-          container.innerHTML = isMarkdown ? mdToHtml(clean) : clean;
+          setSafeHtml(container, isMarkdown ? mdToHtml(clean) : clean);
           cancelTypewriter = null;
           scrollToLatest();
           if (onDone) onDone();
@@ -2895,7 +2895,7 @@ export class SecondBrainView extends ItemView {
     };
 
     const renderDialogue = (reply: string, plan: ReturnType<typeof planTurn>, candidates: any[] = [], replace = false, modelAnswer = false, stream = true) => {
-      activeResult.innerHTML = "";
+      activeResult.replaceChildren();
       const card = h("div", "sb-home-result sb-home-intent");
       const body = h("div", "sb-home-result-reply");
       card.appendChild(body);
@@ -2917,7 +2917,7 @@ export class SecondBrainView extends ItemView {
       if (stream) {
         streamTypewriter(body, reply, true);
       } else {
-        body.innerHTML = mdToHtml(reply);
+        setSafeHtml(body, mdToHtml(reply));
       }
       const turn = conversation[conversation.length - 1];
       turn.answer = reply; turn.localReady = true; turn.sufficient = false; turn.webAllowed = plan.web;
@@ -2931,7 +2931,7 @@ export class SecondBrainView extends ItemView {
 
     const renderBookLayer = async (q: string, plan: ReturnType<typeof planTurn>, hits: any[]) => {
       const turn = conversation[conversation.length - 1];
-      turn.result.innerHTML = "";
+      turn.result.replaceChildren();
       const card = h("section", "sb-home-result sb-home-book-layer");
       card.appendChild(h("h3", "sb-home-layer-title", hits.length ? "藏书依据" : "藏书检索"));
       const note = h("p", "sb-home-layer-note", hits.length
@@ -3077,7 +3077,7 @@ export class SecondBrainView extends ItemView {
           scrollToLatest();
         });
       } else {
-        body.innerHTML = mdToHtml(cleanReply);
+        setSafeHtml(body, mdToHtml(cleanReply));
       }
       turn.answer += `\n模型回答：${cleanReply}`;
       turn.modelAnswered = true;
@@ -3219,7 +3219,7 @@ export class SecondBrainView extends ItemView {
             globeTrigger.type = "button";
             globeTrigger.title = "点击开启联网并生成联网补充";
             globeTrigger.setAttribute("aria-label", "开启联网补充");
-            globeTrigger.innerHTML = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`;
+            setSafeHtml(globeTrigger, `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`);
             globeTrigger.onclick = () => {
               webEnabled = true;
               localStorage.setItem("sb-online-enabled", "true");
@@ -3362,7 +3362,7 @@ export class SecondBrainView extends ItemView {
           } else {
             card.appendChild(h("h3", "sb-home-layer-title", trimmed.includes("《") ? "藏书依据" : "历史回答"));
             const body = h("div", "sb-home-result-reply");
-            body.innerHTML = mdToHtml(cleanArrowMarks(trimmed));
+            setSafeHtml(body, mdToHtml(cleanArrowMarks(trimmed)));
             card.appendChild(body);
           }
           turn.result.appendChild(card);
@@ -3373,7 +3373,7 @@ export class SecondBrainView extends ItemView {
           const card = h("section", "sb-home-result sb-home-model-layer");
           card.appendChild(h("h3", "sb-home-layer-title", "联网补充"));
           const body = h("div", "sb-home-result-reply");
-          body.innerHTML = mdToHtml(cleanArrowMarks(trimmed));
+          setSafeHtml(body, mdToHtml(cleanArrowMarks(trimmed)));
           card.appendChild(body);
           turn.result.appendChild(card);
         };
@@ -3397,7 +3397,7 @@ export class SecondBrainView extends ItemView {
         if (text) void ask(text, false, { forceWeb: false });
       }
       else if (e.key === "Escape") {
-        panel.style.display = "none";
+        applyCssProps(panel, { "display": "none" });
         input.blur();
       }
     });
@@ -3419,10 +3419,10 @@ export class SecondBrainView extends ItemView {
       }
       dialogueState = createState();
       conversation.length = 0;
-      thread.innerHTML = "";
+      thread.replaceChildren();
       activeResult = thread;
-      panel.style.display = "none";
-      followup.style.display = "none";
+      applyCssProps(panel, { "display": "none" });
+      applyCssProps(followup, { "display": "none" });
       followInput.value = "";
       input.value = "";
       setChatLayout(false);
@@ -3476,7 +3476,7 @@ export class SecondBrainView extends ItemView {
     // 1. 品牌区
     const brand = h("div", "sb-home-brand");
     const orn = h("div", "sb-home-ornament");
-    orn.style.cursor = "pointer";
+    applyCssProps(orn, { "cursor": "pointer" });
     orn.title = "点击清空搜索并重置首页";
     orn.onclick = () => this.showHomeLanding();
     orn.appendChild(h("span", "dia"));
@@ -3541,7 +3541,7 @@ export class SecondBrainView extends ItemView {
     askHead.appendChild(h("h2", "sb-home-ask-title", "今天，你在思考什么？"));
     const memLink = h("button", "sb-home-memory-btn") as HTMLButtonElement;
     memLink.type = "button";
-    memLink.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span>对话记忆</span>';
+    setSafeHtml(memLink, '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span>对话记忆</span>');
     memLink.title = "查看与藏书、智囊团的历史提问与对话记忆";
     memLink.onclick = () => { this.mode = "memory"; this.render(); };
     askHead.appendChild(memLink);
@@ -3725,7 +3725,7 @@ export class SecondBrainView extends ItemView {
     button.type = "button";
     button.setAttribute("aria-label", "书灵，点击打开伴读，按住拖动");
     button.title = "点击打开伴读 · 按住拖动";
-    button.innerHTML = '<span class="sb-pet-book" aria-hidden="true"><span class="sb-pet-eye"></span><span class="sb-pet-eye"></span></span><span class="sb-pet-glyph" aria-hidden="true"></span>';
+    setSafeHtml(button, '<span class="sb-pet-book" aria-hidden="true"><span class="sb-pet-eye"></span><span class="sb-pet-eye"></span></span><span class="sb-pet-glyph" aria-hidden="true"></span>');
     pet.appendChild(button);
     root.appendChild(pet);
     mountPetDraggable(pet, root, (system, question, tokens) => this.callAI(system, question, tokens), () => {
@@ -3984,14 +3984,14 @@ export class SecondBrainView extends ItemView {
       const actions = h("div", "sb-pending-actions");
       if (isActiveNow && !active.isPaused && !active.isError) {
         const expandBtn = h("button", "sb-btn-primary sb-pending-resume-btn sb-pending-open-btn") as HTMLButtonElement;
-        expandBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M9 9h6v6M15 9l-6 6"/></svg><span>展开工作台</span>';
+        setSafeHtml(expandBtn, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M9 9h6v6M15 9l-6 6"/></svg><span>展开工作台</span>');
         expandBtn.onclick = () => {
           active.expand();
         };
         actions.appendChild(expandBtn);
 
         const pauseBtn = h("button", "sb-btn-ghost sb-pending-pause-btn") as HTMLButtonElement;
-        pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M10 9v6m4-6v6"/></svg><span>暂停拆解</span>';
+        setSafeHtml(pauseBtn, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M10 9v6m4-6v6"/></svg><span>暂停拆解</span>');
         pauseBtn.onclick = () => {
           if (active.onCancel) active.onCancel();
         };
@@ -4116,12 +4116,12 @@ export class SecondBrainView extends ItemView {
     const toggle = h("div", "sb-toggle");
     const gridBtn = h("button", "sb-toggle-btn") as HTMLButtonElement;
     gridBtn.setAttribute("aria-label", "宫格视图");
-    gridBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="0" y="0" width="6" height="6" rx="1.2"/><rect x="8" y="0" width="6" height="6" rx="1.2"/><rect x="0" y="8" width="6" height="6" rx="1.2"/><rect x="8" y="8" width="6" height="6" rx="1.2"/></svg>';
+    setSafeHtml(gridBtn, '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="0" y="0" width="6" height="6" rx="1.2"/><rect x="8" y="0" width="6" height="6" rx="1.2"/><rect x="0" y="8" width="6" height="6" rx="1.2"/><rect x="8" y="8" width="6" height="6" rx="1.2"/></svg>');
     if (this.shelfView === "grid") gridBtn.classList.add("on");
     gridBtn.onclick = () => this.setViewPref("shelf", "grid");
     const listBtn = h("button", "sb-toggle-btn") as HTMLButtonElement;
     listBtn.setAttribute("aria-label", "列表视图");
-    listBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="0" y="1" width="14" height="2" rx="1"/><rect x="0" y="6" width="14" height="2" rx="1"/><rect x="0" y="11" width="14" height="2" rx="1"/></svg>';
+    setSafeHtml(listBtn, '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="0" y="1" width="14" height="2" rx="1"/><rect x="0" y="6" width="14" height="2" rx="1"/><rect x="0" y="11" width="14" height="2" rx="1"/></svg>');
     if (this.shelfView === "list") listBtn.classList.add("on");
     listBtn.onclick = () => this.setViewPref("shelf", "list");
     toggle.appendChild(gridBtn);
@@ -4168,7 +4168,7 @@ export class SecondBrainView extends ItemView {
 
     const searchWrap = h("label", "sb-shelf-search-wrap");
     const searchIcon = h("span", "sb-shelf-search-icon");
-    searchIcon.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m12.5 12.5 4 4"/></svg>';
+    setSafeHtml(searchIcon, '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m12.5 12.5 4 4"/></svg>');
     searchWrap.appendChild(searchIcon);
     searchWrap.appendChild(searchInput);
     catRow.appendChild(searchWrap);
@@ -4179,14 +4179,14 @@ export class SecondBrainView extends ItemView {
       const emptyCard = h("div", "sb-empty-sanctuary-card");
 
       const coverCol = h("div", "sb-empty-sanctuary-cover");
-      coverCol.innerHTML = `
+      setSafeHtml(coverCol, `
         <div class="sb-empty-cover-inner">
           <div class="sb-empty-cover-sun"></div>
           <div class="sb-empty-cover-glyph">📚</div>
           <div class="sb-empty-cover-name">智慧书斋</div>
           <div class="sb-empty-cover-badge">静候佳作</div>
         </div>
-      `;
+      `);
       emptyCard.appendChild(coverCol);
 
       const mainCol = h("div", "sb-empty-sanctuary-main");
@@ -4197,7 +4197,7 @@ export class SecondBrainView extends ItemView {
       const actions = h("div", "sb-empty-sanctuary-actions");
       const importBtn = h("button", "sb-empty-sanctuary-btn") as HTMLButtonElement;
       importBtn.type = "button";
-      importBtn.innerHTML = "<span>✦</span> 挑选本地好书开始深度拆解";
+      setSafeHtml(importBtn, "<span>✦</span> 挑选本地好书开始深度拆解");
       importBtn.onclick = () => {
         this.plugin.pickFileToDissect();
       };
@@ -4218,7 +4218,7 @@ export class SecondBrainView extends ItemView {
     root.appendChild(shelfContent);
 
     const emptyNotice = h("div", "sb-empty");
-    emptyNotice.style.display = "none";
+    applyCssProps(emptyNotice, { "display": "none" });
     const emptyNoticeText = h("p", null, "");
     emptyNotice.appendChild(emptyNoticeText);
     shelfContent.appendChild(emptyNotice);
@@ -4236,20 +4236,20 @@ export class SecondBrainView extends ItemView {
           const delaySec = Math.min(visibleCount, 8) * 0.04;
           card.style.removeProperty("animation");
           card.style.setProperty("animation-delay", `${delaySec.toFixed(2)}s`, "important");
-          card.style.display = "";
+          applyCssProps(card, { "display": "" });
           visibleCount++;
         } else {
-          card.style.display = "none";
+          applyCssProps(card, { "display": "none" });
         }
       });
       count.textContent = `${visibleCount} 本书`;
       if (visibleCount === 0) {
-        emptyNotice.style.display = "block";
+        applyCssProps(emptyNotice, { "display": "block" });
         emptyNoticeText.textContent = needle
           ? `没有找到书名包含「${shelfSearch.trim()}」的藏书。`
           : `「${shelfCat}」分类下还没有书。`;
       } else {
-        emptyNotice.style.display = "none";
+        applyCssProps(emptyNotice, { "display": "none" });
       }
     };
 
@@ -4292,7 +4292,7 @@ export class SecondBrainView extends ItemView {
         if (matchingPending) {
           const pill = h("button", "sb-shelf-resume-pill") as HTMLButtonElement;
           pill.type = "button";
-          pill.innerHTML = `<span>⚡</span> 待续 · 第 ${matchingPending.completedChapters}/${matchingPending.totalChapters} 章`;
+          setSafeHtml(pill, `<span>⚡</span> 待续 · 第 ${matchingPending.completedChapters}/${matchingPending.totalChapters} 章`);
           pill.title = `点击一键从第 ${matchingPending.completedChapters + 1} 章恢复拆解`;
           pill.onclick = (e) => {
             e.stopPropagation();
@@ -4353,7 +4353,7 @@ export class SecondBrainView extends ItemView {
       if (matchingPending) {
         const pill = h("button", "sb-shelf-resume-pill") as HTMLButtonElement;
         pill.type = "button";
-        pill.innerHTML = `<span>⚡</span> 待续 · 第 ${matchingPending.completedChapters}/${matchingPending.totalChapters} 章`;
+        setSafeHtml(pill, `<span>⚡</span> 待续 · 第 ${matchingPending.completedChapters}/${matchingPending.totalChapters} 章`);
         pill.title = `点击一键从第 ${matchingPending.completedChapters + 1} 章恢复拆解`;
         pill.onclick = (e) => {
           e.stopPropagation();
@@ -4386,7 +4386,7 @@ export class SecondBrainView extends ItemView {
   /* ==================== 书籍详情页组件 ==================== */
   private mdDiv(text: string): HTMLElement {
     const d = h("div", "sb-md");
-    d.innerHTML = mdToHtml(text);
+    setSafeHtml(d, mdToHtml(text));
     return d;
   }
   private emptyHint(text?: string): HTMLElement {
@@ -4551,7 +4551,7 @@ export class SecondBrainView extends ItemView {
     if (directory) {
       directory.inert = hidden;
       directory.setAttribute("aria-hidden", String(hidden));
-      directory.style.display = hidden ? "none" : "";
+      applyCssProps(directory, { "display": hidden ? "none" : "" });
     }
     const reopen = layout.querySelector<HTMLButtonElement>(".sb-dir-reopen");
     if (reopen) reopen.hidden = !hidden;
@@ -4562,7 +4562,7 @@ export class SecondBrainView extends ItemView {
   private bookDirectoryReopen(layout: HTMLElement): HTMLButtonElement {
     const button = h("button", "sb-btn-ghost sb-dir-reopen") as HTMLButtonElement;
     button.type = "button";
-    button.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M13 9l3 3-3 3"/></svg>';
+    setSafeHtml(button, '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M13 9l3 3-3 3"/></svg>');
     button.title = "展开章节目录";
     button.setAttribute("aria-label", "展开章节目录");
     button.hidden = !this.bookDirHidden;
@@ -4653,7 +4653,7 @@ export class SecondBrainView extends ItemView {
       const no = h("div", "glow-card sb-reader-no");
       no.dataset.variant = "section";
       no.dataset.hover = "none";
-      no.style.cssText = "max-width:460px;margin:48px auto;padding:26px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;";
+      setCssTextSafe(no, "max-width:460px;margin:48px auto;padding:26px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;");
       no.appendChild(h("span", "ic", "📖"));
       no.appendChild(h("b", null, isDemoBook ? "内置演示样书（不含版权原文）" : "本书暂未包含原文正文"));
       no.appendChild(
@@ -4666,7 +4666,7 @@ export class SecondBrainView extends ItemView {
         )
       );
       const actRow = h("div", null);
-      actRow.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px;";
+      setCssTextSafe(actRow, "display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px;");
       const toPointsBtn = h("button", "gradient-glow-btn", "去查看「重点知识」→") as HTMLButtonElement;
       toPointsBtn.type = "button";
       toPointsBtn.dataset.variant = "primary";
@@ -4801,7 +4801,7 @@ export class SecondBrainView extends ItemView {
       const emptyBox = h("div", "glow-card sb-reader-no");
       emptyBox.dataset.variant = "section";
       emptyBox.dataset.hover = "none";
-      emptyBox.style.cssText = "max-width:440px;margin:28px auto;padding:22px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;";
+      setCssTextSafe(emptyBox, "max-width:440px;margin:28px auto;padding:22px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;");
       emptyBox.appendChild(h("b", null, "本章节暂未包含原文正文"));
       emptyBox.appendChild(h("p", null, "内置演示样书因版权规范仅提供 AI 拆解后的「重点知识」与「技能库」；导入您自己的电子书即可阅读完整原著。"));
       const goPts = h("button", "gradient-glow-btn", "查看本章「重点知识」→") as HTMLButtonElement;
@@ -5030,7 +5030,7 @@ export class SecondBrainView extends ItemView {
           im.alt = cap || "原书插图";
           im.title = "点击放大查看高清原图";
           im.onclick = () => this.openReaderImageLightbox(im.src, cap);
-          im.onerror = () => { wrap.style.display = "none"; };
+          im.onerror = () => { applyCssProps(wrap, { "display": "none" }); };
           wrap.appendChild(im);
           if (cap) wrap.appendChild(h("div", "sb-reader-fig-cap", cap));
           bodyEl.appendChild(wrap);
@@ -5079,7 +5079,7 @@ export class SecondBrainView extends ItemView {
       // 点击高亮句本身：弹出「收藏摘录 / 写笔记」浮条，不消除高亮
       const hitMarkEl = el.matches("mark.sb-reader-hit") ? el : el.querySelector<HTMLElement>("mark.sb-reader-hit");
       if (hitMarkEl) {
-        hitMarkEl.style.cursor = "pointer";
+        applyCssProps(hitMarkEl, { "cursor": "pointer" });
         hitMarkEl.title = "点击可收藏摘录或写笔记；点击空白处取消定位高亮";
         hitMarkEl.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -5571,7 +5571,7 @@ export class SecondBrainView extends ItemView {
     });
     const hl = h("button", "sb-excerpt-action") as HTMLButtonElement;
     hl.type = "button";
-    hl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11 7-7 5 5-7 7-5-5Zm0 0-3 3 5 5 3-3M6 14l-2 6 6-2M3 22h9"/></svg><span>收藏摘录</span>';
+    setSafeHtml(hl, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11 7-7 5 5-7 7-5-5Zm0 0-3 3 5 5 3-3M6 14l-2 6 6-2M3 22h9"/></svg><span>收藏摘录</span>');
     let hlDone = false;
     const runExcerpt = (e: Event) => {
       e.stopPropagation();
@@ -5589,7 +5589,7 @@ export class SecondBrainView extends ItemView {
 
     const note = h("button", "sb-note-action") as HTMLButtonElement;
     note.type = "button";
-    note.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L20 8a2.1 2.1 0 0 0-5-5L4 14l-1 7Z"/></svg><span>写笔记</span>';
+    setSafeHtml(note, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L20 8a2.1 2.1 0 0 0-5-5L4 14l-1 7Z"/></svg><span>写笔记</span>');
     let noteDone = false;
     const runNote = (e: Event) => {
       e.stopPropagation();
@@ -5669,19 +5669,19 @@ export class SecondBrainView extends ItemView {
     const isPhone = document.body.classList.contains("sb-phone-mode");
     const vw = window.innerWidth;
     const vh = window.visualViewport?.height || window.innerHeight;
-    pop.style.position = "fixed";
-    pop.style.zIndex = "10010";
-    pop.style.right = "auto";
-    pop.style.bottom = "auto";
+    applyCssProps(pop, { "position": "fixed" });
+    applyCssProps(pop, { "z-index": "10010" });
+    applyCssProps(pop, { "right": "auto" });
+    applyCssProps(pop, { "bottom": "auto" });
     if (isPhone) {
       pop.style.width = `${Math.min(vw - 24, 420)}px`;
       pop.style.maxWidth = `${vw - 24}px`;
       pop.style.maxHeight = `${Math.max(240, vh - 120)}px`;
-      pop.style.overflowY = "auto";
+      applyCssProps(pop, { "overflow-y": "auto" });
     } else {
       pop.style.maxWidth = `${Math.min(460, vw - 32)}px`;
       pop.style.maxHeight = `${Math.max(260, vh - 48)}px`;
-      pop.style.overflowY = "auto";
+      applyCssProps(pop, { "overflow-y": "auto" });
     }
     const pw = pop.offsetWidth;
     const ph = pop.offsetHeight;
@@ -5741,7 +5741,7 @@ export class SecondBrainView extends ItemView {
     const dragHint=h("span","sb-note-drag-hint");
     dragHint.setAttribute("aria-hidden","true");
     dragHint.title="按住拖动";
-    dragHint.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+    setSafeHtml(dragHint, '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>');
     heading.appendChild(dragHint);
     heading.title = "按住标题栏拖动浮窗";
     pop.appendChild(heading);
@@ -5839,9 +5839,9 @@ export class SecondBrainView extends ItemView {
       acts.appendChild(go);
       const removePart = () => {
         this.rdRemoveMarkPart(m, m.kind);
-        item.style.transition = "all 0.22s cubic-bezier(0.16, 1, 0.3, 1)";
-        item.style.opacity = "0";
-        item.style.transform = "translateX(20px)";
+        applyCssProps(item, { "transition": "all 0.22s cubic-bezier(0.16, 1, 0.3, 1)" });
+        applyCssProps(item, { "opacity": "0" });
+        applyCssProps(item, { "transform": "translateX(20px)" });
         setTimeout(() => {
           item.remove();
           const remaining = list.querySelectorAll(".sb-mark-item").length;
@@ -5904,7 +5904,7 @@ export class SecondBrainView extends ItemView {
     const head = h("div", "sb-memory-header");
     const titleBox = h("div", "sb-memory-title-box");
     const icon = h("span", "sb-memory-icon");
-    icon.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>';
+    setSafeHtml(icon, '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>');
     titleBox.appendChild(icon);
     const h3 = h("h3", null, "对话记忆");
     titleBox.appendChild(h3);
@@ -5983,7 +5983,7 @@ export class SecondBrainView extends ItemView {
     };
 
     const updatePills = () => {
-      pillsWrap.innerHTML = "";
+      pillsWrap.replaceChildren();
       const currentMems = this.getSyncedChatMemories();
       badge.textContent = `${currentMems.length} 条记录`;
       kinds.forEach(([k, label, iconSvg]) => {
@@ -5992,7 +5992,7 @@ export class SecondBrainView extends ItemView {
         pill.type = "button";
         if (iconSvg) {
           const iconSpan = h("span", "sb-mem-pill-icon");
-          iconSpan.innerHTML = iconSvg;
+          setSafeHtml(iconSpan, iconSvg);
           pill.appendChild(iconSpan);
         }
         pill.appendChild(document.createTextNode(label));
@@ -6019,7 +6019,7 @@ export class SecondBrainView extends ItemView {
     const collapsedBooks = new Set<string>();
 
     renderList = () => {
-      listContainer.innerHTML = "";
+      listContainer.replaceChildren();
       const query = searchIn.value.trim().toLowerCase();
       let filtered = this.getSyncedChatMemories();
       if (activeKind !== "all") {
@@ -6037,7 +6037,7 @@ export class SecondBrainView extends ItemView {
       if (filtered.length === 0) {
         const empty = h("div", "sb-memory-empty");
         const emptyIcon = h("div", "sb-memory-empty-icon");
-        emptyIcon.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.45;"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>';
+        setSafeHtml(emptyIcon, '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.45;"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>');
         const emptyTitle = h("h4", null, query ? "未找到匹配的对话记忆" : activeBookSource === "chat" ? "还没有整书对话" : activeBookSource === "spirit" ? "还没有书灵伴读记录" : "暂无对话记忆");
         const emptyDesc = h("p", null, query ? "尝试更换搜索关键词" : activeKind === "book" ? "在书籍页面提问后，记录会出现在对应的分类里。" : "首页探索、整书对话、书灵伴读与智囊团的记录会自动保存在这里。");
         empty.append(emptyIcon, emptyTitle, emptyDesc);
@@ -6214,7 +6214,7 @@ export class SecondBrainView extends ItemView {
     // 阅读弹窗使用 Obsidian 自身的模态层，避免挂在 body 的自定义遮罩被工作区盖住。
     modal.modalEl.addClass("sb-book-dialog-host");
     modal.modalEl.setAttribute("data-draggable-panel", "true");
-    modal.titleEl.style.display = "none";
+    applyCssProps(modal.titleEl, { "display": "none" });
     if (!box.querySelector(".sb-book-dialog-head")) {
       const h3 = box.querySelector(":scope > h3");
       if (h3) {
@@ -6288,9 +6288,9 @@ export class SecondBrainView extends ItemView {
       const removePart=()=>{
         changed = true;
         this.rdRemoveMarkPart(m,m.kind);
-        item.style.transition = "all 0.22s cubic-bezier(0.16, 1, 0.3, 1)";
-        item.style.opacity = "0";
-        item.style.transform = "translateX(20px)";
+        applyCssProps(item, { "transition": "all 0.22s cubic-bezier(0.16, 1, 0.3, 1)" });
+        applyCssProps(item, { "opacity": "0" });
+        applyCssProps(item, { "transform": "translateX(20px)" });
         setTimeout(() => {
           item.remove();
           if (!list.querySelector(".sb-mark-item")) {
@@ -6337,9 +6337,9 @@ export class SecondBrainView extends ItemView {
           try {
             await saveReading(this.app, { v: 1, progress: this.reading.progress, marks: this.reading.marks, bookmarks: this.reading.bookmarks });
             status.textContent = "书签已删除";
-            item.style.transition = "all 0.22s cubic-bezier(0.16, 1, 0.3, 1)";
-            item.style.opacity = "0";
-            item.style.transform = "translateX(20px)";
+            applyCssProps(item, { "transition": "all 0.22s cubic-bezier(0.16, 1, 0.3, 1)" });
+            applyCssProps(item, { "opacity": "0" });
+            applyCssProps(item, { "transform": "translateX(20px)" });
             setTimeout(() => {
               item.remove();
               if (!list.querySelector(".sb-bookmark-item")) {
@@ -6404,9 +6404,9 @@ export class SecondBrainView extends ItemView {
           try {
             await saveStudy(this.app, this.study);
             status.textContent = "书签已删除";
-            item.style.transition = "all 0.22s cubic-bezier(0.16, 1, 0.3, 1)";
-            item.style.opacity = "0";
-            item.style.transform = "translateX(20px)";
+            applyCssProps(item, { "transition": "all 0.22s cubic-bezier(0.16, 1, 0.3, 1)" });
+            applyCssProps(item, { "opacity": "0" });
+            applyCssProps(item, { "transform": "translateX(20px)" });
             setTimeout(() => {
               item.remove();
               if (!list.querySelector(".sb-bookmark-item")) {
@@ -6487,7 +6487,7 @@ export class SecondBrainView extends ItemView {
     const toolbar = h("div", "sb-book-toolbar");
     const menuTrigger = h("button", "sb-btn-ghost sb-book-menu-trigger") as HTMLButtonElement;
     menuTrigger.type = "button";
-    menuTrigger.innerHTML = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>';
+    setSafeHtml(menuTrigger, '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>');
     menuTrigger.setAttribute("aria-label", "显示或隐藏侧边栏");
     const goShelf = () => {
       this.mode = "shelf";
@@ -6503,7 +6503,7 @@ export class SecondBrainView extends ItemView {
     immersiveBtn.type = "button";
     immersiveBtn.title = "沉浸式阅读（一键隐藏顶栏、导航栏与目录）";
     immersiveBtn.setAttribute("aria-label", "进入沉浸式阅读");
-    immersiveBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span>沉浸式阅读</span>';
+    setSafeHtml(immersiveBtn, '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span>沉浸式阅读</span>');
     toolbar.append(menuTrigger, home, back, immersiveBtn);
     root.appendChild(toolbar);
 
@@ -6511,7 +6511,7 @@ export class SecondBrainView extends ItemView {
     immersiveExitBtn.type = "button";
     immersiveExitBtn.title = "退出沉浸阅读，恢复之前布局";
     immersiveExitBtn.setAttribute("aria-label", "退出沉浸阅读");
-    immersiveExitBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span>退出沉浸</span>';
+    setSafeHtml(immersiveExitBtn, '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span>退出沉浸</span>');
     root.appendChild(immersiveExitBtn);
 
     const shell = h("div", "sb-book-space");
@@ -6594,14 +6594,14 @@ export class SecondBrainView extends ItemView {
       item.dataset.tab = key;
       const icon = h("span", "sb-book-nav-icon");
       icon.setAttribute("aria-hidden", "true");
-      icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPath}</svg>`;
+      setSafeHtml(icon, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${iconPath}</svg>`);
       item.appendChild(icon);
       item.appendChild(h("span", null, label));
       if (key === "chapters") item.appendChild(h("small", null, String(totalPts)));
       if (key === "skills" && displayBookSkills.length) {
         const chev = h("span", "sb-book-nav-chevron" + (this.detailTab === "skills" && this.bookSkillsExpanded ? " is-open" : ""));
         chev.setAttribute("aria-hidden", "true");
-        chev.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+        setSafeHtml(chev, '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
         item.appendChild(chev);
       }
       item.onclick = () => {
@@ -6744,14 +6744,14 @@ export class SecondBrainView extends ItemView {
       const chatLaunch = h("button", "sb-book-chat-launch sb-book-chat-launch-prominent") as HTMLButtonElement;
       chatLaunch.type = "button";
       chatLaunch.setAttribute("aria-label", `与《${book.title}》对话`);
-      chatLaunch.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>与本书对话</span>`;
+      setSafeHtml(chatLaunch, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>与本书对话</span>`);
       chatLaunch.onclick = () => { this.detailTab = "chat"; this.render(); };
       actionsWrap.appendChild(chatLaunch);
 
       const delBtn = h("button", "sb-book-delete-btn") as HTMLButtonElement;
       delBtn.type = "button";
       delBtn.setAttribute("aria-label", `从书架中移出《${book.title}》`);
-      delBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg><span>移出书架</span>`;
+      setSafeHtml(delBtn, `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg><span>移出书架</span>`);
       delBtn.onclick = () => { void this.openDeleteBook(book); };
       actionsWrap.appendChild(delBtn);
 
@@ -6787,17 +6787,17 @@ export class SecondBrainView extends ItemView {
       tabletDirBtn.type = "button";
       tabletDirBtn.title = "展开章节目录";
       tabletDirBtn.setAttribute("aria-label", "展开章节目录");
-      tabletDirBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M13 9l3 3-3 3"/></svg><span>目录</span>';
+      setSafeHtml(tabletDirBtn, '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M13 9l3 3-3 3"/></svg><span>目录</span>');
       tabletDirBtn.onclick = () => {
         const dirHost = main.querySelector<HTMLElement>(".sb-reader-with-directory, .sb-ch-layout");
         if (dirHost) this.setBookDirectoryHidden(dirHost, false);
       };
       const excerpts = h("button", "sb-btn-ghost") as HTMLButtonElement;
-      excerpts.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M8 8h3M8 12h2m2 4 1-4 7-7a2.1 2.1 0 0 1 3 3l-7 7-4 1Zm6-9 3 3"/></svg><span>摘录与笔记</span>';
+      setSafeHtml(excerpts, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M8 8h3M8 12h2m2 4 1-4 7-7a2.1 2.1 0 0 1 3 3l-7 7-4 1Zm6-9 3 3"/></svg><span>摘录与笔记</span>');
       excerpts.type = "button";
       excerpts.onclick = () => this.rdOpenMarksModal(book, this.detailTab === "chapters");
       const bookmarks = h("button", "sb-btn-ghost") as HTMLButtonElement;
-      bookmarks.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg><span>书签</span>';
+      setSafeHtml(bookmarks, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg><span>书签</span>');
       bookmarks.type = "button";
       bookmarks.onclick = () => this.detailTab === "chapters" ? this.rdOpenStudyBookmarks(book) : this.rdOpenReaderBookmarks(book);
       const fsGroup = h("div", "sb-reader-font-controls");
@@ -6807,7 +6807,7 @@ export class SecondBrainView extends ItemView {
       fsDec.onclick = () => this.setReaderFontSize(this.getReaderFontSize() - 1);
       const fsVal = h("span", "sb-reader-fs-val", String(this.getReaderFontSize()));
       fsVal.title = "点击恢复默认 20px";
-      fsVal.style.cursor = "pointer";
+      applyCssProps(fsVal, { "cursor": "pointer" });
       fsVal.onclick = () => this.setReaderFontSize(20);
       const fsInc = h("button", "sb-reader-fs-btn", "A+") as HTMLButtonElement;
       fsInc.type = "button";
@@ -6842,7 +6842,7 @@ export class SecondBrainView extends ItemView {
     if (matchingPending && this.detailTab === "overview") {
       const banner = h("div", "sb-book-pending-banner");
       const bInfo = h("div", "sb-book-pending-banner-info");
-      bInfo.innerHTML = `<strong>⚡ 发现未完成的拆解断点</strong><span>本书已解析 ${matchingPending.completedChapters}/${matchingPending.totalChapters} 章，断点已在本地保留。</span>`;
+      setSafeHtml(bInfo, `<strong>⚡ 发现未完成的拆解断点</strong><span>本书已解析 ${matchingPending.completedChapters}/${matchingPending.totalChapters} 章，断点已在本地保留。</span>`);
       banner.appendChild(bInfo);
       const bActions = h("div", "sb-book-pending-banner-actions");
       const bResume = h("button", "sb-btn-primary sb-book-banner-resume-btn", "从断点继续拆解") as HTMLButtonElement;
@@ -6909,8 +6909,8 @@ export class SecondBrainView extends ItemView {
     const syncHd = () => {
       const host = main;
       if (this.bookImmersive) {
-        host.style.setProperty("--sb-rd-hd", "0px");
-        host.style.setProperty("--sb-rd-stick", "12px");
+        setCssPropImportant(host, "--sb-rd-hd", "0px");
+        setCssPropImportant(host, "--sb-rd-stick", "12px");
         return;
       }
       const hd = host.querySelector(".sb-detail-head.reading") as HTMLElement | null;
@@ -7564,7 +7564,7 @@ export class SecondBrainView extends ItemView {
       if (turns.length) {
         const clearChat = h("button", "sb-btn-ghost", "清空当前练习") as HTMLButtonElement;
         clearChat.type = "button";
-        clearChat.style.cssText = "padding:3px 9px;font-size:11.5px;border-radius:6px;";
+        setCssTextSafe(clearChat, "padding:3px 9px;font-size:11.5px;border-radius:6px;");
         clearChat.onclick = () => { this.skillChats[sk.id] = []; renderDetailInto(targetEl, idx); };
         chatHead.appendChild(clearChat);
       }
@@ -7577,7 +7577,7 @@ export class SecondBrainView extends ItemView {
           const line = h("div", "sb-book-chat-turn " + t.role);
           if (t.role !== "user") line.appendChild(h("span", "sb-book-chat-role", "技能推演"));
           const md = h("div", "sb-md");
-          md.innerHTML = mdToHtml(t.text);
+          setSafeHtml(md, mdToHtml(t.text));
           line.appendChild(md);
           chatHistory.appendChild(line);
         });
@@ -7594,7 +7594,7 @@ export class SecondBrainView extends ItemView {
       const skillWebBtn = h("button", "sb-web-toggle sb-book-chat-web-toggle") as HTMLButtonElement;
       skillWebBtn.type = "button";
       const syncSkillWebBtn = () => {
-        skillWebBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-4.5 6-4.5 9S9 18 12 21M12 3c3 3 4.5 6 4.5 9S15 18 12 21"/></svg>';
+        setSafeHtml(skillWebBtn, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-4.5 6-4.5 9S9 18 12 21M12 3c3 3 4.5 6 4.5 9S15 18 12 21"/></svg>');
         skillWebBtn.classList.toggle("on", skillWebEnabled);
         skillWebBtn.setAttribute("aria-pressed", String(skillWebEnabled));
         skillWebBtn.setAttribute("aria-label", skillWebEnabled ? "关闭联网补充" : "开启联网补充");
@@ -7604,7 +7604,7 @@ export class SecondBrainView extends ItemView {
       const chatSend = h("button", "sb-book-chat-send sb-chat-send-round") as HTMLButtonElement;
       chatSend.type = "submit";
       chatSend.title = "开始推演";
-      chatSend.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+      setSafeHtml(chatSend, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>');
       let skillBusy = false;
       skillWebBtn.onclick = async () => {
         if (skillBusy) return;
@@ -7617,7 +7617,7 @@ export class SecondBrainView extends ItemView {
         syncSkillWebBtn();
       };
       const syncSkillSend = () => {
-        chatIn.style.height = "auto";
+        applyCssProps(chatIn, { "height": "auto" });
         chatIn.style.height = `${Math.max(24, Math.min(chatIn.scrollHeight, 140))}px`;
         const ok = Boolean(chatIn.value.trim()) && !skillBusy;
         chatSend.disabled = !ok;
@@ -7664,7 +7664,7 @@ export class SecondBrainView extends ItemView {
             liveLine.appendChild(liveMd);
             chatHistory.appendChild(liveLine);
           }
-          if (liveMd.isConnected) liveMd.innerHTML = mdToHtml(partial);
+          if (liveMd.isConnected) setSafeHtml(liveMd, mdToHtml(partial));
         }, 1600);
         waitEl.remove();
         if (reply && reply.trim()) {
@@ -7824,13 +7824,13 @@ export class SecondBrainView extends ItemView {
     }
     const streamMarkdown = (el: HTMLElement, fullText: string, onDone?: () => void) => {
       const text = String(fullText || "");
-      if (!text) { el.innerHTML = ""; onDone?.(); return; }
+      if (!text) { el.replaceChildren(); onDone?.(); return; }
       const stepChars = Math.max(2, Math.min(8, Math.ceil(text.length / 65)));
       let pos = 0;
       const timer = window.setInterval(() => {
         if (!el.isConnected) { window.clearInterval(timer); return; }
         pos = Math.min(text.length, pos + stepChars);
-        el.innerHTML = mdToHtml(text.slice(0, pos));
+        setSafeHtml(el, mdToHtml(text.slice(0, pos)));
         if (pos >= text.length) {
           window.clearInterval(timer);
           onDone?.();
@@ -7843,18 +7843,18 @@ export class SecondBrainView extends ItemView {
       if (turn.role !== "user") line.appendChild(h("span", "sb-book-chat-role", "本书内容"));
       const content = h("div", "sb-md");
       if (animType === "text") {
-        content.innerHTML = "";
+        content.replaceChildren();
       } else {
-        content.innerHTML = mdToHtml(turn.text);
+        setSafeHtml(content, mdToHtml(turn.text));
       }
       line.appendChild(content);
       const extraWrap = h("div", "sb-book-chat-after");
-      if (animType === "text") extraWrap.style.display = "none";
+      if (animType === "text") applyCssProps(extraWrap, { "display": "none" });
       let extEl: HTMLElement | null = null;
       if (turn.supplement) {
         const extra = h("section", "sb-book-chat-supplement"); extra.appendChild(h("strong", null, "联网补充"));
         const ext = h("div", "sb-md");
-        ext.innerHTML = animType === "supplement" ? "" : mdToHtml(turn.supplement);
+        setSafeHtml(ext, animType === "supplement" ? "" : mdToHtml(turn.supplement));
         extra.appendChild(ext); extraWrap.appendChild(extra);
         extEl = ext;
       }
@@ -7927,7 +7927,7 @@ export class SecondBrainView extends ItemView {
       if (animType === "text") {
         (turn as any)._animateType = undefined;
         streamMarkdown(content, turn.text, () => {
-          extraWrap.style.display = "";
+          applyCssProps(extraWrap, { "display": "" });
           if (turn.supplement && extEl) {
             streamMarkdown(extEl, turn.supplement);
           }
@@ -7945,7 +7945,7 @@ export class SecondBrainView extends ItemView {
     const webBtn = h("button", "sb-web-toggle sb-book-chat-web-toggle") as HTMLButtonElement;
     webBtn.type = "button";
     const syncWebBtn = () => {
-      webBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-4.5 6-4.5 9S9 18 12 21M12 3c3 3 4.5 6 4.5 9S15 18 12 21"/></svg>';
+      setSafeHtml(webBtn, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-4.5 6-4.5 9S9 18 12 21M12 3c3 3 4.5 6 4.5 9S15 18 12 21"/></svg>');
       webBtn.classList.toggle("on", webEnabled);
       webBtn.setAttribute("aria-pressed", String(webEnabled));
       webBtn.setAttribute("aria-label", webEnabled ? "关闭联网补充" : "开启联网补充");
@@ -7966,13 +7966,13 @@ export class SecondBrainView extends ItemView {
     send.type = "submit";
     send.title = state.busy ? "思考中…" : "发送问题";
     send.setAttribute("aria-label", "发送问题");
-    send.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    setSafeHtml(send, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>');
     const autoResizeInput = () => {
-      input.style.height = "auto";
+      applyCssProps(input, { "height": "auto" });
       const maxH = 180;
       const nextH = Math.min(input.scrollHeight, maxH);
       input.style.height = `${Math.max(24, nextH)}px`;
-      input.style.overflowY = input.scrollHeight > maxH ? "auto" : "hidden";
+      applyCssProps(input, { "overflow-y": input.scrollHeight > maxH ? "auto" : "hidden" });
     };
     const updateSendState = () => {
       const canSend = Boolean(input.value.trim()) && !state.busy;
@@ -8071,7 +8071,7 @@ ${prior ? `【此前对话上下文】\n${prior}\n` : ""}
               hist.appendChild(liveLine);
             }
           }
-          if (liveMd && liveMd.isConnected) liveMd.innerHTML = mdToHtml(partial);
+          if (liveMd && liveMd.isConnected) setSafeHtml(liveMd, mdToHtml(partial));
         });
         if (aiResp && aiResp.trim()) answerText = aiResp.trim();
       }
@@ -8445,7 +8445,7 @@ ${prior ? `【此前对话上下文】\n${prior}\n` : ""}
       go.disabled = true;
       cancel.disabled = true;
       go.textContent = "提炼中…";
-      prog.innerHTML = '<div class="sb-thinking"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span>正在通读这本书的拆解成果…（约 1 分钟）</span></div>';
+      setSafeHtml(prog, '<div class="sb-thinking"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span>正在通读这本书的拆解成果…（约 1 分钟）</span></div>');
       try {
         // 重新提炼时：排除其他书籍的已有技能，但保留本书的技能空间，确保能重新提炼出候选技能供用户过目
         const otherBookSkills = this.skills
@@ -8467,7 +8467,7 @@ ${prior ? `【此前对话上下文】\n${prior}\n` : ""}
           if (aiError) {
             throw new Error(`AI 提炼失败，已保存的方法中也没有可恢复的新技能：${(aiError as Error).message || String(aiError)}`);
           }
-          prog.innerHTML = '<span style="color:#6b7280;font-size:13px;">ℹ️ 本轮没有找到有原文依据且尚未入库的新技能；已入库技能不会受到影响。</span>';
+          setSafeHtml(prog, '<span style="color:#6b7280;font-size:13px;">ℹ️ 本轮没有找到有原文依据且尚未入库的新技能；已入库技能不会受到影响。</span>');
           go.disabled = false;
           cancel.disabled = false;
           go.textContent = '重试';
@@ -8483,7 +8483,7 @@ ${prior ? `【此前对话上下文】\n${prior}\n` : ""}
         this.detailTab = "confirm";
         await this.refresh();
       } catch (e) {
-        prog.innerHTML = '<span class="sb-confirm-err">❌ ' + ((e as Error).message || "失败，请稍后重试") + "</span>";
+        setSafeHtml(prog, '<span class="sb-confirm-err">❌ ' + ((e as Error).message || "失败，请稍后重试") + "</span>");
         go.disabled = false;
         cancel.disabled = false;
         go.textContent = "重试";
@@ -8504,7 +8504,7 @@ ${prior ? `【此前对话上下文】\n${prior}\n` : ""}
     box.appendChild(h("h3", null, `🎙️ 问书灵 \xB7 《${book.title}》第 ${this.chapterIndex + 1} 章`));
     const input = document.createElement("input");
     input.placeholder = "关于这一章，你想问什么？";
-    input.style.cssText = "width:100%;border:1px solid var(--sb-line);border-radius:9px;padding:9px 14px;font-size:13px;margin-bottom:12px";
+    setCssTextSafe(input, "width:100%;border:1px solid var(--sb-line);border-radius:9px;padding:9px 14px;font-size:13px;margin-bottom:12px");
     const out = h("div", "sb-md sb-run-out");
     out.textContent = "等待提问…";
     box.appendChild(input);
@@ -8530,7 +8530,7 @@ ${prior ? `【此前对话上下文】\n${prior}\n` : ""}
       if (!q)
         return;
       input.disabled = true;
-      out.innerHTML = '<div class="sb-thinking"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span>正在翻书思考…</span></div>';
+      setSafeHtml(out, '<div class="sb-thinking"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span>正在翻书思考…</span></div>');
       const points = (chapter.pts || []).map((p, i) => `${i + 1}. ${p.k}：${p.d}`).join("\n");
       const result = await this.callAI(
         `你是《${book.title}》（作者 ${book.author}）的化身「${(_b = (_a = book.persona) == null ? void 0 : _a.voice) != null ? _b : book.author}」。用户正在读本书第 ${this.chapterIndex + 1} 章「${chapter.t}」，本章知识点：
@@ -8540,7 +8540,7 @@ ${points}
         700
       );
       input.disabled = false;
-      out.innerHTML = result == null ? '<p style="color:var(--sb-red)">（AI 暂不可用，请检查设置）</p>' : mdToHtml(result);
+      setSafeHtml(out, result == null ? '<p style="color:var(--sb-red)">（AI 暂不可用，请检查设置）</p>' : mdToHtml(result));
     };
   }
 
@@ -8557,7 +8557,7 @@ ${points}
     t.appendChild(h("span", null, title + " · 这是什么"));
     main.appendChild(t);
     const w = h("div", "sb-help-what");
-    w.innerHTML = what;
+    setSafeHtml(w, what);
     main.appendChild(w);
     if (how) {
       const hw = h("div", "sb-help-how");
@@ -8621,7 +8621,7 @@ ${points}
     tools.appendChild(clear);
     const webBtn = h("button", "sb-web-toggle" + (this.skillWebEnabled ? " on" : "")) as HTMLButtonElement;
     webBtn.type = "button";
-    webBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+    setSafeHtml(webBtn, '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>');
     const syncWebBtn = () => {
       webBtn.classList.toggle("on", this.skillWebEnabled);
       webBtn.setAttribute("aria-pressed", String(this.skillWebEnabled));
@@ -8637,7 +8637,7 @@ ${points}
     tools.appendChild(webBtn);
     const sendIconBtn = h("button", "sb-th-send-icon") as HTMLButtonElement;
     sendIconBtn.type = "button";
-    sendIconBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m0 0-6 6m6-6 6 6"/></svg>';
+    setSafeHtml(sendIconBtn, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m0 0-6 6m6-6 6 6"/></svg>');
     sendIconBtn.title = "匹配方法并分析";
     sendIconBtn.setAttribute("aria-label", "匹配方法并分析");
     sendIconBtn.disabled = !input.value.trim();
@@ -8662,10 +8662,10 @@ ${points}
     const suggestion = h("span", "sb-skill-suggestion");
     const start = h("button", "sb-btn-primary sb-skill-start", "匹配方法并分析") as HTMLButtonElement;
     const resizeInput = () => {
-      input.style.setProperty("height", "auto", "important");
+      setCssPropImportant(input, "height", "auto", "important");
       const maxHeight = Math.min(180, Math.max(96, Math.floor(window.innerHeight * 0.3)));
       input.style.setProperty("height", Math.min(input.scrollHeight, maxHeight) + "px", "important");
-      input.style.overflowY = input.scrollHeight > maxHeight ? "auto" : "hidden";
+      applyCssProps(input, { "overflow-y": input.scrollHeight > maxHeight ? "auto" : "hidden" });
     };
     const updateSuggestion = () => {
       this.skillQuestion = input.value;
@@ -8785,7 +8785,7 @@ ${points}
     const viewToggle = h("div", "sb-skill-view-toggle");
     const gridBtn = h("button", "sb-skill-view-btn" + (this.skillsView !== "list" ? " on" : "")) as HTMLButtonElement;
     gridBtn.setAttribute("aria-label", "宫格卡片视图");
-    gridBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" style="display:inline-block;vertical-align:middle;margin-right:4px;"><rect x="0" y="0" width="6" height="6" rx="1.2"/><rect x="8" y="0" width="6" height="6" rx="1.2"/><rect x="0" y="8" width="6" height="6" rx="1.2"/><rect x="8" y="8" width="6" height="6" rx="1.2"/></svg>宫格卡片';
+    setSafeHtml(gridBtn, '<svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" style="display:inline-block;vertical-align:middle;margin-right:4px;"><rect x="0" y="0" width="6" height="6" rx="1.2"/><rect x="8" y="0" width="6" height="6" rx="1.2"/><rect x="0" y="8" width="6" height="6" rx="1.2"/><rect x="8" y="8" width="6" height="6" rx="1.2"/></svg>宫格卡片');
     gridBtn.title = "宫格卡片视图：3列网格卡片，展示适用情境与步骤展开";
     gridBtn.onclick = () => {
       this.setViewPref("skills", "grid");
@@ -8796,7 +8796,7 @@ ${points}
 
     const listBtn = h("button", "sb-skill-view-btn" + (this.skillsView === "list" ? " on" : "")) as HTMLButtonElement;
     listBtn.setAttribute("aria-label", "横向图表视图");
-    listBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" style="display:inline-block;vertical-align:middle;margin-right:4px;"><rect x="0" y="1" width="14" height="2" rx="1"/><rect x="0" y="6" width="14" height="2" rx="1"/><rect x="0" y="11" width="14" height="2" rx="1"/></svg>横向图表';
+    setSafeHtml(listBtn, '<svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" style="display:inline-block;vertical-align:middle;margin-right:4px;"><rect x="0" y="1" width="14" height="2" rx="1"/><rect x="0" y="6" width="14" height="2" rx="1"/><rect x="0" y="11" width="14" height="2" rx="1"/></svg>横向图表');
     listBtn.title = "横向图表视图：单行横向条目，快速扫视方法与快速分析";
     listBtn.onclick = () => {
       this.setViewPref("skills", "list");
@@ -9211,8 +9211,8 @@ ${points}
         if (!moved) {
           moved = true;
           box.classList.add("is-dragging");
-          box.style.position = "fixed";
-          box.style.margin = "0";
+          applyCssProps(box, { "position": "fixed" });
+          applyCssProps(box, { "margin": "0" });
         }
         const bw = box.offsetWidth, bh = box.offsetHeight;
         box.style.left = Math.max(8, Math.min(window.innerWidth - bw - 8, startLeft + dx)) + "px";
@@ -9306,7 +9306,7 @@ ${points}
     const box = h("div", "sb-modal sb-modal-wide sb-run-modal");
 
     const banner = h("div", "sb-run-banner");
-    banner.style.cursor = "grab";
+    applyCssProps(banner, { "cursor": "grab" });
     banner.title = "按住标题栏可随意拖动位置";
     banner.appendChild(h("span", "sb-run-banner-icon", "方"));
     const bText = h("div", "sb-run-banner-text");
@@ -9341,8 +9341,8 @@ ${points}
         if (!moved) {
           moved = true;
           box.classList.add("is-dragging");
-          box.style.position = "fixed";
-          box.style.margin = "0";
+          applyCssProps(box, { "position": "fixed" });
+          applyCssProps(box, { "margin": "0" });
         }
         const bw = box.offsetWidth, bh = box.offsetHeight;
         box.style.left = Math.max(8, Math.min(window.innerWidth - bw - 8, startLeft + dx)) + "px";
@@ -9375,17 +9375,17 @@ ${points}
     ta.placeholder = sk.input?.ph || "描述你的情境，越具体越好…";
     ta.value = prefill || "";
     const autoResizeTa = () => {
-      ta.style.height = "auto";
+      applyCssProps(ta, { "height": "auto" });
       ta.style.height = Math.max(50, ta.scrollHeight) + "px";
     };
     ta.addEventListener("input", autoResizeTa);
     requestAnimationFrame(autoResizeTa);
     body.appendChild(ta);
     const resizeInput = () => {
-      ta.style.height = "auto";
+      applyCssProps(ta, { "height": "auto" });
       const maxHeight = Math.max(96, Math.floor(window.innerHeight * 0.3));
       ta.style.height = Math.min(ta.scrollHeight, maxHeight) + "px";
-      ta.style.overflowY = ta.scrollHeight > maxHeight ? "auto" : "hidden";
+      applyCssProps(ta, { "overflow-y": ta.scrollHeight > maxHeight ? "auto" : "hidden" });
     };
     ta.addEventListener("input", resizeInput);
 
@@ -9395,7 +9395,7 @@ ${points}
     const row = h("div", "sb-modal-row sb-run-foot");
     row.appendChild(h("span", "sb-run-hint", "会参考这个方法，给出具体建议"));
     const askPeople = h("button", "sb-btn-ghost", "换个角度思考") as HTMLButtonElement;
-    askPeople.style.display = "none";
+    applyCssProps(askPeople, { "display": "none" });
     askPeople.onclick = () => {
       const cur = ta.value.trim() || this.skillQuestion.trim();
       el.remove();
@@ -9422,10 +9422,9 @@ ${points}
       run.disabled = true;
       ta.disabled = true;
       run.textContent = "思考中…";
-      out.innerHTML =
-        '<div class="sb-thinking"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span>正在按《' +
+      setSafeHtml(out, '<div class="sb-thinking"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span><span>正在按《' +
         esc(sk.from) +
-        '》的思路思考…</span></div>';
+        '》的思路思考…</span></div>');
       const srcBook = this.books.find((b) => sk.from?.includes(b.title) || sk.src?.bookId === b.id);
       const bookCtx = srcBook?.overview?.insight ? `\n\n【书籍核心背景】\n${srcBook.overview.insight.slice(0, 500)}` : "";
       let webCtx = "";
@@ -9439,10 +9438,10 @@ ${points}
       }
       const result = await this.callAI(sk.prompt + bookCtx + webCtx, q, 1600);
       if (result == null) {
-        out.innerHTML = '<p style="color:var(--sb-red)">❌ AI 暂不可用，请检查网络或 AI 配置。</p>';
+        setSafeHtml(out, '<p style="color:var(--sb-red)">❌ AI 暂不可用，请检查网络或 AI 配置。</p>');
       } else {
-        out.innerHTML = mdToHtml(result);
-        askPeople.style.display = "";
+        setSafeHtml(out, mdToHtml(result));
+        applyCssProps(askPeople, { "display": "" });
         bumpActivity("skill", 1);
         saveChatMemory({
           kind: "skill",
@@ -9567,7 +9566,7 @@ ${points}
     box.appendChild(head);
 
     const out = h("div", "sb-run-out sb-md");
-    out.innerHTML = mdToHtml(text);
+    setSafeHtml(out, mdToHtml(text));
     box.appendChild(out);
     const row = h("div", "sb-modal-row");
     const copy = h("button", "sb-btn-ghost", "复制") as HTMLButtonElement;
@@ -9715,7 +9714,7 @@ ${points}
     if (s.bookIds && s.bookIds.length) bits.push(s.bookIds.length + " 本书提供视角");
     if (bits.length) box.appendChild(h("p", "sb-session-meta", bits.join(" · ")));
     const out = h("div", "sb-run-out");
-    out.innerHTML = mdToHtml(s.content || "（无内容）");
+    setSafeHtml(out, mdToHtml(s.content || "（无内容）"));
     box.appendChild(out);
     if (s.kind === "salon" && Array.isArray(s.notes) && s.notes.length) {
       const nb = h("div", "sb-salon-notes");
@@ -9841,13 +9840,13 @@ ${points}
       if (!collected) throw new Error("找不到这本书");
       impact = collected.impact;
     } catch (e) {
-      body.innerHTML = "";
+      body.replaceChildren();
       body.appendChild(h("p", "sb-confirm-err", "❌ 无法统计关联数据：" + (e as Error).message));
       return;
     }
-    body.innerHTML = "";
+    body.replaceChildren();
     const warn = h("p", "sb-del-warn");
-    warn.innerHTML = "此操作会<b>永久删除</b>这本书及其产生的全部专属数据——章节与知识点、从本书提取的技能、来自本书的顾问与讨论、随记及阅读标注。此操作不可撤销。";
+    setSafeHtml(warn, "此操作会<b>永久删除</b>这本书及其产生的全部专属数据——章节与知识点、从本书提取的技能、来自本书的顾问与讨论、随记及阅读标注。此操作不可撤销。");
     body.appendChild(warn);
     const cellsData: Array<[string, number]> = [
       ["章节", impact.chapters], ["知识点", impact.points], ["技能", impact.skills.length],
@@ -9942,13 +9941,13 @@ ${points}
 
         const s = await deleteBookData(this.app, book.id);
         if (!s) throw new Error("找不到这本书");
-        body.innerHTML = "";
+        body.replaceChildren();
         const done = h("div", "sb-del-done");
-        done.innerHTML = '<p class="ok">✓ 《' + esc(book.title) + '》已删除，关联内容已完全清理。</p>'
+        setSafeHtml(done, '<p class="ok">✓ 《' + esc(book.title) + '》已删除，关联内容已完全清理。</p>'
           + "<p>技能 " + s.removedSkills.length + " 个 · 顾问 " + s.removedPeople.length + " 个 · 讨论 " + s.removedSessions + " 条 · 随记 " + s.removedLearningNotes + " 条 · 阅读标注 " + (s.removedReadingMarks || 0) + " 条 · 专属章节与知识点文件已彻底移除。</p>"
-          + (s.backup ? "<p>删除前已备份到 <code>" + esc(s.backup) + "</code>（vault 内），如需回滚可取回。</p>" : "");
+          + (s.backup ? "<p>删除前已备份到 <code>" + esc(s.backup) + "</code>（vault 内），如需回滚可取回。</p>" : ""));
         body.appendChild(done);
-        row.innerHTML = "";
+        row.replaceChildren();
         const closeBtn = h("button", "sb-btn-primary", "完成") as HTMLButtonElement;
         closeBtn.onclick = () => el.remove();
         row.appendChild(closeBtn);
@@ -10324,7 +10323,7 @@ ${points}
     input.placeholder = "搜索书籍、章节、知识点、技能…";
     const res = h("div", "sb-search-res");
     const foot = h("div", "sb-search-foot");
-    foot.innerHTML = "<span><kbd>Esc</kbd> 关闭</span><span><kbd>Enter</kbd> 打开选中结果</span>";
+    setSafeHtml(foot, "<span><kbd>Esc</kbd> 关闭</span><span><kbd>Enter</kbd> 打开选中结果</span>");
     box.appendChild(head);
     box.appendChild(input);
     box.appendChild(res);
@@ -10347,8 +10346,8 @@ ${points}
       if (!drag.moved) {
         drag.moved = true;
         box.classList.add("is-dragging");
-        box.style.position = "fixed";
-        box.style.margin = "0";
+        applyCssProps(box, { "position": "fixed" });
+        applyCssProps(box, { "margin": "0" });
       }
       box.style.left = Math.max(8, Math.min(window.innerWidth - box.offsetWidth - 8, drag.left + dx)) + "px";
       box.style.top = Math.max(8, Math.min(window.innerHeight - box.offsetHeight - 8, drag.top + dy)) + "px";
@@ -10366,7 +10365,7 @@ ${points}
     let current: typeof INDEX = [];
 
     const render = (items: typeof INDEX, query: string) => {
-      res.innerHTML = "";
+      res.replaceChildren();
       sel = 0;
       if (!items.length) {
         res.appendChild(h("div", "sb-sr-empty", `没有找到与「${query}」相关的结果`));

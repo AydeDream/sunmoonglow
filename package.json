@@ -1,6 +1,6 @@
 {
   "name": "sunmoonglow",
-  "version": "1.2.17",
+  "version": "1.2.18",
   "description": "SunMoonGlow (日月同辉) - All-in-one personal workbench and AI-assisted reading library plugin for Obsidian.",
   "main": "main.js",
   "scripts": {
@@ -21,7 +21,6 @@
   "author": "预见",
   "license": "MIT",
   "dependencies": {
-    "pdfjs-dist": "^3.11.174",
     "pinyin-pro": "^3.29.5",
     "tweetnacl": "^1.0.3"
   },

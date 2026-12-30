@@ -9,6 +9,7 @@
  * - 所有全局监听均为具名函数并在 cleanup 中完整解绑，完整适配浅色 / lunar / vinyl 三皮肤
  */
 
+import { applyCssProps, setSafeHtml } from "./safe-dom";
 import type { AttendanceAlign, AttendanceCellStyle, AttendanceColKind, AttendanceSheetState } from '../views/attendance-view';
 import { computeAutoFitColumnWidth } from './attendance-resize';
 
@@ -209,7 +210,7 @@ export function installAttendanceContextMenu(hooks: AttendanceContextMenuHooks):
       toggleBtn.textContent = touchSelectMode ? '完成多选' : '多选样式';
     }
     if (styleBtn) {
-      styleBtn.style.display = touchSelectMode ? '' : 'none';
+      applyCssProps(styleBtn, { "display": touchSelectMode ? '' : 'none' });
       const cnt = selectedKeys.size;
       styleBtn.textContent = cnt > 0 ? `设置样式 (${cnt})` : '设置样式';
       (styleBtn as HTMLButtonElement).disabled = cnt === 0;
@@ -609,7 +610,7 @@ export function installAttendanceContextMenu(hooks: AttendanceContextMenuHooks):
           b.className = 'att-ctx-align-btn';
           b.title = d.title;
           b.setAttribute('aria-label', d.title);
-          b.innerHTML = alignIconSvg(d.key);
+          setSafeHtml(b, alignIconSvg(d.key));
           b.addEventListener('click', (ev) => {
             ev.preventDefault();
             ev.stopPropagation();
@@ -756,7 +757,7 @@ export function installAttendanceContextMenu(hooks: AttendanceContextMenuHooks):
       el.appendChild(btn);
     }
 
-    el.style.visibility = 'hidden';
+    applyCssProps(el, { "visibility": 'hidden' });
     el.style.left = `${clientX}px`;
     el.style.top = `${clientY}px`;
     document.body.appendChild(el);
@@ -775,7 +776,7 @@ export function installAttendanceContextMenu(hooks: AttendanceContextMenuHooks):
     }
     el.style.left = `${Math.round(left)}px`;
     el.style.top = `${Math.round(top)}px`;
-    el.style.visibility = 'visible';
+    applyCssProps(el, { "visibility": 'visible' });
   };
 
   const openContextMenuForTarget = (target: HTMLElement, clientX: number, clientY: number): boolean => {

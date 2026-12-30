@@ -1164,7 +1164,7 @@
       startX = e.clientX - tx;
       startY = e.clientY - ty;
       svg.setPointerCapture(e.pointerId);
-      svg.style.cursor = "grabbing";
+      setCssStylesSafe(svg, { cursor: "grabbing" });
     };
 
     svg.onpointermove = (e) => {
@@ -1178,13 +1178,13 @@
       if (isDragging) {
         isDragging = false;
         try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
-        svg.style.cursor = "default";
+        setCssStylesSafe(svg, { cursor: "default" });
       }
     };
 
     svg.onpointercancel = () => {
       isDragging = false;
-      svg.style.cursor = "default";
+      setCssStylesSafe(svg, { cursor: "default" });
     };
 
     svg.onwheel = (e) => {
@@ -1613,7 +1613,7 @@
         const currPt = nodeCoords.get(n.id) || pt;
         startNodeX = currPt.x;
         startNodeY = currPt.y;
-        cardG.style.cursor = "grabbing";
+        setCssStylesSafe(cardG, { cursor: "grabbing" });
         cardG.classList.add("is-dragging");
 
         const onMouseMove = (me) => {
@@ -1639,7 +1639,7 @@
         const onMouseUp = () => {
           if (!isDragging) return;
           isDragging = false;
-          cardG.style.cursor = "grab";
+          setCssStylesSafe(cardG, { cursor: "grab" });
           cardG.classList.remove("is-dragging");
           window.removeEventListener("mousemove", onMouseMove);
           window.removeEventListener("mouseup", onMouseUp);
@@ -1674,7 +1674,7 @@
       bgStartY = e.clientY;
       scrollStartLeft = wrap.scrollLeft;
       scrollStartTop = wrap.scrollTop;
-      wrap.style.cursor = "grabbing";
+      setCssStylesSafe(wrap, { cursor: "grabbing" });
 
       const onBgMove = (me) => {
         if (!isBgPanning) return;
@@ -1686,7 +1686,7 @@
 
       const onBgUp = () => {
         isBgPanning = false;
-        wrap.style.cursor = "";
+        setCssStylesSafe(wrap, { cursor: "" });
         window.removeEventListener("mousemove", onBgMove);
         window.removeEventListener("mouseup", onBgUp);
       };

@@ -1,3 +1,4 @@
+import { applyCssProps, setSafeHtml } from "../../../../src/utils/safe-dom";
 import type { Chapter } from "./types";
 
 export interface BookDirectoryMetrics {
@@ -44,7 +45,7 @@ export function buildBookDirectory(opts: BuildBookDirectoryOptions): {
   const metrics = computeBookDirectoryMetrics(opts.chapters);
   const directory = document.createElement("details");
   directory.className = "sb-book-directory";
-  if (opts.hidden) directory.style.display = "none";
+  if (opts.hidden) applyCssProps(directory, { "display": "none" });
   directory.open = true;
 
   const summary = document.createElement("summary");
@@ -56,7 +57,7 @@ export function buildBookDirectory(opts: BuildBookDirectoryOptions): {
 
   const foldIcon = document.createElement("span");
   foldIcon.className = "sb-dir-fold";
-  foldIcon.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M16 9l-3 3 3 3"/></svg>';
+  setSafeHtml(foldIcon, '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M16 9l-3 3 3 3"/></svg>');
   summary.appendChild(foldIcon);
   summary.setAttribute("aria-label", "收起目录");
   summary.title = "点击收起目录";

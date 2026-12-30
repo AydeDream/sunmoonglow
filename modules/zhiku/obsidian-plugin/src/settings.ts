@@ -1,3 +1,4 @@
+import { applyCssProps } from "../../../../src/utils/safe-dom";
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import { AISettings, BACKEND_PRESETS, chatCompletion, needsApiKey } from "./ai";
 import type SecondBrainPlugin from "./main";
@@ -49,27 +50,12 @@ export class SecondBrainSettingTab extends PluginSettingTab {
     const aiSection = containerEl.createDiv({ cls: "riyue-settings-box zhiku-ai-settings" });
     aiSection.dataset.moduleBox = "ai";
     // 设置页不在 .sb-root 内；只作用于本面板，避免主题样式影响提示的可见性。
-    aiSection.createEl("style", { text: `
-      .zhiku-ai-settings .zhiku-ai-key-guide { margin: 2px 0 12px; padding: 10px 14px; border-radius: 7px; background: #f7f2ec; color: #675449; line-height: 1.5; }
-      .zhiku-ai-settings .zhiku-ai-key-guide a { color: #865d43; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-      .zhiku-ai-settings .zhiku-ai-provider-note { margin: 2px 0 12px; padding: 10px 14px; border-left: 3px solid #9a6c51; border-radius: 6px; background: #f7f2ec; color: #675449; line-height: 1.5; }
-      .zhiku-ai-settings .zhiku-ai-advanced { margin-top: 14px; }
-      .zhiku-ai-settings .zhiku-ai-advanced > summary { color: #865d43; cursor: pointer; font-weight: 600; list-style: none; }
-      .zhiku-ai-settings .zhiku-ai-advanced > summary::-webkit-details-marker { display: none; }
-      .zhiku-ai-settings .zhiku-ai-advanced input[type="text"] { width: min(42vw, 420px); }
-      .zhiku-ai-settings .zhiku-ai-status:not(:empty) { display: block; margin: 8px 0 20px; padding: 13px 16px; border: 1px solid #d9c9bb; border-left: 4px solid #9a6c51; border-radius: 9px; background: #f8f4ee; color: #58483c; font-weight: 600; line-height: 1.5; }
-      .zhiku-ai-settings .zhiku-ai-status.is-success { border-color: #9eb39c; border-left-color: #58785d; background: #f0f7ef; color: #34543b; }
-      .zhiku-ai-settings .zhiku-ai-status.is-error { border-color: #d6a598; border-left-color: #aa4936; background: #fff1ec; color: #923c2c; }
-    ` });
+    
     const aiHeader = aiSection.createDiv({ cls: "riyue-box-header" });
-    const aiTitleEl = aiHeader.createEl("h2", { cls: "riyue-box-title" });
-    aiTitleEl.style.display = "flex";
-    aiTitleEl.style.alignItems = "center";
-    aiTitleEl.innerHTML = `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:#fef3c7;border:1.2px solid rgba(180,83,9,0.28);color:#b45309;flex:0 0 auto;margin-right:8px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg></span><span>智慧书房 · AI 接入设置</span>`;
-    aiHeader.createEl("p", {
-      text: "选择用于拆书和智能对话的大语言模型服务，填写 API Key 后测试连接。",
-      cls: "riyue-box-desc",
-    });
+    new Setting(aiHeader)
+      .setName("智慧书房 · AI 接入设置")
+      .setDesc("选择用于拆书和智能对话的大语言模型服务，填写 API Key 后测试连接。")
+      .setHeading();
 
     let statusEl: HTMLElement | null = null;
     const markUntested = () => {
@@ -253,13 +239,10 @@ export class SecondBrainSettingTab extends PluginSettingTab {
     const fusionBox = containerEl.createDiv({ cls: "riyue-settings-box" });
     fusionBox.dataset.moduleBox = "ai";
     const fusionHeader = fusionBox.createDiv({ cls: "riyue-box-header" });
-    const fusionTitleEl = fusionHeader.createEl("h2", { cls: "riyue-box-title" });
-    fusionTitleEl.style.display = "flex";
-    fusionTitleEl.style.alignItems = "center";
-    fusionTitleEl.innerHTML = `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:#fef3c7;border:1.2px solid rgba(180,83,9,0.28);color:#b45309;flex:0 0 auto;margin-right:8px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>智慧书房 · 本地仓库融合</span>`;
-    fusionHeader.createEl("p", {
-      text: "把智慧书房无缝接入你现有的 Obsidian 笔记库（如 I.P.A.R.A / 日记 / 工作日志），双链导出不打乱原目录，提问可自动结合你的本地笔记。",
-    });
+    new Setting(fusionHeader)
+      .setName("智慧书房 · 本地仓库融合")
+      .setDesc("把智慧书房无缝接入你现有的 Obsidian 笔记库（如 I.P.A.R.A / 日记 / 工作日志），双链导出不打乱原目录，提问可自动结合你的本地笔记。")
+      .setHeading();
 
     new Setting(fusionBox)
       .setName("双链笔记导出目录")
@@ -286,10 +269,9 @@ export class SecondBrainSettingTab extends PluginSettingTab {
     const dataFolderBox = containerEl.createDiv({ cls: "riyue-settings-box" });
     dataFolderBox.dataset.moduleBox = "modules";
     const dataFolderHeader = dataFolderBox.createDiv({ cls: "riyue-box-header" });
-    const dataFolderTitleEl = dataFolderHeader.createEl("h2", { cls: "riyue-box-title" });
-    dataFolderTitleEl.style.display = "flex";
-    dataFolderTitleEl.style.alignItems = "center";
-    dataFolderTitleEl.innerHTML = `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:#fef3c7;border:1.2px solid rgba(180,83,9,0.28);color:#b45309;flex:0 0 auto;margin-right:8px;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg></span><span>数据文件显示</span>`;
+    new Setting(dataFolderHeader)
+      .setName("数据文件显示")
+      .setHeading();
     new Setting(dataFolderBox)
       .setName("在左侧显示智库数据文件夹")
       .setDesc("默认只在文件列表隐藏「智库」文件夹。书籍、原文件和封面仍保存在当前 Vault，备份与同步方式不变。需要查看或手工备份时可随时打开。")
@@ -313,9 +295,9 @@ export class SecondBrainSettingTab extends PluginSettingTab {
       boxes.forEach((box) => {
         const boxMod = box.dataset.moduleBox;
         if (currentActiveTab === "all" || boxMod === currentActiveTab) {
-          box.style.display = "block";
+          applyCssProps(box, { "display": "block" });
         } else {
-          box.style.display = "none";
+          applyCssProps(box, { "display": "none" });
         }
       });
     };

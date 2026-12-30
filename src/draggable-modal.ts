@@ -1,3 +1,4 @@
+import { applyCssProps, setCssPropImportant } from "./utils/safe-dom";
 /**
  * 所有可拖动弹窗的统一规则：在原有定位/transform 基础上叠加指针位移。
  * 拖动过程只用 transform（GPU 合成、不触发重排，丝滑跟手），不改 left/top，也不改 position，
@@ -111,11 +112,11 @@ export function bindUniversalDraggable(root: HTMLElement, options: DraggableOpti
         panel.classList.add('is-dragging-modal');
         // 拖动期间关掉背景模糊并启用 GPU 合成层：杜绝高刷屏（120Hz iPad/Mac）掉帧
         document.body.classList.add('is-dragging-any-modal');
-        document.body.style.cursor = 'grabbing';
-        handle.style.cursor = 'grabbing';
-        panel.style.willChange = 'transform';
-        panel.style.setProperty('transition', 'none', 'important');
-        panel.style.setProperty('animation', 'none', 'important');
+        applyCssProps(document.body, { "cursor": 'grabbing' });
+        applyCssProps(handle, { "cursor": 'grabbing' });
+        applyCssProps(panel, { "will-change": 'transform' });
+        setCssPropImportant(panel, 'transition', 'none', 'important');
+        setCssPropImportant(panel, 'animation', 'none', 'important');
         options.onDragStart?.(panel);
       }
       // 四边统一约束：左不出内容区、右不出内容区、上不越过分界线、下不出内容区
@@ -142,10 +143,10 @@ export function bindUniversalDraggable(root: HTMLElement, options: DraggableOpti
       window.removeEventListener('pointercancel', stop);
       try { handle.releasePointerCapture(pointerId); } catch (_) {}
       panel.classList.remove('is-dragging-modal');
-      panel.style.willChange = '';
+      applyCssProps(panel, { "will-change": '' });
       document.body.classList.remove('is-dragging-any-modal');
-      document.body.style.cursor = '';
-      handle.style.cursor = '';
+      applyCssProps(document.body, { "cursor": '' });
+      applyCssProps(handle, { "cursor": '' });
       if (priorTransition) panel.style.setProperty('transition', priorTransition, priorPriority);
       else panel.style.removeProperty('transition');
       if (priorAnimation) panel.style.setProperty('animation', priorAnimation, priorAnimationPriority);

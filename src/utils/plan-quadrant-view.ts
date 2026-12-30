@@ -11,6 +11,7 @@
  *   - renderGlowSegment (.glow-segment)
  */
 
+import { setCssTextSafe, setSafeHtml } from "./safe-dom";
 import { esc, glowButton, renderGlowSegment } from '../ui-components';
 
 export type QuadrantKey = 'q1' | 'q2' | 'q3' | 'q4';
@@ -290,7 +291,7 @@ export function openQuadrantImportModal(opts: OpenQuadrantImportModalOptions): v
   if (opts.skin === 'lunar' || opts.skin === 'vinyl') {
     backdrop.setAttribute('data-riyue-theme', opts.skin);
   }
-  backdrop.style.cssText = 'position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+  setCssTextSafe(backdrop, 'position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;');
 
   const close = () => {
     window.removeEventListener('keydown', onKeyDown, true);
@@ -324,7 +325,7 @@ export function openQuadrantImportModal(opts: OpenQuadrantImportModalOptions): v
       `).join('')
     : `<div class="quadrant-import-empty">当前没有可引入的未完成待办（或均已在四象限中）。</div>`;
 
-  backdrop.innerHTML = `
+  setSafeHtml(backdrop, `
     <div class="glow-modal quadrant-import-modal" data-size="md" role="dialog" aria-modal="true" data-draggable-panel style="width:min(560px,100%);max-height:min(80vh,640px);display:flex;flex-direction:column;margin:auto;box-sizing:border-box;overflow:hidden;">
       <div class="glow-modal-head" data-drag-handle style="flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;">
         <div class="quadrant-import-head-copy">
@@ -353,7 +354,7 @@ export function openQuadrantImportModal(opts: OpenQuadrantImportModalOptions): v
         </div>
       </div>
     </div>
-  `;
+  `);
 
   // 仅就地同步状态，绝不重写 innerHTML（零闪烁、不重播入场动画、不丢失拖动位置）
   const syncUI = () => {

@@ -1,3 +1,4 @@
+import { applyCssProps } from "./safe-dom";
 /**
  * ============================================================================
  * 三端统一卡片拖拽排序引擎（电脑端 / 平板端 / 手机端共用一套底层逻辑）
@@ -199,7 +200,7 @@ export function installUnifiedDragSort(
         crossEl.classList.add('is-schedule-drop-target');
       }
       // 保持原列表占位高度不变（仅弱化透明度），避免跨目标移动时原列表上下跳动闪烁
-      s.placeholder.style.opacity = '0.22';
+      applyCssProps(s.placeholder, { "opacity": '0.22' });
       return;
     }
     if (s.hoveredCrossEl) {
@@ -211,11 +212,11 @@ export function installUnifiedDragSort(
     if (s.cfg.crossTargetSelector && !s.cfg.connectedZoneSelector) {
       const listRect = s.listEl.getBoundingClientRect();
       if (clientX < listRect.left - 12 || clientX > listRect.right + 12) {
-        s.placeholder.style.opacity = '0.22';
+        applyCssProps(s.placeholder, { "opacity": '0.22' });
         return;
       }
     }
-    s.placeholder.style.opacity = '';
+    applyCssProps(s.placeholder, { "opacity": '' });
 
     // 2. 若配置了跨列表连带拖拽区域（如四象限），实时切换目标列表并高亮当前象限
     let targetList = s.activeListEl || s.listEl;

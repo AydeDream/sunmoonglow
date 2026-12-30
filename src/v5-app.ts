@@ -2,6 +2,8 @@
  * iStarry V5 Nine Themes App Runtime (Mounted inside Obsidian ItemView)
  * ==================================================================== */
 
+import { applyCssProps, insertSafeHtml, replaceWithSafeHtml, setCssPropImportant, setCssTextSafe, setSafeHtml } from "./utils/safe-dom";
+import { Platform } from 'obsidian';
 import { sunMoonLogoSvg, dynamicSunMoonLogoSvg } from './brand-logo';
 import { isProUnlocked, openProUpgradeModal, proLabel } from './pro-gate';
 import gokuFormsDataUrl from '../assets/goku-forms.webp';
@@ -184,14 +186,14 @@ export function mountIStarryV5(rootEl: HTMLElement, mountZhiku: (host: HTMLEleme
     if (homeStudyDisposed) return;
     const card = rootEl.querySelector<HTMLElement>('.home-daily-quote-card');
     if (card) {
-      card.outerHTML = renderDailyQuoteWithStudy();
+      replaceWithSafeHtml(card, renderDailyQuoteWithStudy());
     }
   };
   const patchHomeStudyCardInPlace = () => {
     if (homeStudyDisposed) return;
     const card = rootEl.querySelector<HTMLElement>('.home-study-card');
     if (card) {
-      card.outerHTML = renderHomeStudyCard({ snapshot: homeStudySnapshot, activeTab: homeStudyTab, glowTag });
+      replaceWithSafeHtml(card, renderHomeStudyCard({ snapshot: homeStudySnapshot, activeTab: homeStudyTab, glowTag }));
     }
   };
   const refreshHomeStudySnapshot = () => {
@@ -619,13 +621,13 @@ function showSaveErrorBar(text: string) {
     const bar = document.createElement('div');
     bar.className = 'save-error-bar';
     bar.textContent = text;
-    bar.style.cssText = [
+    setCssTextSafe(bar, [
       'position:fixed', 'left:50%', 'top:16px', 'transform:translateX(-50%)',
       'z-index:2147483601', 'max-width:92vw', 'padding:10px 16px',
       'border-radius:8px', 'background:#dc2626', 'color:#fff',
       'font:700 12px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif',
       'box-shadow:0 8px 24px rgba(0,0,0,0.28)', 'cursor:pointer', 'text-align:center'
-    ].join(';');
+    ].join(';'));
     bar.addEventListener('click', () => bar.remove());
     document.body.appendChild(bar);
     window.setTimeout(() => bar.remove(), 12000);
@@ -916,7 +918,7 @@ function showTrashFirstNotice(onConfirm: () => void) {
   pendingTrashNoticeAction = onConfirm;
   closeTrashNoticeModal(false);
   const temp = document.createElement('div');
-  temp.innerHTML = renderTrashFirstNoticeModal();
+  setSafeHtml(temp, renderTrashFirstNoticeModal());
   const overlay = temp.firstElementChild as HTMLElement | null;
   if (overlay) {
     const activeSkin = rootEl.dataset.skin || st.skin || 'pixel';
@@ -925,8 +927,8 @@ function showTrashFirstNotice(onConfirm: () => void) {
     if (activeSkin === 'lunar' || activeSkin === 'vinyl') {
       overlay.setAttribute('data-riyue-theme', activeSkin);
     }
-    overlay.style.setProperty('flex-direction', 'row', 'important');
-    overlay.style.setProperty('overflow', 'hidden', 'important');
+    setCssPropImportant(overlay, 'flex-direction', 'row', 'important');
+    setCssPropImportant(overlay, 'overflow', 'hidden', 'important');
     overlay.addEventListener('click', (ev) => {
       const target = ev.target as HTMLElement | null;
       if (!target) return;
@@ -1511,7 +1513,7 @@ function syncSkyStationPopoverInPlace(st: any) {
 
   const guideCard = pop.querySelector<HTMLElement>('.sky-lunar-guide-card');
   if (guideCard) {
-    guideCard.innerHTML = renderLunarGuideCardInner(st);
+    setSafeHtml(guideCard, renderLunarGuideCardInner(st));
   }
 
 }
@@ -1557,13 +1559,13 @@ function syncPixelSkyStage(st: any) {
   const oldSvg = skyStage.querySelector('.sky-svg-decor');
   if (oldSvg) {
     const temp = document.createElement('div');
-    temp.innerHTML = skyData.skySvg;
+    setSafeHtml(temp, skyData.skySvg);
     if (temp.firstElementChild) oldSvg.replaceWith(temp.firstElementChild);
   }
   const oldWeather = skyStage.querySelector('.sky-weather-layer');
   if (skyData.weatherHtml) {
     const temp = document.createElement('div');
-    temp.innerHTML = skyData.weatherHtml;
+    setSafeHtml(temp, skyData.weatherHtml);
     const newEl = temp.firstElementChild;
     if (newEl) {
       if (oldWeather) {
@@ -1582,20 +1584,20 @@ function syncPixelSkyStage(st: any) {
   }
   const cluster = skyStage.querySelector('.sky-celestial-cluster');
   if (cluster) {
-    cluster.innerHTML = `
+    setSafeHtml(cluster, `
       ${skyData.celestialHtml ? `
         <div class="sky-celestial-wrap">
           ${skyData.celestialHtml}
         </div>
       ` : ''}
-    `;
+    `);
   }
   const words = skyStage.querySelector('.sky-words');
   if (words) {
-    words.innerHTML = `
+    setSafeHtml(words, `
       <div class="sky-kicker">${skyData.skyKicker}</div>
       <div class="sky-poem">${skyData.skyPoem}</div>
-    `;
+    `);
   }
 }
 
@@ -1627,21 +1629,21 @@ function openFlowRuleModal() {
   holder.className = 'flow-rule-portal istarry-v5-root';
   holder.dataset.skin = 'pixel';
   holder.dataset.layout = 'pixel';
-  holder.style.cssText = [
+  setCssTextSafe(holder, [
     'position:fixed', 'top:0', 'left:0', 'right:0', 'bottom:0',
     'z-index:2147483600', 'display:flex', 'align-items:center', 'justify-content:center',
     'box-sizing:border-box',
     isPhoneMode ? 'padding:calc(env(safe-area-inset-top, 0px) + 64px) 10px calc(env(safe-area-inset-bottom, 0px) + 72px)' : 'padding:16px',
     // 统一弹窗：柔和毛玻璃遮罩（与年度目标弹窗一致）
     'background:rgba(250,246,240,0.22)', 'backdrop-filter:blur(6px)', '-webkit-backdrop-filter:blur(6px)', 'overflow:hidden'
-  ].join(';');
+  ].join(';'));
 
-  holder.innerHTML = buildFlowRuleModalHtml({
+  setSafeHtml(holder, buildFlowRuleModalHtml({
     flowLevel,
     activeDays,
     totalFocusCount,
     renderBadge: renderDragonBallMartialBadge,
-  });
+  }));
 
   document.body.appendChild(holder);
 
@@ -3308,8 +3310,8 @@ function syncDragonWidgetPos() {
       screenX = Math.max(minX, wr.left - w - 10);
     }
   }
-  widget.style.right = 'auto';
-  widget.style.bottom = 'auto';
+  applyCssProps(widget, { "right": 'auto' });
+  applyCssProps(widget, { "bottom": 'auto' });
   widget.style.left = `${Math.round(screenX)}px`;
   widget.style.top = `${Math.round(screenY)}px`;
   const actual = widget.getBoundingClientRect();
@@ -3319,8 +3321,8 @@ function syncDragonWidgetPos() {
     widget.style.left = `${Math.round(screenX - offsetParentX)}px`;
     widget.style.top = `${Math.round(screenY - offsetParentY)}px`;
   }
-  widget.style.opacity = '1';
-  widget.style.pointerEvents = 'auto';
+  applyCssProps(widget, { "opacity": '1' });
+  applyCssProps(widget, { "pointer-events": 'auto' });
   const isRight = pX > 50;
   const isBottom = pY > 50;
   widget.classList.toggle('dock-right', isRight);
@@ -3875,11 +3877,11 @@ function openStudioPalette(kind: 'text' | 'highlight', x: number, y: number, bod
   const activeColor = (kind === 'text' ? (st.studioTextColor || '#c00000') : (st.studioHighlightColor || '#ffff00')).toLowerCase();
   const panel = document.createElement('div');
   panel.className = 'studio-color-palette';
-  panel.innerHTML = `<div class="studio-palette-title">${kind === 'text' ? `文字颜色 · ${colors.length} 色` : `高亮颜色 · ${colors.length} 色`}</div>
+  setSafeHtml(panel, `<div class="studio-palette-title">${kind === 'text' ? `文字颜色 · ${colors.length} 色` : `高亮颜色 · ${colors.length} 色`}</div>
     <button type="button" class="studio-palette-none" data-color=""><span class="studio-palette-none-icon" aria-hidden="true"></span>${kind === 'text' ? '自动（默认墨色）' : '无（清除高亮）'}</button>
-    <div class="studio-palette-grid">${colors.map(c => `<button type="button" class="${c.value.toLowerCase() === activeColor ? 'is-current' : ''}" data-color="${c.value}" title="${c.label}" aria-label="${c.label}" aria-pressed="${c.value.toLowerCase() === activeColor ? 'true' : 'false'}"><i style="background:${c.value}"></i></button>`).join('')}</div>`;
-  panel.style.left = '-9999px';
-  panel.style.top = '-9999px';
+    <div class="studio-palette-grid">${colors.map(c => `<button type="button" class="${c.value.toLowerCase() === activeColor ? 'is-current' : ''}" data-color="${c.value}" title="${c.label}" aria-label="${c.label}" aria-pressed="${c.value.toLowerCase() === activeColor ? 'true' : 'false'}"><i style="background:${c.value}"></i></button>`).join('')}</div>`);
+  applyCssProps(panel, { "left": '-9999px' });
+  applyCssProps(panel, { "top": '-9999px' });
   document.body.appendChild(panel);
   const rect = panel.getBoundingClientRect();
   panel.style.left = `${Math.max(8, Math.min(x, window.innerWidth - rect.width - 10))}px`;
@@ -4092,7 +4094,7 @@ function studioStepHistory(body: HTMLElement, dir: -1 | 1): boolean {
   if (next < 0 || next >= entry.stack.length) return false;
   entry.idx = next;
   const snap = entry.stack[next];
-  body.innerHTML = snap.html;
+  setSafeHtml(body, snap.html);
   restoreStudioCaretTextOffset(body, snap.textOffset);
   return true;
 }
@@ -4259,7 +4261,7 @@ function applyStudioAlign(body: HTMLElement, align: 'left' | 'center' | 'right')
     const first = unit.nodes[0];
     if (!first?.parentNode) return;
     const span = document.createElement('span');
-    span.style.display = 'block';
+    applyCssProps(span, { "display": 'block' });
     span.style.textAlign = align;
     first.parentNode.insertBefore(span, first);
     unit.nodes.forEach(node => span.appendChild(node));
@@ -4603,7 +4605,7 @@ async function runStudioEditorCommand(cmd: string, body: HTMLElement): Promise<v
       } catch (_) {
         const ta = document.createElement('textarea');
         ta.value = joined;
-        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        setCssTextSafe(ta, 'position:fixed;left:-9999px;top:0;opacity:0;');
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');
@@ -4684,7 +4686,7 @@ function closeStudioContextMenu(): void {
 }
 function openStudioContextMenu(x: number, y: number, body: HTMLElement): void {
   closeStudioContextMenu();
-  const isMac = /Mac/i.test(navigator.userAgent);
+  const isMac = Platform.isMacOS;
   const mod = isMac ? '⌘' : 'Ctrl+';
   const rowClipboard: Array<{ icon: string; cmd: string; label: string; key?: string }> = [
     { icon: 'cut', cmd: 'cut', label: '剪切', key: `${mod}X` },
@@ -4712,9 +4714,9 @@ function openStudioContextMenu(x: number, y: number, body: HTMLElement): void {
   if (activeSkin === 'lunar' || activeSkin === 'vinyl') {
     menu.setAttribute('data-riyue-theme', activeSkin);
   }
-  menu.innerHTML = `<div class="studio-ctx-row">${renderRow(rowClipboard)}</div><div class="studio-ctx-sep" role="separator"></div><div class="studio-ctx-row">${renderRow(rowFormat)}</div>`;
-  menu.style.left = '-9999px';
-  menu.style.top = '-9999px';
+  setSafeHtml(menu, `<div class="studio-ctx-row">${renderRow(rowClipboard)}</div><div class="studio-ctx-sep" role="separator"></div><div class="studio-ctx-row">${renderRow(rowFormat)}</div>`);
+  applyCssProps(menu, { "left": '-9999px' });
+  applyCssProps(menu, { "top": '-9999px' });
   document.body.appendChild(menu);
   const rect = menu.getBoundingClientRect();
   const left = Math.max(8, Math.min(x, window.innerWidth - rect.width - 10));
@@ -5273,7 +5275,7 @@ function syncAnnualEditorPortal(): void {
     // 直接搬到根部会丢；display:contents 让它不生成盒子，只做选择器载体。
     host.className = "annual-editor-portal annual-map-v4";
   } else {
-    host.innerHTML = "";
+    host.replaceChildren();
   }
   rootEl.appendChild(host); // 放到最后一个，保证盖在卡片之上
   host.appendChild(backdrop);
@@ -5389,9 +5391,9 @@ function drawCore(restore=false){
     if(colBtn){
       colBtn.classList.toggle('is-collapsed', !!st.navCollapsed);
       colBtn.title = st.navCollapsed ? '展开导航栏' : '折叠导航栏';
-      colBtn.innerHTML = st.navCollapsed
+      setSafeHtml(colBtn, st.navCollapsed
         ? '<svg class="icon-nav-collapse" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="2.5" x2="3" y2="13.5"/><polyline points="8,4.5 12,8 8,11.5"/></svg>'
-        : '<svg class="icon-nav-collapse" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="2.5" x2="3" y2="13.5"/><polyline points="12,4.5 8,8 12,11.5"/></svg>';
+        : '<svg class="icon-nav-collapse" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="2.5" x2="3" y2="13.5"/><polyline points="12,4.5 8,8 12,11.5"/></svg>');
     }
     rootEl.querySelectorAll('.pixel-nav-group .nav-btn').forEach((btn: any) => {
       const setActive = (on: boolean) => { btn.classList.toggle('active', on); btn.classList.toggle('is-active', on); if (on) btn.setAttribute('aria-pressed', 'true'); else btn.removeAttribute('aria-pressed'); };
@@ -5440,7 +5442,7 @@ function drawCore(restore=false){
             const wpBody = existingZhikuWorkspace.querySelector<HTMLElement>('.wp-body');
             if (wpBody) {
               const tempNav = document.createElement('div');
-              tempNav.innerHTML = `<nav class="glow-card zhiku-top-nav" data-variant="section" aria-label="工作台主导航"><div class="nav-strip-box">${renderPixelNavItems()}</div></nav>`;
+              setSafeHtml(tempNav, `<nav class="glow-card zhiku-top-nav" data-variant="section" aria-label="工作台主导航"><div class="nav-strip-box">${renderPixelNavItems()}</div></nav>`);
               if (tempNav.firstElementChild) wpBody.prepend(tempNav.firstElementChild);
             }
           } else {
@@ -5448,10 +5450,10 @@ function drawCore(restore=false){
             currentTopNav.dataset.variant = 'section';
             if (!currentTopNav.querySelector('.pixel-nav-group') || !navMatchesHiddenModules(currentTopNav)) {
               const strip = currentTopNav.querySelector<HTMLElement>('.nav-strip-box');
-              if (strip) strip.innerHTML = renderPixelNavItems();
-              else currentTopNav.innerHTML = `<div class="nav-strip-box">${renderPixelNavItems()}</div>`;
+              if (strip) setSafeHtml(strip, renderPixelNavItems());
+              else setSafeHtml(currentTopNav, `<div class="nav-strip-box">${renderPixelNavItems()}</div>`);
             } else if (!currentTopNav.querySelector('.nav-strip-box')) {
-              currentTopNav.innerHTML = `<div class="nav-strip-box">${renderPixelNavItems()}</div>`;
+              setSafeHtml(currentTopNav, `<div class="nav-strip-box">${renderPixelNavItems()}</div>`);
             }
           }
         } else {
@@ -5464,15 +5466,15 @@ function drawCore(restore=false){
             if (!railMatches) {
               const targetRailHtml = renderZhikuRail();
               if (currentRail) {
-                currentRail.outerHTML = targetRailHtml;
+                replaceWithSafeHtml(currentRail, targetRailHtml);
               } else {
                 const temp = document.createElement('div');
-                temp.innerHTML = targetRailHtml;
+                setSafeHtml(temp, targetRailHtml);
                 if (temp.firstElementChild) existingZhikuWorkspace.prepend(temp.firstElementChild);
               }
             } else if (currentRail && !navMatchesHiddenModules(currentRail)) {
               const zRailMenu = currentRail.querySelector<HTMLElement>('.pixel-rail-menu');
-              if (zRailMenu) zRailMenu.innerHTML = renderPixelNavItems();
+              if (zRailMenu) setSafeHtml(zRailMenu, renderPixelNavItems());
             }
           }
         }
@@ -5491,7 +5493,7 @@ function drawCore(restore=false){
         existingFlowWrap.dataset.skyHidden = isSkyHidden ? '1' : '0';
         skyStage.style.setProperty('--pixel-sky-height', `${effectiveSkyHeight}px`);
         if (isSkyHidden) {
-          skyStage.style.setProperty('display', 'none', 'important');
+          setCssPropImportant(skyStage, 'display', 'none', 'important');
         } else {
           skyStage.style.removeProperty('display');
           skyStage.style.height = `${effectiveSkyHeight}px`;
@@ -5499,7 +5501,7 @@ function drawCore(restore=false){
         skyStage.classList.toggle('is-hidden', isSkyHidden);
         skyStage.classList.remove('is-collapsed');
 
-        bodySlot.innerHTML = renderPixelBody(st);
+        setSafeHtml(bodySlot, renderPixelBody(st));
 
         // Update nav active states and badges
         const syncNavActiveClasses = (menuEl: Element | null) => {
@@ -5523,12 +5525,12 @@ function drawCore(restore=false){
         if (railMenu && railMenu.querySelector('.pixel-nav-group') && navMatchesHiddenModules(railMenu)) {
           syncNavActiveClasses(railMenu);
         } else if (railMenu) {
-          railMenu.innerHTML = renderPixelNavItems();
+          setSafeHtml(railMenu, renderPixelNavItems());
         }
         if (navStrip && navStrip.querySelector('.pixel-nav-group') && navMatchesHiddenModules(navStrip)) {
           syncNavActiveClasses(navStrip);
         } else if (navStrip) {
-          navStrip.innerHTML = renderPixelNavItems();
+          setSafeHtml(navStrip, renderPixelNavItems());
         }
 
         // Sync Sidebar Rail elements (Goku & Pocket Watch)
@@ -5539,13 +5541,13 @@ function drawCore(restore=false){
             gokuSlab?.remove();
           } else if (!gokuSlab && !st.navCollapsed) {
             const temp = document.createElement('div');
-            temp.innerHTML = `
+            setSafeHtml(temp, `
               <div class="nav-dragon-goku-slab" draggable="false">
                 <div class="nav-goku-aura-wrap" data-wukong-interact="1" draggable="false">
                   <img class="nav-goku-img" src="${GOKU_NIMBUS_BASE64}" alt="七龙珠 · 孙悟空驾筋斗云" decoding="sync" draggable="false" />
                 </div>
               </div>
-            `;
+            `);
             const menu = railBox.querySelector('.pixel-rail-menu');
             if (menu && temp.firstElementChild) {
               menu.insertAdjacentElement('afterend', temp.firstElementChild);
@@ -5576,7 +5578,7 @@ function drawCore(restore=false){
               ? renderPixelMiniWatch(initHourDeg, initMinDeg, initSecDeg)
               : renderPixelPocketWatch(dateStr, liveTimeStr, initHourDeg, initMinDeg, initSecDeg);
             const temp = document.createElement('div');
-            temp.innerHTML = watchHtml;
+            setSafeHtml(temp, watchHtml);
             if (temp.firstElementChild) railBox.appendChild(temp.firstElementChild);
           }
         }
@@ -5592,13 +5594,13 @@ function drawCore(restore=false){
           const gokuSkyTop = SAFE_GOKU_SKY_TOPS[Math.abs(gokuCycle) % SAFE_GOKU_SKY_TOPS.length];
 
           const temp = document.createElement('div');
-          temp.innerHTML = `
+          setSafeHtml(temp, `
             <div class="sky-flying-goku-corridor ${gokuFliesFromRight(gokuCycle) ? 'is-reverse' : ''}" style="top:${gokuSkyTop}px;animation-delay:-${gokuDelaySec}s;" data-wukong-sky-corridor="1" data-flight-cycle="${gokuCycle}">
               <div class="sky-flying-goku-inner" data-wukong-sky-interact="1">
                 <img class="sky-flying-goku-img" src="${GOKU_NIMBUS_BASE64}" alt="晴空筋斗云孙悟空" draggable="false" />
               </div>
             </div>
-          `;
+          `);
           const celestial = skyStage.querySelector('.sky-celestial-cluster');
           if (celestial && temp.firstElementChild) {
             celestial.insertAdjacentElement('beforebegin', temp.firstElementChild);
@@ -5624,13 +5626,13 @@ function drawCore(restore=false){
           const oldSvg = skyStage.querySelector('.sky-svg-decor');
           if (oldSvg) {
             const temp = document.createElement('div');
-            temp.innerHTML = skyData.skySvg;
+            setSafeHtml(temp, skyData.skySvg);
             if (temp.firstElementChild) oldSvg.replaceWith(temp.firstElementChild);
           }
           const oldWeather = skyStage.querySelector('.sky-weather-layer');
           if (skyData.weatherHtml) {
             const temp = document.createElement('div');
-            temp.innerHTML = skyData.weatherHtml;
+            setSafeHtml(temp, skyData.weatherHtml);
             const newEl = temp.firstElementChild;
             if (newEl) {
               if (oldWeather) {
@@ -5649,20 +5651,20 @@ function drawCore(restore=false){
           }
           const cluster = skyStage.querySelector('.sky-celestial-cluster');
           if (cluster) {
-            cluster.innerHTML = `
+            setSafeHtml(cluster, `
               ${skyData.celestialHtml ? `
                 <div class="sky-celestial-wrap">
                   ${skyData.celestialHtml}
                 </div>
               ` : ''}
-            `;
+            `);
           }
           const words = skyStage.querySelector('.sky-words');
           if (words) {
-            words.innerHTML = `
+            setSafeHtml(words, `
               <div class="sky-kicker">${skyData.skyKicker}</div>
               <div class="sky-poem">${skyData.skyPoem}</div>
-            `;
+            `);
           }
         }
 
@@ -5673,7 +5675,7 @@ function drawCore(restore=false){
           if (!oldPopover) {
             const newPopoverHtml = renderSkyStationPopover(st, effectivePeriod, effectiveWeather, hour);
             const temp = document.createElement('div');
-            temp.innerHTML = newPopoverHtml;
+            setSafeHtml(temp, newPopoverHtml);
             while (temp.firstElementChild) {
               existingFlowWrap.appendChild(temp.firstElementChild);
             }
@@ -5696,7 +5698,7 @@ function drawCore(restore=false){
           existingDragon?.remove();
         } else if (existingDragon) {
           const temp = document.createElement('div');
-          temp.innerHTML = newDragonHtml;
+          setSafeHtml(temp, newDragonHtml);
           const nextDragon = temp.firstElementChild as HTMLElement | null;
           if (nextDragon && existingDragon.getAttribute('data-dragon-view-key') === nextDragon.dataset.dragonViewKey) {
             existingDragon.className = nextDragon.className;
@@ -5706,12 +5708,12 @@ function drawCore(restore=false){
             existingDragon.querySelector('.pixel-dragon-ball')?.classList.toggle('is-focusing', !!st.timer.running);
             existingDragon.querySelector('.pixel-dragon-ball')?.classList.toggle('is-idle', !st.timer.running);
           } else if (nextDragon) {
-            nextDragon.style.cssText = (existingDragon as HTMLElement).style.cssText;
+            setCssTextSafe(nextDragon, (existingDragon as HTMLElement).style.cssText);
             existingDragon.replaceWith(nextDragon);
           }
         } else {
           const temp = document.createElement('div');
-          temp.innerHTML = newDragonHtml;
+          setSafeHtml(temp, newDragonHtml);
           if (temp.firstElementChild) rootEl.appendChild(temp.firstElementChild);
         }
         syncDragonWidgetPos();
@@ -5727,7 +5729,7 @@ function drawCore(restore=false){
         const existingHost = mainEl.querySelector('.zhiku-embedded-host') as HTMLElement | null;
         if (existingHost) zhikuHost = existingHost;
         if (zhikuHost?.isConnected) zhikuHost.remove();
-        mainEl.innerHTML = isZhikuPage ? renderWorkspacePage() : renderFn();
+        setSafeHtml(mainEl, isZhikuPage ? renderWorkspacePage() : renderFn());
         void rootEl.scrollHeight;
         if (isZhikuPage) {
           const placeholder = mainEl.querySelector('.zhiku-embedded-host') as HTMLElement | null;
@@ -5746,7 +5748,7 @@ function drawCore(restore=false){
           rootEl.appendChild(retainedDragon);
         } else {
           const temp = document.createElement('div');
-          temp.innerHTML = renderPixelFloatingWidget(st);
+          setSafeHtml(temp, renderPixelFloatingWidget(st));
           if (temp.firstElementChild) rootEl.appendChild(temp.firstElementChild);
         }
         if (!isZhikuPage) {
@@ -5780,7 +5782,7 @@ function drawCore(restore=false){
           const popHtml = renderSkyStationPopover(st, effPeriodP, effWeatherP, hourP);
           if (popHtml) {
             const temp = document.createElement('div');
-            temp.innerHTML = popHtml;
+            setSafeHtml(temp, popHtml);
             while (temp.firstElementChild) rootEl.appendChild(temp.firstElementChild);
           }
         }
@@ -5799,7 +5801,7 @@ function drawCore(restore=false){
           const popHtml = renderSkyStationPopover(st, effPeriodP, effWeatherP, hourP);
           if (popHtml) {
             const temp = document.createElement('div');
-            temp.innerHTML = popHtml;
+            setSafeHtml(temp, popHtml);
             while (temp.firstElementChild) rootEl.appendChild(temp.firstElementChild);
           }
         }
@@ -5833,7 +5835,7 @@ function drawCore(restore=false){
   } catch(err) {
     console.error("[iStarry V5] Error in draw():", err);
     const m = $('#main');
-    if(m) m.innerHTML = `<div style="padding:30px;color:#ff6688;background:#200a18;border-radius:12px;"><b>渲染出错:</b> ${esc(err?.message || String(err))}<pre>${esc(err?.stack || '')}</pre></div>`;
+    if(m) setSafeHtml(m, `<div style="padding:30px;color:#ff6688;background:#200a18;border-radius:12px;"><b>渲染出错:</b> ${esc(err?.message || String(err))}<pre>${esc(err?.stack || '')}</pre></div>`);
   }
 }
 function currentTimer(){return st.timer.running?Math.max(0,Math.ceil((st.timer.endAt-Date.now())/1000)):st.timer.remaining}
@@ -5960,9 +5962,9 @@ function updateClock(){
       const runFlag = st.timer.running ? '1' : '0';
       if (ico && ico.getAttribute('data-run-ico') !== runFlag) {
         ico.setAttribute('data-run-ico', runFlag);
-        ico.innerHTML = st.timer.running
+        setSafeHtml(ico, st.timer.running
           ? '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>'
-          : '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M4.2 2.8a.9.9 0 0 1 1.35-.78l8.1 5.2a.9.9 0 0 1 0 1.56l-8.1 5.2A.9.9 0 0 1 4.2 13.2V2.8z"/></svg>';
+          : '<svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M4.2 2.8a.9.9 0 0 1 1.35-.78l8.1 5.2a.9.9 0 0 1 0 1.56l-8.1 5.2A.9.9 0 0 1 4.2 13.2V2.8z"/></svg>');
       }
     }else{
       setTextIfChanged(n, st.timer.running?'⏸ 暂停':(v===st.timer.duration?'▶ 开始专注':'▶ 继续专注'));
@@ -6054,7 +6056,7 @@ function redrawStudioCard(): boolean {
   const current = rootEl.querySelector<HTMLElement>('.capture-studio');
   if (!current) return false;
   const holder = document.createElement('div');
-  holder.innerHTML = renderCaptureStudioModular(st.notes || [], (st.captureSearchQuery || '').trim().toLowerCase(), getViewContext());
+  setSafeHtml(holder, renderCaptureStudioModular(st.notes || [], (st.captureSearchQuery || '').trim().toLowerCase(), getViewContext()));
   const next = holder.firstElementChild as HTMLElement | null;
   if (!next) return false;
   const prevItems = current.querySelector<HTMLElement>('.capture-studio-items');
@@ -6168,12 +6170,12 @@ function refreshQuadrantUi(): boolean {
   let updated = false;
   const fullQuad = rootEl.querySelector<HTMLElement>('.pixel-quadrant-card');
   if (fullQuad) {
-    fullQuad.innerHTML = renderPlanQuadrantTab();
+    setSafeHtml(fullQuad, renderPlanQuadrantTab());
     updated = true;
   }
   const slideQuad = rootEl.querySelector<HTMLElement>('.mobile-home-quadrant-slab');
   if (slideQuad) {
-    slideQuad.innerHTML = renderPlanQuadrantTab();
+    setSafeHtml(slideQuad, renderPlanQuadrantTab());
     mobileHomeSwipeCtrl?.syncHeight();
     updated = true;
   }
@@ -6221,17 +6223,17 @@ function refreshFinanceUi(): boolean {
     const corners = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
       .map((corner) => `<button type="button" class="altar-corner-toggle is-${corner}" data-toggle-home-finance-collapse title="${st.homeFinanceCollapsed ? '展开支出分类构成' : '折叠支出分类构成'}" aria-label="${st.homeFinanceCollapsed ? '展开支出分类构成' : '折叠支出分类构成'}"></button>`)
       .join('');
-    homeFin.innerHTML = corners + renderFinancePage({ compact: true });
+    setSafeHtml(homeFin, corners + renderFinancePage({ compact: true }));
     updated = true;
   }
   const fullFin = rootEl.querySelector<HTMLElement>('.pixel-finance-card');
   if (fullFin) {
-    fullFin.innerHTML = renderFinancePage();
+    setSafeHtml(fullFin, renderFinancePage());
     updated = true;
   }
   const finSlide = rootEl.querySelector<HTMLElement>('.mobile-home-finance-slab');
   if (finSlide) {
-    finSlide.innerHTML = renderMobileHomeFinanceSlideInner();
+    setSafeHtml(finSlide, renderMobileHomeFinanceSlideInner());
     mobileHomeSwipeCtrl?.syncHeight();
     updated = true;
   }
@@ -6897,12 +6899,12 @@ function setHomeTaskListCollapsed(collapsed: boolean): boolean {
       if (homeTaskListHandle) { homeTaskListHandle.destroy(); homeTaskListHandle = null; }
       oldHost?.remove();
       if (!oldHint) {
-        body.insertAdjacentHTML('beforeend', '<button type="button" class="gradient-glow-btn workbench-list-collapsed-hint" data-variant="secondary" data-size="md" data-particle="off" data-toggle-home-task-list title="展开待办事项">展开待办列表</button>');
+        insertSafeHtml(body, 'beforeend', '<button type="button" class="gradient-glow-btn workbench-list-collapsed-hint" data-variant="secondary" data-size="md" data-particle="off" data-toggle-home-task-list title="展开待办事项">展开待办列表</button>');
       }
     } else {
       oldHint?.remove();
       if (!oldHost) {
-        body.insertAdjacentHTML('beforeend', '<div id="home-task-list-host"></div>');
+        insertSafeHtml(body, 'beforeend', '<div id="home-task-list-host"></div>');
       }
       mountHomeTaskList();
       fitHomeTaskList(true);
@@ -6939,15 +6941,15 @@ function setHomeMemoListCollapsed(collapsed: boolean): boolean {
       toggleBtn.setAttribute('aria-expanded', String(!st.memosCollapsed));
       toggleBtn.title = label;
       toggleBtn.setAttribute('aria-label', label);
-      toggleBtn.innerHTML = workbenchCollapseIcon(!!st.memosCollapsed);
+      setSafeHtml(toggleBtn, workbenchCollapseIcon(!!st.memosCollapsed));
     }
     if (st.memosCollapsed) {
       homeMemoListObserver?.disconnect();
       homeMemoListObserver = null;
       if (homeMemoListHandle) { homeMemoListHandle.destroy(); homeMemoListHandle = null; }
-      sec.innerHTML = '<button type="button" class="gradient-glow-btn workbench-list-collapsed-hint" data-variant="secondary" data-size="md" data-particle="off" data-toggle-memos="1" title="展开随手记录">展开随手记录</button>';
+      setSafeHtml(sec, '<button type="button" class="gradient-glow-btn workbench-list-collapsed-hint" data-variant="secondary" data-size="md" data-particle="off" data-toggle-memos="1" title="展开随手记录">展开随手记录</button>');
     } else {
-      sec.innerHTML = '<div id="home-memo-list-host"></div>';
+      setSafeHtml(sec, '<div id="home-memo-list-host"></div>');
       mountHomeMemoList();
       fitHomeMemoList(true);
     }
@@ -7078,8 +7080,8 @@ function fitHomeTaskList(skipFit?: boolean): void {
   if (!list || !rows || rows.length === 0) return;
   const limit = 5;
   if (rows.length <= limit) {
-    list.style.setProperty('max-height', 'none', 'important');
-    list.style.setProperty('overflow-y', 'visible', 'important');
+    setCssPropImportant(list, 'max-height', 'none', 'important');
+    setCssPropImportant(list, 'overflow-y', 'visible', 'important');
     list.classList.remove('has-home-task-overflow');
     if (!skipFit) fitHomeCardHeights();
     return;
@@ -7090,7 +7092,7 @@ function fitHomeTaskList(skipFit?: boolean): void {
     const paddingBottom = parseFloat(getComputedStyle(list).paddingBottom) || 0;
     const height = Math.ceil(lastVisible.getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop + paddingBottom) + 1;
     list.style.setProperty('max-height', `${height}px`, 'important');
-    list.style.setProperty('overflow-y', 'auto', 'important');
+    setCssPropImportant(list, 'overflow-y', 'auto', 'important');
     list.classList.add('has-home-task-overflow');
     if (!suppressFit) fitHomeCardHeights();
   };
@@ -7114,8 +7116,8 @@ function fitHomeMemoList(skipFit?: boolean): void {
   const rows = list?.querySelectorAll<HTMLElement>(':scope > .recent-memo-item');
   if (!list || !rows) return;
   if (rows.length <= 5) {
-    list.style.setProperty('max-height', 'none', 'important');
-    list.style.setProperty('overflow-y', 'visible', 'important');
+    setCssPropImportant(list, 'max-height', 'none', 'important');
+    setCssPropImportant(list, 'overflow-y', 'visible', 'important');
     if (!skipFit) fitHomeCardHeights();
     return;
   }
@@ -7125,7 +7127,7 @@ function fitHomeMemoList(skipFit?: boolean): void {
     const paddingBottom = parseFloat(getComputedStyle(list).paddingBottom) || 0;
     const height = Math.ceil(fifth.getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop + paddingBottom) + 1;
     list.style.setProperty('max-height', `${height}px`, 'important');
-    list.style.setProperty('overflow-y', 'auto', 'important');
+    setCssPropImportant(list, 'overflow-y', 'auto', 'important');
     list.classList.add('has-home-memo-overflow');
     if (!suppressFit) fitHomeCardHeights();
   };
@@ -7206,7 +7208,7 @@ function setupMobileBottomTabBar(): void {
 
   const dock = existing || document.createElement('div');
   dock.className = 'mobile-bottom-dock';
-  dock.innerHTML = `
+  setSafeHtml(dock, `
     ${curPage === 'zhiku' && zhikuSubItems.length > 1 ? `
       <div class="glow-card mobile-zhiku-subbar" data-variant="section" role="tablist" aria-label="智慧书房页面切换" style="--mob-zhiku-cols:${zhikuSubItems.length}">
         ${zhikuSubItems.map(([id, lbl]) => `<button type="button" class="gradient-glow-btn mobile-zhiku-subbtn ${curZhiku === id ? 'is-active active' : ''}" data-variant="nav" data-size="sm" data-particle="off" aria-pressed="${curZhiku === id ? 'true' : 'false'}" data-zhiku-mode="${id}">${lbl}</button>`).join('')}
@@ -7219,7 +7221,7 @@ function setupMobileBottomTabBar(): void {
         </button>
       `).join('')}
     </nav>
-  `;
+  `);
   if (!existing) rootEl.appendChild(dock);
 }
 
@@ -7273,12 +7275,12 @@ function setupMobileHomeSwipe(): void {
     const wrap = document.createElement('div');
     wrap.className = 'mobile-home-swipe-wrap';
     // 手机端与平板竖屏统一调用封版 .glow-card + glowButton 组件，视觉与交互 100% 一致
-    wrap.innerHTML = `
+    setSafeHtml(wrap, `
       <div class="glow-card mobile-home-swipe-tabs has-${tabDefs.length}-tabs" data-variant="section" role="tablist" aria-label="首页核心模块切换">
         ${tabDefs.map((td, idx) => `<button type="button" class="gradient-glow-btn mobile-swipe-tab ${mobileHomeSwipeIdx === idx ? 'is-active active' : ''}" data-variant="nav" data-size="sm" data-particle="off" aria-pressed="${mobileHomeSwipeIdx === idx ? 'true' : 'false'}" data-swipe-idx="${idx}">${td.label}</button>`).join('')}
       </div>
       <div class="mobile-home-swipe-track"></div>
-    `;
+    `);
     const track = wrap.querySelector<HTMLElement>('.mobile-home-swipe-track')!;
     track.appendChild(todo);
     track.appendChild(capture);
@@ -7288,7 +7290,7 @@ function setupMobileHomeSwipe(): void {
       quadSlide.className = 'glow-card mobile-home-quadrant-slab';
       quadSlide.setAttribute('data-variant', 'page');
       quadSlide.setAttribute('data-hover', 'none');
-      quadSlide.innerHTML = renderPlanQuadrantTab();
+      setSafeHtml(quadSlide, renderPlanQuadrantTab());
       track.appendChild(quadSlide);
       slides.push(quadSlide);
     }
@@ -7297,7 +7299,7 @@ function setupMobileHomeSwipe(): void {
       finSlide.className = 'glow-card mobile-home-finance-slab';
       finSlide.setAttribute('data-variant', 'page');
       finSlide.setAttribute('data-hover', 'none');
-      finSlide.innerHTML = renderMobileHomeFinanceSlideInner();
+      setSafeHtml(finSlide, renderMobileHomeFinanceSlideInner());
       track.appendChild(finSlide);
       slides.push(finSlide);
     }
@@ -7349,11 +7351,11 @@ function setupMobileHomeSwipe(): void {
     if (memoInp) memoInp.placeholder = '随手记点什么…';
     const quadSlide = existingWrap.querySelector<HTMLElement>('.mobile-home-quadrant-slab');
     if (quadSlide) {
-      quadSlide.innerHTML = renderPlanQuadrantTab();
+      setSafeHtml(quadSlide, renderPlanQuadrantTab());
     }
     const finSlide = existingWrap.querySelector<HTMLElement>('.mobile-home-finance-slab');
     if (finSlide) {
-      finSlide.innerHTML = renderMobileHomeFinanceSlideInner();
+      setSafeHtml(finSlide, renderMobileHomeFinanceSlideInner());
     }
     mobileHomeSwipeCtrl?.syncHeight();
   }
@@ -7385,11 +7387,11 @@ function openWeekOverviewModal(): void {
   holder.className = 'glow-modal-backdrop week-overview-portal istarry-v5-root';
   holder.dataset.skin = rootEl.dataset.skin || st.skin || 'pixel';
   holder.dataset.layout = rootEl.dataset.layout || 'pixel';
-  holder.innerHTML = renderWeekOverviewModalHtml(
+  setSafeHtml(holder, renderWeekOverviewModalHtml(
     { st, day, addDays, getWeekStart, getWeekNumber, esc, renderCopyTitle },
     st.weekPlans || [],
     st.monthPlans || []
-  );
+  ));
   document.body.appendChild(holder);
 
   holder.addEventListener('click', (e) => {
@@ -7444,21 +7446,21 @@ function drawKeep(restoreSelector?: string){
   if (innerEl) innerEl.scrollTop = innerScroll;
   const taskList = rootEl.querySelector<HTMLElement>('.workbench-task-list');
   if (taskList) {
-    taskList.style.scrollBehavior = 'auto';
+    applyCssProps(taskList, { "scroll-behavior": 'auto' });
     taskList.scrollTop = taskListScroll;
-    taskList.style.scrollBehavior = '';
+    applyCssProps(taskList, { "scroll-behavior": '' });
   }
   const monthGoals = rootEl.querySelector<HTMLElement>('.month-sprint-cards');
   if (monthGoals) {
-    monthGoals.style.scrollBehavior = 'auto';
+    applyCssProps(monthGoals, { "scroll-behavior": 'auto' });
     monthGoals.scrollTop = monthGoalsScroll;
-    monthGoals.style.scrollBehavior = '';
+    applyCssProps(monthGoals, { "scroll-behavior": '' });
   }
   const monthDated = rootEl.querySelector<HTMLElement>('.month-dated-list');
   if (monthDated) {
-    monthDated.style.scrollBehavior = 'auto';
+    applyCssProps(monthDated, { "scroll-behavior": 'auto' });
     monthDated.scrollTop = monthDatedScroll;
-    monthDated.style.scrollBehavior = '';
+    applyCssProps(monthDated, { "scroll-behavior": '' });
   }
   const weekAgenda = rootEl.querySelector<HTMLElement>('.week-desk-v4-agenda');
   if (weekAgenda) weekAgenda.scrollTop = weekAgendaScroll;
@@ -7530,7 +7532,7 @@ function lockPixelSkyHeight(){
     stage.classList.remove('is-collapsed');
     stage.style.setProperty('--pixel-sky-height',`${height}px`);
     if (hidden) {
-      stage.style.setProperty('display','none','important');
+      setCssPropImportant(stage, 'display', 'none', 'important');
       stage.style.removeProperty('height');
       stage.style.removeProperty('min-height');
       stage.style.removeProperty('max-height');
@@ -7553,7 +7555,7 @@ rootEl.addEventListener('click',async e=>{
   const target=e.target as HTMLElement;
   const refreshHeatmapCardOnly=()=>{
     const card=rootEl.querySelector<HTMLElement>('.pixel-flow-heatmap-card');
-    if(card){card.outerHTML=renderFlowHeatmap();mountFlowStatsStrip();}else{drawKeep();}
+    if(card){replaceWithSafeHtml(card, renderFlowHeatmap());mountFlowStatsStrip();}else{drawKeep();}
   };
   const heatClose=target.closest('[data-heat-close]');
   if(heatClose){heatmapPickedDate=null;refreshHeatmapCardOnly();e.stopImmediatePropagation();return}
@@ -7672,7 +7674,7 @@ rootEl.addEventListener('mousedown', (e: MouseEvent) => {
     if (!rowKey) return;
 
     rowResizer.classList.add('is-active');
-    document.body.style.cursor = 'row-resize';
+    applyCssProps(document.body, { "cursor": 'row-resize' });
     const startY = e.clientY;
     const startHeight = tr.getBoundingClientRect().height || 40;
     let currentNewHeight = startHeight;
@@ -7692,7 +7694,7 @@ rootEl.addEventListener('mousedown', (e: MouseEvent) => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       document.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseup', onMouseUp);
-      document.body.style.cursor = '';
+      applyCssProps(document.body, { "cursor": '' });
       rowResizer.classList.remove('is-active');
       st.weekTableRowHeights = st.weekTableRowHeights || {};
       st.weekTableRowHeights[rowKey] = currentNewHeight;
@@ -7719,10 +7721,10 @@ const onDocumentChange = (e: Event) => {
   if(year<1900||year>2200||month<1||month>12)return;
   const dateInput=datePopoverInput(popover);
   const replacement=document.createElement('div');
-  replacement.innerHTML=renderMonthDatePopover(`${year}-${String(month).padStart(2,'0')}`,dateInput?.value||'');
+  setSafeHtml(replacement, renderMonthDatePopover(`${year}-${String(month).padStart(2,'0')}`,dateInput?.value||''));
   const nextPopover=replacement.firstElementChild as HTMLElement;
   nextPopover.dataset.skin=rootEl.getAttribute('data-skin')||'pixel';
-  nextPopover.style.position='fixed';nextPopover.style.left=popover.style.left;nextPopover.style.top=popover.style.top;
+  applyCssProps(nextPopover, { "position": 'fixed' });nextPopover.style.left=popover.style.left;nextPopover.style.top=popover.style.top;
   nextPopover.dataset.inputSide=popover.dataset.inputSide;
   nextPopover.dataset.targetInput=popover.dataset.targetInput||'';
   popover.replaceWith(nextPopover);
@@ -7798,10 +7800,10 @@ const onDocumentClick = (e: MouseEvent) => {
     const [year,month]=popover.dataset.calendarMonth!.split('-').map(Number);
     const next=new Date(year,month-1+Number(nav.dataset.monthDateNav),1);
     const nextMonth=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`;
-    const replacement=document.createElement('div');replacement.innerHTML=renderMonthDatePopover(nextMonth,dateInput?.value||'');
+    const replacement=document.createElement('div');setSafeHtml(replacement, renderMonthDatePopover(nextMonth,dateInput?.value||''));
     const nextPopover=replacement.firstElementChild as HTMLElement;
     nextPopover.dataset.skin=rootEl.getAttribute('data-skin')||'pixel';
-    nextPopover.style.position='fixed';nextPopover.style.left=popover.style.left;nextPopover.style.top=popover.style.top;
+    applyCssProps(nextPopover, { "position": 'fixed' });nextPopover.style.left=popover.style.left;nextPopover.style.top=popover.style.top;
     nextPopover.dataset.inputSide=popover.dataset.inputSide;
     nextPopover.dataset.targetInput=popover.dataset.targetInput||'';
     popover.replaceWith(nextPopover);return;
@@ -7957,7 +7959,7 @@ const syncModalHostLift = () => {
   });
   hosts.forEach((card) => {
     card.classList.add('is-modal-host');
-    card.style.setProperty('z-index', '3000', 'important');
+    setCssPropImportant(card, 'z-index', '3000', 'important');
   });
 };
 let modalHostLiftRaf: number | null = null;
@@ -8165,13 +8167,13 @@ function resetFlowFootprintWithBackup(): void {
   if (activeSkin === 'lunar' || activeSkin === 'vinyl') {
     holder.setAttribute('data-riyue-theme', activeSkin);
   }
-  holder.style.cssText = [
+  setCssTextSafe(holder, [
     'position:fixed', 'top:0', 'left:0', 'right:0', 'bottom:0',
     'z-index:2147483600', 'display:flex', 'align-items:center', 'justify-content:center',
     'box-sizing:border-box', 'padding:16px', 'background:transparent', 'overflow:auto'
-  ].join(';');
+  ].join(';'));
 
-  holder.innerHTML = `
+  setSafeHtml(holder, `
     <div class="glow-modal flow-reset-modal" data-size="sm" role="dialog" aria-modal="true" data-draggable-panel>
       <div class="glow-modal-head flow-reset-head" data-drag-handle>
         <div class="flow-reset-title-row">
@@ -8223,7 +8225,7 @@ function resetFlowFootprintWithBackup(): void {
         ${glowButton({ variant: 'danger', size: 'sm', extraClass: 'flow-reset-btn is-danger', dataAttrs: { 'confirm-reset-flow': '' }, label: '确认重置归零' })}
       </div>
     </div>
-  `;
+  `);
 
   document.body.appendChild(holder);
 
@@ -8431,14 +8433,13 @@ rootEl.addEventListener('click', async (e: any) => {
               <ellipse cx="24" cy="20" rx="8" ry="4" transform="rotate(-36 24 20)" fill="url(#alGlossLive)"/>
               <circle cx="18" cy="25" r="1.5" fill="#ffffff" fill-opacity="0.9"/>
             </svg>`;
-        orbMount.insertAdjacentHTML('beforeend', heroHtml);
+        insertSafeHtml(orbMount, 'beforeend', heroHtml);
       }
       const rowEl = altarEl.querySelector<HTMLElement>('.dragon-balls-horizontal-row');
       if (rowEl) {
         const isShenronSummoned = !!st.dragonSummoned;
-        rowEl.innerHTML =
-          [1, 2, 3, 4, 5, 6, 7].map((num) => renderMiniDragonBall(num, collectedBalls >= num, !displayShenron && displayStars === num)).join('')
-          + renderMiniShenronBall(collectedBalls >= 7, isShenronSummoned, displayShenron);
+        setSafeHtml(rowEl, [1, 2, 3, 4, 5, 6, 7].map((num) => renderMiniDragonBall(num, collectedBalls >= num, !displayShenron && displayStars === num)).join('')
+          + renderMiniShenronBall(collectedBalls >= 7, isShenronSummoned, displayShenron));
       }
       // 同步更新悬浮龙珠（如显示）
       const floatBall = rootEl.querySelector<HTMLElement>('#pixelDragonWidget .pixel-dragon-ball');
@@ -8449,7 +8450,7 @@ rootEl.addEventListener('click', async (e: any) => {
         if (displayShenron) {
           if (floatSvg) floatSvg.remove();
           if (!floatShenron) {
-            floatBall.insertAdjacentHTML('beforeend', '<div class="shenron-avatar-mini">🐉</div>');
+            insertSafeHtml(floatBall, 'beforeend', '<div class="shenron-avatar-mini">🐉</div>');
           }
         } else {
           if (floatShenron) floatShenron.remove();
@@ -8479,8 +8480,8 @@ rootEl.addEventListener('click', async (e: any) => {
             <ellipse cx="24" cy="20" rx="8" ry="4" transform="rotate(-36 24 20)" fill="url(#dbGlossFloat)"/>
             <circle cx="18" cy="25" r="1.5" fill="#ffffff" fill-opacity="0.9"/>
           </svg>`;
-          if (floatSvg) floatSvg.outerHTML = newFloatSvg;
-          else floatBall.insertAdjacentHTML('beforeend', newFloatSvg);
+          if (floatSvg) replaceWithSafeHtml(floatSvg, newFloatSvg);
+          else insertSafeHtml(floatBall, 'beforeend', newFloatSvg);
         }
       }
       return true;
@@ -8589,7 +8590,7 @@ rootEl.addEventListener('click', async (e: any) => {
     save();
     const guideCard = document.querySelector<HTMLElement>('#skyStationPopover .sky-lunar-guide-card');
     if (guideCard) {
-      guideCard.innerHTML = renderLunarGuideCardInner(st);
+      setSafeHtml(guideCard, renderLunarGuideCardInner(st));
     }
     return;
   }
@@ -8991,7 +8992,7 @@ rootEl.addEventListener('click', async (e: any) => {
       const selected=dateInput.value;
       const month=(parsePlanDateText(selected, `${(st.selectedMonth || day(0)).slice(0, 7)}-01`) || selected || st.selectedMonth || day(0)).slice(0,7);
       const holder=document.createElement('div');
-      holder.innerHTML=renderMonthDatePopover(month,selected);
+      setSafeHtml(holder, renderMonthDatePopover(month,selected));
       const popover=holder.firstElementChild as HTMLElement;
       const bounds=b.getBoundingClientRect();
       const isWie=b.classList.contains('wie-date-btn');
@@ -9007,7 +9008,7 @@ rootEl.addEventListener('click', async (e: any) => {
         top = Math.max(8, Math.min(top, window.innerHeight - popHeight - 8));
       }
       popover.dataset.skin=rootEl.getAttribute('data-skin')||'pixel';
-      popover.style.position='fixed';
+      applyCssProps(popover, { "position": 'fixed' });
       popover.style.left=`${left}px`;
       popover.style.top=`${top}px`;
       popover.dataset.inputSide=dateInput.closest('.month-goal-entry')?'goal':'schedule';
@@ -9023,7 +9024,7 @@ rootEl.addEventListener('click', async (e: any) => {
       st.editingFinanceId = fid;
       const finSlide = rootEl.querySelector<HTMLElement>('.mobile-home-finance-slab');
       if (finSlide && finRowEdit.closest('.mobile-home-finance-slab')) {
-        finSlide.innerHTML = renderMobileHomeFinanceSlideInner();
+        setSafeHtml(finSlide, renderMobileHomeFinanceSlideInner());
         mobileHomeSwipeCtrl?.syncHeight();
         return;
       }
@@ -9875,7 +9876,7 @@ rootEl.addEventListener('click', async (e: any) => {
           const ta = document.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', '');
-          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+          setCssTextSafe(ta, 'position:fixed;left:-9999px;top:0;opacity:0;');
           document.body.appendChild(ta);
           ta.select();
           const ok = document.execCommand('copy');
@@ -10198,7 +10199,7 @@ rootEl.addEventListener('click', async (e: any) => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv';
-    input.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    setCssTextSafe(input, 'position:fixed;left:-9999px;top:0;opacity:0;');
     document.body.appendChild(input);
     const cleanupInput = () => { try { input.remove(); } catch (_) {} };
     input.addEventListener('change', async () => {
@@ -10370,7 +10371,7 @@ rootEl.addEventListener('click', async (e: any) => {
           try {
             const ta = document.createElement('textarea');
             ta.value = copyText;
-            ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+            setCssTextSafe(ta, 'position:fixed;opacity:0;pointer-events:none;');
             document.body.appendChild(ta);
             ta.select();
             document.execCommand('copy');
@@ -10384,7 +10385,7 @@ rootEl.addEventListener('click', async (e: any) => {
         try {
           const ta = document.createElement('textarea');
           ta.value = copyText;
-          ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+          setCssTextSafe(ta, 'position:fixed;opacity:0;pointer-events:none;');
           document.body.appendChild(ta);
           ta.select();
           document.execCommand('copy');
@@ -10446,7 +10447,7 @@ rootEl.addEventListener('click', async (e: any) => {
             tabBtn.classList.toggle('is-active', on);
             tabBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
           });
-          studyBody.innerHTML = renderHomeStudyTabBody(homeStudySnapshot, homeStudyTab);
+          setSafeHtml(studyBody, renderHomeStudyTabBody(homeStudySnapshot, homeStudyTab));
           studyBody.scrollTop = 0;
         } else {
           patchHomeStudyCardInPlace();
@@ -10557,9 +10558,9 @@ rootEl.addEventListener('click', async (e: any) => {
         const show = inp.type === 'password';
         inp.type = show ? 'text' : 'password';
         b.setAttribute('title', show ? '隐藏 API Key' : '显示 API Key');
-        b.innerHTML = show
+        setSafeHtml(b, show
           ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
-          : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+          : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>');
       }
       return;
     }
@@ -10698,10 +10699,10 @@ rootEl.addEventListener('click', async (e: any) => {
         const box = rootEl.querySelector('#riyueCloudHistoryBox') as HTMLElement | null;
         if (!box || !hostPlugin?.cloudSync) return;
         if (box.style.display === 'block' && box.dataset.loaded === '1') {
-          box.style.display = 'none';
+          applyCssProps(box, { "display": 'none' });
           return;
         }
-        box.style.display = 'block';
+        applyCssProps(box, { "display": 'block' });
         box.dataset.loaded = '0';
         box.textContent = '正在加载云端历史快照...';
         try {
@@ -10713,18 +10714,18 @@ rootEl.addEventListener('click', async (e: any) => {
             return;
           }
           const head = document.createElement('div');
-          head.style.fontWeight = '600';
-          head.style.marginBottom = '6px';
+          applyCssProps(head, { "font-weight": '600' });
+          applyCssProps(head, { "margin-bottom": '6px' });
           head.textContent = `云端可恢复快照（共 ${items.length} 个版本）：`;
           box.appendChild(head);
           for (const item of items) {
             const row = document.createElement('div');
-            row.style.display = 'flex';
-            row.style.alignItems = 'center';
-            row.style.justifyContent = 'space-between';
-            row.style.gap = '8px';
-            row.style.padding = '5px 0';
-            row.style.borderTop = '1px dashed #e2dbd0';
+            applyCssProps(row, { "display": 'flex' });
+            applyCssProps(row, { "align-items": 'center' });
+            applyCssProps(row, { "justify-content": 'space-between' });
+            applyCssProps(row, { "gap": '8px' });
+            applyCssProps(row, { "padding": '5px 0' });
+            applyCssProps(row, { "border-top": '1px dashed #e2dbd0' });
             const sizeKb = Math.max(1, Math.round((item.sizeBytes || 0) / 1024));
             const d = item.updatedAt ? new Date(item.updatedAt) : null;
             const pad = (n: number) => String(n).padStart(2, '0');
@@ -12157,12 +12158,12 @@ function placeCustomDropdown(toggle: HTMLElement, menu: HTMLElement, wrap: HTMLE
   const maxMenuH = 260;
   const menuW = Math.min(Math.max(Math.round(rect.width), 240), window.innerWidth - margin * 2);
 
-  menu.style.setProperty('position', 'fixed', 'important');
-  menu.style.setProperty('z-index', '2147483000', 'important');
+  setCssPropImportant(menu, 'position', 'fixed', 'important');
+  setCssPropImportant(menu, 'z-index', '2147483000', 'important');
   menu.style.setProperty('width', `${menuW}px`, 'important');
   menu.style.setProperty('min-width', `${menuW}px`, 'important');
-  menu.style.setProperty('right', 'auto', 'important');
-  menu.style.setProperty('bottom', 'auto', 'important');
+  setCssPropImportant(menu, 'right', 'auto', 'important');
+  setCssPropImportant(menu, 'bottom', 'auto', 'important');
   menu.style.setProperty('max-height', `${maxMenuH}px`, 'important');
 
   const measuredH = Math.min(Math.max(menu.scrollHeight + 12, 48), maxMenuH);
@@ -12455,7 +12456,7 @@ rootEl.addEventListener('input', (e: Event) => {
       // 若正文已被删空但浏览器残留了带底色/高亮的空 span/div（如黄色竖条），立即彻底清干净
       const plainLeft = (field.textContent || '').replace(/[\u200B\uFEFF\u00A0]/g, '').trim();
       if (!plainLeft && !field.querySelector('img, hr, input[type="checkbox"], table')) {
-        if (field.innerHTML !== '') field.innerHTML = '';
+        if (field.innerHTML !== '') field.replaceChildren();
       }
       scheduleStudioHistory(field);
       note.body = extractPreservedRichHtml(field);
@@ -12495,7 +12496,7 @@ function isFullStudioEditorSelected(host: HTMLElement, sel: Selection | null): b
 function clearStudioEditorCleanly(host: HTMLElement, sel: Selection): void {
   if (studioMultiRanges.length > 0) clearStudioMultiSelection();
   scheduleStudioHistory(host);
-  host.innerHTML = '';
+  host.replaceChildren();
   const caret = document.createRange();
   caret.setStart(host, 0);
   caret.collapse(true);
@@ -12654,7 +12655,7 @@ document.addEventListener('selectionchange', onStudioSelectionChange);
 rootEl.addEventListener('input', (e: Event) => {
   const ta = (e.target as HTMLElement | null)?.closest?.('.annual-map-v4-editor textarea[name="target"]') as HTMLTextAreaElement | null;
   if (ta) {
-    ta.style.height = 'auto';
+    applyCssProps(ta, { "height": 'auto' });
     ta.style.height = `${Math.max(34, ta.scrollHeight)}px`;
   }
 });
@@ -12761,7 +12762,7 @@ function openHomeTaskActionMenu(taskId: string, anchor: { x: number; y: number; 
   };
 
   if (isPhone) {
-    portal.innerHTML = `
+    setSafeHtml(portal, `
       <div class="studio-note-sheet-backdrop" data-close-studio-menu></div>
       <div class="studio-note-action-sheet" role="dialog" aria-modal="true" aria-label="待办快捷操作">
         <div class="studio-sheet-handle" aria-hidden="true"></div>
@@ -12774,9 +12775,9 @@ function openHomeTaskActionMenu(taskId: string, anchor: { x: number; y: number; 
         </div>
         <button type="button" class="studio-sheet-cancel clickable-icon" data-close-studio-menu>取消</button>
       </div>
-    `;
+    `);
   } else {
-    portal.innerHTML = `
+    setSafeHtml(portal, `
       <div class="studio-note-popover-menu" role="menu" aria-label="待办快捷操作">
         <button type="button" class="studio-menu-item clickable-icon" role="menuitem" data-menu-action="to-quadrant"><span>归入四象限</span></button>
         <button type="button" class="studio-menu-item clickable-icon" role="menuitem" data-menu-action="copy"><span>复制</span></button>
@@ -12784,7 +12785,7 @@ function openHomeTaskActionMenu(taskId: string, anchor: { x: number; y: number; 
         <div class="studio-menu-sep" role="separator"></div>
         <button type="button" class="studio-menu-item clickable-icon is-danger" role="menuitem" data-menu-action="delete"><span>删除</span></button>
       </div>
-    `;
+    `);
   }
 
   document.body.appendChild(portal);
@@ -12926,7 +12927,7 @@ function openStudioNoteActionMenu(noteId: string, anchor: { x: number; y: number
   };
 
   if (isPhone) {
-    portal.innerHTML = `
+    setSafeHtml(portal, `
       <div class="studio-note-sheet-backdrop" data-close-studio-menu></div>
       <div class="studio-note-action-sheet" role="dialog" aria-modal="true" aria-label="手稿快捷操作">
         <div class="studio-sheet-handle" aria-hidden="true"></div>
@@ -12939,9 +12940,9 @@ function openStudioNoteActionMenu(noteId: string, anchor: { x: number; y: number
         </div>
         <button type="button" class="studio-sheet-cancel clickable-icon" data-close-studio-menu>取消</button>
       </div>
-    `;
+    `);
   } else {
-    portal.innerHTML = `
+    setSafeHtml(portal, `
       <div class="studio-note-popover-menu" role="menu" aria-label="手稿快捷操作">
         <button type="button" class="studio-menu-item clickable-icon" role="menuitem" data-menu-action="convert"><span>转为待办</span></button>
         <button type="button" class="studio-menu-item clickable-icon" role="menuitem" data-menu-action="copy"><span>复制</span></button>
@@ -12949,7 +12950,7 @@ function openStudioNoteActionMenu(noteId: string, anchor: { x: number; y: number
         <div class="studio-menu-sep" role="separator"></div>
         <button type="button" class="studio-menu-item clickable-icon is-danger" role="menuitem" data-menu-action="delete"><span>删除</span></button>
       </div>
-    `;
+    `);
   }
 
   document.body.appendChild(portal);
@@ -13188,7 +13189,7 @@ rootEl.addEventListener('keydown',e=>{
   }
 });
 // Interactive free canvas coordinates, persisted as percentages of board width and pixel y.
-let dragging: any = null;rootEl.addEventListener('pointerdown',e=>{let handle=(e.target as HTMLElement).closest<HTMLElement>('[data-handle]');if(!handle||window.innerWidth<=760)return;const widget=handle.closest<HTMLElement>('.mem-widget'),board=$('#memBoard');if(!widget||!board)return;const r=widget.getBoundingClientRect(),b=board.getBoundingClientRect();dragging={id:widget.dataset.widget,widget,board,dx:e.clientX-r.left,dy:e.clientY-r.top};handle.setPointerCapture(e.pointerId);e.preventDefault()});rootEl.addEventListener('pointermove',e=>{if(!dragging)return;let d=dragging,b=d.board.getBoundingClientRect(),w=d.widget.getBoundingClientRect(),x=Math.max(0,Math.min(b.width-w.width,e.clientX-b.left-d.dx)),y=Math.max(0,Math.min(b.height-w.height,e.clientY-b.top-d.dy));d.widget.style.left=(x/b.width*100)+'%';d.widget.style.top=y+'px';d.widget.style.zIndex='12';st.canvas[d.id]={x:x/b.width*100,y};});rootEl.addEventListener('pointerup',e=>{if(dragging){save();dragging.widget.style.zIndex='';dragging=null}});rootEl.addEventListener('pointercancel',()=>{if(dragging){save();dragging=null}});
+let dragging: any = null;rootEl.addEventListener('pointerdown',e=>{let handle=(e.target as HTMLElement).closest<HTMLElement>('[data-handle]');if(!handle||window.innerWidth<=760)return;const widget=handle.closest<HTMLElement>('.mem-widget'),board=$('#memBoard');if(!widget||!board)return;const r=widget.getBoundingClientRect(),b=board.getBoundingClientRect();dragging={id:widget.dataset.widget,widget,board,dx:e.clientX-r.left,dy:e.clientY-r.top};handle.setPointerCapture(e.pointerId);e.preventDefault()});rootEl.addEventListener('pointermove',e=>{if(!dragging)return;let d=dragging,b=d.board.getBoundingClientRect(),w=d.widget.getBoundingClientRect(),x=Math.max(0,Math.min(b.width-w.width,e.clientX-b.left-d.dx)),y=Math.max(0,Math.min(b.height-w.height,e.clientY-b.top-d.dy));d.widget.style.left=(x/b.width*100)+'%';d.widget.style.top=y+'px';applyCssProps(d.widget, { "z-index": '12' });st.canvas[d.id]={x:x/b.width*100,y};});rootEl.addEventListener('pointerup',e=>{if(dragging){save();applyCssProps(dragging.widget, { "z-index": '' });dragging=null}});rootEl.addEventListener('pointercancel',()=>{if(dragging){save();dragging=null}});
 
 // 手机端手稿标题：按输入框真实字体测量文字宽度，保证左右滑动能滑到标题末尾
 function syncStudioTitleWidths(){
@@ -13198,7 +13199,7 @@ function syncStudioTitleWidths(){
     if(!scroll)return;
     const cs=getComputedStyle(input);
     const probe=document.createElement('span');
-    probe.style.cssText=`position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0;font:${cs.font};font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing};`;
+    setCssTextSafe(probe, `position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0;font:${cs.font};font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing};`);
     probe.textContent=input.value||input.placeholder||'';
     document.body.appendChild(probe);
     const textW=Math.ceil(probe.getBoundingClientRect().width);
@@ -13405,7 +13406,7 @@ function resetStudioToolbarSticky(toolbar: HTMLElement, sentinel: HTMLElement, t
     toolbar.style.removeProperty('right');
     toolbar.style.removeProperty('width');
     toolbar.style.removeProperty('max-width');
-    sentinel.style.height = '0px';
+    applyCssProps(sentinel, { "height": '0px' });
     delete sentinel.dataset.tbMt;
     delete sentinel.dataset.tbMb;
   }
@@ -13474,7 +13475,7 @@ function syncMobileStudioToolbarSticky() {
     toolbar.style.removeProperty('right');
     toolbar.style.removeProperty('width');
     toolbar.style.removeProperty('max-width');
-    if (sentinel.style.height !== '0px') sentinel.style.height = '0px';
+    if (sentinel.style.height !== '0px') applyCssProps(sentinel, { "height": '0px' });
 
     const marginTop = 8;
     const isPinned = (sentRect.top + marginTop <= topEdge + 0.5) && (bodyRect.bottom > topEdge + 56);
@@ -13534,7 +13535,7 @@ function syncMobileStudioToolbarSticky() {
     const exactWidth = bodyRect.width;
     toolbar.style.setProperty('top', `${topEdge}px`, 'important');
     toolbar.style.setProperty('left', `${exactLeft}px`, 'important');
-    toolbar.style.setProperty('right', 'auto', 'important');
+    setCssPropImportant(toolbar, 'right', 'auto', 'important');
     toolbar.style.setProperty('width', `${exactWidth}px`, 'important');
     toolbar.style.setProperty('max-width', `${exactWidth}px`, 'important');
     if (topMask) {
@@ -13594,7 +13595,7 @@ const syncPhoneLandscapeNotice = () => {
   backdrop.dataset.layout = 'pixel';
   backdrop.dataset.skin = curSkin;
   if (curSkin === 'lunar' || curSkin === 'vinyl') backdrop.setAttribute('data-riyue-theme', curSkin);
-  backdrop.innerHTML = `
+  setSafeHtml(backdrop, `
     <div class="glow-modal phone-landscape-notice-card" data-size="sm" role="dialog" aria-modal="true" aria-label="横屏浏览提示">
       <div class="glow-modal-body phone-landscape-notice-body">
         <h3 class="phone-landscape-notice-title">竖屏浏览体验更佳</h3>
@@ -13605,7 +13606,7 @@ const syncPhoneLandscapeNotice = () => {
         ${glowButton({ variant: 'primary', size: 'sm', particle: 'off', label: '继续横屏使用', dataAttrs: { 'phone-landscape-continue': '' } })}
       </div>
     </div>
-  `;
+  `);
   backdrop.addEventListener('click', (ev) => {
     const target = ev.target as HTMLElement;
     if (target === backdrop || target.closest('[data-phone-landscape-continue]')) {
@@ -13660,7 +13661,7 @@ rootEl.addEventListener('pointerdown', (e: PointerEvent) => {
   let finished = false;
   studio.classList.add('is-studio-resizing');
   document.body.classList.add('sb-studio-resizing');
-  document.body.style.cursor = 'col-resize';
+  applyCssProps(document.body, { "cursor": 'col-resize' });
 
   const applyWidth = () => {
     resizeRaf = 0;
@@ -13693,7 +13694,7 @@ rootEl.addEventListener('pointerdown', (e: PointerEvent) => {
     handle.removeEventListener('lostpointercapture', onUp);
     studio.classList.remove('is-studio-resizing');
     document.body.classList.remove('sb-studio-resizing');
-    document.body.style.cursor = '';
+    applyCssProps(document.body, { "cursor": '' });
     st.studioListWidth = nextWidth;
     save();
     scheduleMobileStudioSticky();
@@ -13713,7 +13714,7 @@ rootEl.addEventListener('dblclick', (e: MouseEvent) => {
     if (!studio) return;
     e.preventDefault();
     st.studioListWidth = 300;
-    studio.style.setProperty('--studio-list-w', '300px');
+    setCssPropImportant(studio, '--studio-list-w', '300px');
     save();
     scheduleMobileStudioSticky();
     toast('手稿库宽度已复位');
@@ -14005,8 +14006,8 @@ const onWindowPointerMove = (e: any) => {
   // Direct synchronous assignment: Zero delay, locks onto mouse cursor with 100% precision
   dragonDrag.widget.style.left = `${Math.round(clampedX - dragonDrag.offsetParentX)}px`;
   dragonDrag.widget.style.top = `${Math.round(clampedY - dragonDrag.offsetParentY)}px`;
-  dragonDrag.widget.style.right = 'auto';
-  dragonDrag.widget.style.bottom = 'auto';
+  applyCssProps(dragonDrag.widget, { "right": 'auto' });
+  applyCssProps(dragonDrag.widget, { "bottom": 'auto' });
 
   dragonDrag.lastX = clampedX;
   dragonDrag.lastY = clampedY;

@@ -1,3 +1,4 @@
+import { applyCssProps, insertSafeHtml, setCssPropImportant, setCssTextSafe, setSafeHtml } from "./safe-dom";
 import { bindUniversalDraggable } from '../draggable-modal';
 import { day, addDays, getWeekStart } from './date-helpers';
 import {
@@ -493,8 +494,8 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
   holder.className = 'decompose-portal istarry-v5-root';
   holder.dataset.skin = activeSkin;
   holder.dataset.layout = 'pixel';
-  holder.innerHTML = renderDecomposeModalView(st, esc);
-  holder.style.cssText = [
+  setSafeHtml(holder, renderDecomposeModalView(st, esc));
+  setCssTextSafe(holder, [
     'position:fixed', 'top:0', 'left:0', 'right:0', 'bottom:0',
     'z-index:2147483600', 'display:flex',
     // 关键：holder 带着 .istarry-v5-root，而那个类自身是 flex-direction:column。
@@ -504,13 +505,13 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
     'box-sizing:border-box',
     isPhoneMode ? 'padding:calc(env(safe-area-inset-top, 0px) + 48px) 10px calc(env(safe-area-inset-bottom, 0px) + 72px)' : 'padding:clamp(56px,9vh,110px) 16px 16px',
     'background:transparent',
-  ].join(';');
+  ].join(';'));
   // .istarry-v5-root 自带 overflow-y:auto !important，inline 的 overflow:hidden 压不住它：
   // 内容超出时 holder 会长出 15px 竖向滚动条，弹窗就被这 15px 挤得偏左（一直差那 7~8px 的原因）。
-  holder.style.setProperty('overflow', 'hidden', 'important');
-  holder.style.setProperty('overflow-y', 'hidden', 'important');
-  holder.style.setProperty('overflow-x', 'hidden', 'important');
-  holder.style.setProperty('flex-direction', 'row', 'important');
+  setCssPropImportant(holder, 'overflow', 'hidden', 'important');
+  setCssPropImportant(holder, 'overflow-y', 'hidden', 'important');
+  setCssPropImportant(holder, 'overflow-x', 'hidden', 'important');
+  setCssPropImportant(holder, 'flex-direction', 'row', 'important');
   const panel = holder.querySelector('.decompose-modal') as HTMLElement | null;
 
   /* ---------------- 水平居中与首帧高度锁定 ----------------
@@ -550,7 +551,7 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
   };
 
   if (panel) {
-    panel.style.cssText = [
+    setCssTextSafe(panel, [
       'width:100%',
       isPhoneMode ? 'max-width:100%' : 'max-width:820px',
       isTouchMode ? '' : 'height:auto',
@@ -558,9 +559,9 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
       'min-height:0',
       'margin:0', 'display:flex', 'flex-direction:column',
       'overflow:hidden', 'box-sizing:border-box', 'flex:0 1 auto',
-    ].filter(Boolean).join(';');
-    panel.style.setProperty('margin-left', 'auto', 'important');
-    panel.style.setProperty('margin-right', 'auto', 'important');
+    ].filter(Boolean).join(';'));
+    setCssPropImportant(panel, 'margin-left', 'auto', 'important');
+    setCssPropImportant(panel, 'margin-right', 'auto', 'important');
     applyTouchModalHeight();
   }
   // 挂载前同步完成居中与高度计算，确保首帧绘制就在最终位置，杜绝挂载后再跳一下
@@ -730,8 +731,8 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
     // 导致下拉“点了没反应”。把菜单挂到无 transform 的 holder 上再按视口定位。
     holder.appendChild(menu);
     menu.hidden = false;
-    menu.style.position = 'fixed';
-    menu.style.zIndex = '2147483650';
+    applyCssProps(menu, { "position": 'fixed' });
+    applyCssProps(menu, { "z-index": '2147483650' });
     const r = btn.getBoundingClientRect();
     const h = menu.offsetHeight || 240;
     const w = Math.max(r.width, menu.offsetWidth || 0);
@@ -800,7 +801,7 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
       else if (val === today) cls.push('is-today');
       cells += `<button type="button" class="${cls.join(' ')}" data-dc-cal-day="${val}">${d}</button>`;
     }
-    calEl.innerHTML = `<div class="dc-cal-head">
+    setSafeHtml(calEl, `<div class="dc-cal-head">
         <button type="button" class="gradient-glow-btn dc-cal-nav" data-variant="secondary" data-size="sm" data-particle="off" data-dc-cal-move="-1" aria-label="上个月">‹</button>
         <b>${yy} 年 ${mm} 月</b>
         <button type="button" class="gradient-glow-btn dc-cal-nav" data-variant="secondary" data-size="sm" data-particle="off" data-dc-cal-move="1" aria-label="下个月">›</button>
@@ -810,7 +811,7 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
       <div class="dc-cal-foot">
         <button type="button" class="gradient-glow-btn dc-cal-quick" data-variant="secondary" data-size="sm" data-particle="off" data-dc-cal-today>今天</button>
         <button type="button" class="gradient-glow-btn dc-cal-quick" data-variant="ghost" data-size="sm" data-particle="off" data-dc-cal-clear>清空</button>
-      </div>`;
+      </div>`);
     placeCal();
   };
 
@@ -826,7 +827,7 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
     el.className = 'glow-card dc-calendar';
     el.setAttribute('data-variant', 'section');
     el.setAttribute('data-dc-calendar', '');
-    el.style.cssText = 'position:fixed;z-index:2147483650;left:0;top:0;';
+    setCssTextSafe(el, 'position:fixed;z-index:2147483650;left:0;top:0;');
     holder.appendChild(el);
     calEl = el;
     paintCal();
@@ -874,8 +875,8 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
         const totalMonthly = chosen.reduce((acc, m) => acc + dcMonthDaysDates(m, mds).length, 0);
         bits.push(`共 ${totalMonthly} 条每月日程`);
       }
-      summary.innerHTML = `<span>将创建</span><b>${esc(bits.join(' ＋ '))}</b>`;
-      if (errorBox) { errorBox.hidden = true; errorBox.innerHTML = ''; }
+      setSafeHtml(summary, `<span>将创建</span><b>${esc(bits.join(' ＋ '))}</b>`);
+      if (errorBox) { errorBox.hidden = true; errorBox.replaceChildren(); }
       return;
     }
     const filledRows = Array.from(holder.querySelectorAll('[data-dc-week]')).filter((row: any) => {
@@ -901,8 +902,8 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
     const note = (!rowCount && payload.cadence === 'none')
       ? '<i class="dc-summary-note">②③ 留空也 OK，只建这 1 条月目标，之后随时能再补</i>'
       : '';
-    summary.innerHTML = `<span>将创建</span><b>${esc(bits.join(' ＋ '))}</b>${note}`;
-    if (errorBox) { errorBox.hidden = true; errorBox.innerHTML = ''; }
+    setSafeHtml(summary, `<span>将创建</span><b>${esc(bits.join(' ＋ '))}</b>${note}`);
+    if (errorBox) { errorBox.hidden = true; errorBox.replaceChildren(); }
   };
 
   const selectedMonths = () => Array.from(holder.querySelectorAll('[data-dc-month].is-on'))
@@ -1165,7 +1166,7 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
       const segs = dcWeekSegments(month);
       const used = holder.querySelectorAll('[data-dc-week]').length;
       const seg = segs[Math.min(used, segs.length - 1)] || { start: `${month}-01` };
-      weeksBox?.insertAdjacentHTML('beforeend', dcWeekRowHtml(esc, seg.start));
+      insertSafeHtml(weeksBox, 'beforeend', dcWeekRowHtml(esc, seg.start));
       refreshSummary();
       return;
     }
@@ -1178,7 +1179,7 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
         const title = String(row.querySelector('[data-dc-week-title]')?.value || '').trim();
         if (due && title) keep.push(dcWeekRowHtml(esc, due, title));
       });
-      if (weeksBox) weeksBox.innerHTML = keep.join('') + segs.map((s) => dcWeekRowHtml(esc, s.start)).join('');
+      if (weeksBox) setSafeHtml(weeksBox, keep.join('') + segs.map((s) => dcWeekRowHtml(esc, s.start)).join(''));
       refreshSummary();
       return;
     }
@@ -1238,7 +1239,7 @@ export function syncDecomposePortalView(ctx: DecomposePortalContext): void {
     if (errs.length) {
       if (errorBox) {
         errorBox.hidden = false;
-        errorBox.innerHTML = errs.map((x) => `<div>· ${esc(x)}</div>`).join('');
+        setSafeHtml(errorBox, errs.map((x) => `<div>· ${esc(x)}</div>`).join(''));
         errorBox.scrollIntoView({ block: 'nearest' });
       }
       return;

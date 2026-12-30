@@ -51,53 +51,23 @@ export function createOcrController(): OcrController {
   };
   return ctrl;
 }
-import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.js";
-import type { FileSystemAdapter } from "obsidian";
+import { loadPdfJs } from "obsidian";
 import { assertReadable, cleanPartPage, sanitizeSourceText } from "./sourceQuality";
 
-declare const require: (id: string) => any;
+let cachedPdfjsLib: any = null;
 
-let workerReady = false;
+async function getPdfjsLib(): Promise<any> {
+  if (!cachedPdfjsLib) {
+    cachedPdfjsLib = await loadPdfJs();
+  }
+  return cachedPdfjsLib;
+}
 
 // 最近一次提取的 PDF 插图缓存（相对路径 如 "figs/p12_1.jpg" -> JPEG ArrayBuffer）
 let lastExtractedFigures = new Map<string, ArrayBuffer>();
 
 export function getLastExtractedPdfFigures(): Map<string, ArrayBuffer> {
   return lastExtractedFigures;
-}
-
-// worker 文件随插件分发（构建后复制到插件目录）
-function ensureWorker(app: unknown): void {
-  if (workerReady) return;
-  try {
-    const anyApp = app as { vault: { adapter: unknown; configDir?: string } };
-    const adapter = anyApp?.vault?.adapter as FileSystemAdapter | undefined;
-    const configDir = anyApp?.vault?.configDir || ".obsidian";
-    if (adapter && typeof adapter.getResourcePath === "function") {
-      const candidates = [
-        `${configDir}/plugins/riyue-tonghui-pro/pdf.worker.min.js`,
-        `${configDir}/plugins/riyue-tonghui/pdf.worker.min.js`,
-        `${configDir}/plugins/riyue-zhiku/pdf.worker.min.js`
-      ];
-
-      let target = candidates[0];
-      for (const cand of candidates) {
-        try {
-          const fs = (adapter as any).fs;
-          const full = (adapter as any).getFullPath?.(cand) || cand;
-          if (fs && typeof fs.existsSync === "function" && fs.existsSync(full)) {
-            target = cand;
-            break;
-          }
-        } catch (_) {}
-      }
-
-      pdfjsLib.GlobalWorkerOptions.workerSrc = adapter.getResourcePath(target);
-      workerReady = true;
-    }
-  } catch {
-    // 忽略：让 pdfjs 尝试默认路径
-  }
 }
 
 interface FigBox {
@@ -127,7 +97,7 @@ async function detectPageFigureBoxes(page: any, pageWidth: number, pageHeight: n
     const opList = await page.getOperatorList();
     const fnArray: number[] = opList?.fnArray || [];
     const argsArray: any[] = opList?.argsArray || [];
-    const OPS = (pdfjsLib as any).OPS || {
+    const OPS = cachedPdfjsLib?.OPS || {
       save: 10,
       restore: 11,
       transform: 12,
@@ -555,7 +525,7 @@ export async function extractPdfText(
   onPage?: (cur: number, total: number, stage?: "text" | "ocr") => void,
   controller?: OcrController
 ): Promise<string> {
-  ensureWorker(app);
+  const pdfjsLib = await getPdfjsLib();
   lastExtractedFigures = new Map<string, ArrayBuffer>();
 
   const bufferCopy = data.slice(0);
@@ -741,8 +711,8 @@ export async function extractPdfCover(
   data: ArrayBuffer,
   maxWidth = 600
 ): Promise<ArrayBuffer | null> {
-  ensureWorker(app);
   try {
+    const pdfjsLib = await getPdfjsLib();
     const bufferCopy = data.slice(0);
     const doc = await pdfjsLib.getDocument({ data: bufferCopy }).promise;
     if (doc.numPages < 1) return null;

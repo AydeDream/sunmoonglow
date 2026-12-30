@@ -1,3 +1,4 @@
+import { setCssTextSafe, setSafeHtml } from "./utils/safe-dom";
 import { sunMoonLogoSvg } from "./brand-logo";
 import { bindUniversalDraggable } from "./draggable-modal";
 
@@ -30,7 +31,7 @@ export function showRetroConfirm(options: RetroConfirmOptions): Promise<boolean>
     if (activeSkin === "lunar" || activeSkin === "vinyl") {
       overlay.setAttribute("data-riyue-theme", activeSkin);
     }
-    overlay.style.cssText = `
+    setCssTextSafe(overlay, `
       position: fixed;
       inset: 0;
       z-index: 2147483647;
@@ -43,7 +44,7 @@ export function showRetroConfirm(options: RetroConfirmOptions): Promise<boolean>
       padding: clamp(56px, 9vh, 110px) 20px 20px;
       box-sizing: border-box;
       pointer-events: auto;
-    `;
+    `);
 
     const card = targetDoc.createElement("div");
     card.className = "glow-modal riyue-retro-confirm-card is-draggable-panel";
@@ -51,7 +52,7 @@ export function showRetroConfirm(options: RetroConfirmOptions): Promise<boolean>
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-modal", "true");
     card.setAttribute("data-draggable-panel", "true");
-    card.style.cssText = `
+    setCssTextSafe(card, `
       width: 100%;
       max-width: 440px;
       overflow: hidden;
@@ -60,26 +61,26 @@ export function showRetroConfirm(options: RetroConfirmOptions): Promise<boolean>
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
       margin: auto;
-    `;
+    `);
 
     // 头部（天体 Logo + 标题，支持拖动）
     const header = targetDoc.createElement("div");
     header.className = "glow-modal-head";
     header.setAttribute("data-drag-handle", "true");
-    header.style.cssText = `padding: 14px 18px;`;
+    setCssTextSafe(header, `padding: 14px 18px;`);
 
     const leftGroup = targetDoc.createElement("div");
-    leftGroup.style.cssText = `display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;`;
+    setCssTextSafe(leftGroup, `display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;`);
 
     const logoWrap = targetDoc.createElement("div");
-    logoWrap.style.cssText = `display: inline-flex; flex-shrink: 0;`;
-    logoWrap.innerHTML = sunMoonLogoSvg("confirm-modal-logo", 26);
+    setCssTextSafe(logoWrap, `display: inline-flex; flex-shrink: 0;`);
+    setSafeHtml(logoWrap, sunMoonLogoSvg("confirm-modal-logo", 26));
 
     const titleBox = targetDoc.createElement("div");
-    titleBox.style.cssText = `display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;`;
+    setCssTextSafe(titleBox, `display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;`);
 
     const titleEl = targetDoc.createElement("span");
-    titleEl.style.cssText = `font-size: 15px; font-weight: 800; color: var(--glow-modal-ink, #2a233c);`;
+    setCssTextSafe(titleEl, `font-size: 15px; font-weight: 800; color: var(--glow-modal-ink, #2a233c);`);
     titleEl.textContent = options.title;
     titleBox.appendChild(titleEl);
 
@@ -109,7 +110,7 @@ export function showRetroConfirm(options: RetroConfirmOptions): Promise<boolean>
     // 内容主体
     const body = targetDoc.createElement("div");
     body.className = "glow-modal-body";
-    body.style.cssText = `padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;`;
+    setCssTextSafe(body, `padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;`);
 
     const hasItems = Array.isArray(options.items) && options.items.length > 0;
     const hasMessage = !!options.message;
@@ -118,19 +119,19 @@ export function showRetroConfirm(options: RetroConfirmOptions): Promise<boolean>
       const noteBox = targetDoc.createElement("div");
       noteBox.className = "glow-card";
       noteBox.setAttribute("data-variant", "section");
-      noteBox.style.cssText = `
+      setCssTextSafe(noteBox, `
         padding: 12px 14px;
         font-size: 12.5px;
         line-height: 1.6;
         color: var(--glow-modal-ink, #2a233c);
-      `;
+      `);
 
       if (hasItems) {
         for (const it of options.items!) {
           const row = targetDoc.createElement("div");
-          row.style.cssText = "display: flex; gap: 6px; margin-bottom: 5px;";
+          setCssTextSafe(row, "display: flex; gap: 6px; margin-bottom: 5px;");
           const bullet = targetDoc.createElement("span");
-          bullet.style.cssText = "color: #e87622; flex-shrink: 0;";
+          setCssTextSafe(bullet, "color: #e87622; flex-shrink: 0;");
           bullet.textContent = "✦";
           const txt = targetDoc.createElement("span");
           txt.textContent = String(it ?? "");
@@ -147,13 +148,13 @@ export function showRetroConfirm(options: RetroConfirmOptions): Promise<boolean>
     // 提问文案
     if (options.question) {
       const qEl = targetDoc.createElement("div");
-      qEl.style.cssText = `
+      setCssTextSafe(qEl, `
         font-size: 13px;
         font-weight: 800;
         color: ${options.danger !== false ? "#e87622" : "var(--glow-modal-ink, #2a233c)"};
         text-align: center;
         line-height: 1.5;
-      `;
+      `);
       qEl.textContent = options.question;
       body.appendChild(qEl);
     }
@@ -163,7 +164,7 @@ export function showRetroConfirm(options: RetroConfirmOptions): Promise<boolean>
     // 底部操作按钮
     const btnRow = targetDoc.createElement("div");
     btnRow.className = "glow-modal-foot";
-    btnRow.style.cssText = `padding: 12px 20px; justify-content: flex-end; gap: 10px;`;
+    setCssTextSafe(btnRow, `padding: 12px 20px; justify-content: flex-end; gap: 10px;`);
 
     const cancelBtn = targetDoc.createElement("button");
     cancelBtn.type = "button";

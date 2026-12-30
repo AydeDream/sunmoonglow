@@ -1,3 +1,4 @@
+import { applyCssProps, setCssTextSafe, setSafeHtml } from "./utils/safe-dom";
 import { Setting, Notice, normalizePath } from "obsidian";
 import { LICENSE_GATE_ENABLED, EDITION, IS_PERSONAL, DEFAULT_SERVER_URL, getWorkbenchStateKey, getDragonPosKey, getDragonStarsKey } from "./edition";
 import { sunMoonLogoSvg } from "./brand-logo";
@@ -21,365 +22,7 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 	// =========================================================================
 	// 组件化手账微质感样式（对齐 UI_COMPONENTS.md：1px 暖细边、无黑色硬阴影、暗色兼容）
 	// =========================================================================
-	let styleEl = document.getElementById("riyue-settings-enhanced-style") as HTMLStyleElement | null;
-	if (!styleEl) {
-		styleEl = document.createElement("style");
-		styleEl.id = "riyue-settings-enhanced-style";
-		document.head.appendChild(styleEl);
-	}
-	styleEl.textContent = `
-			/* 顶部品牌名片（基于 .glow-card 组件化，取消黑色硬阴影） */
-			.riyue-brand-card.glow-card {
-				display: flex;
-				align-items: center;
-				gap: 16px;
-				padding: 16px 20px;
-				background: var(--glow-surface, #fffdf9);
-				border: 1px solid var(--glow-border, #d8cdb8);
-				border-radius: 14px;
-				box-shadow: 0 2px 10px rgba(42, 35, 60, 0.04);
-				margin-bottom: 16px;
-				transition: border-color 0.2s ease, box-shadow 0.2s ease;
-			}
-			.theme-dark .riyue-brand-card.glow-card {
-				background: var(--background-secondary, #1e1e24);
-				border-color: rgba(255, 255, 255, 0.14);
-				box-shadow: none;
-			}
-			.riyue-brand-logo-disc {
-				width: 54px;
-				height: 54px;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				flex-shrink: 0;
-			}
-			.riyue-brand-title-line {
-				display: flex;
-				align-items: center;
-				gap: 10px;
-				flex-wrap: wrap;
-				margin-bottom: 4px;
-			}
-			.riyue-brand-name-zh {
-				font-size: 1.32rem !important;
-				font-weight: 800 !important;
-				color: var(--text-normal, #2a233c) !important;
-				letter-spacing: 0.4px;
-			}
-			.riyue-brand-name-en {
-				font-size: 1.08rem !important;
-				font-weight: 700 !important;
-				color: #ea580c !important;
-				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-			}
-			/* 设置弹窗位于 .istarry-v5-root 之外，补齐标准 .glow-tag 暖橙静态浅底胶囊令牌 */
-			.riyue-brand-card .glow-tag {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				height: 24px;
-				padding: 0 10px;
-				border-radius: 999px;
-				font-size: 11.5px;
-				font-weight: 600;
-				line-height: 1;
-				letter-spacing: 0.3px;
-				background: rgba(232, 118, 34, 0.12);
-				color: #c25914;
-				border: 1px solid rgba(232, 118, 34, 0.28);
-			}
-			.theme-dark .riyue-brand-card .glow-tag {
-				background: rgba(245, 158, 11, 0.16);
-				color: #fbbf24;
-				border-color: rgba(245, 158, 11, 0.32);
-			}
-			.riyue-brand-tagline {
-				font-size: 0.84rem;
-				color: var(--text-muted, #6b7280);
-				line-height: 1.45;
-			}
-
-			/* 核心分区卡片框（基于 .glow-card 组件化，取消黑色硬阴影与粗黑框） */
-			.riyue-settings-box.glow-card {
-				background: var(--glow-surface, #fffdf9);
-				border: 1px solid var(--glow-border, #d8cdb8);
-				border-radius: 14px;
-				box-shadow: 0 2px 10px rgba(42, 35, 60, 0.04);
-				padding: 20px 22px;
-				margin-bottom: 18px;
-				overflow: visible;
-				transition: border-color 0.2s ease, box-shadow 0.2s ease;
-			}
-			.theme-dark .riyue-settings-box.glow-card {
-				background: var(--background-secondary, #1e1e24);
-				border-color: rgba(255, 255, 255, 0.14);
-				box-shadow: none;
-			}
-			.riyue-settings-box .riyue-box-header {
-				margin-bottom: 10px;
-				padding-bottom: 12px;
-				border-bottom: 1px dashed var(--glow-border, #d8cdb8);
-			}
-			.theme-dark .riyue-settings-box .riyue-box-header {
-				border-bottom-color: rgba(255, 255, 255, 0.12);
-			}
-			.riyue-settings-box .riyue-box-title {
-				margin: 0 0 6px 0 !important;
-				font-size: 1.12rem !important;
-				font-weight: 700 !important;
-				color: var(--text-normal, #2a233c) !important;
-				display: flex;
-				align-items: center;
-				gap: 8px;
-			}
-			.riyue-settings-box .riyue-box-desc {
-				margin: 0 !important;
-				font-size: 0.87rem !important;
-				color: var(--text-muted, #6b7280) !important;
-				line-height: 1.55;
-			}
-
-			/* 内部设置条目：紧贴标题区后的第一项不画顶虚线（彻底避免双虚线） */
-			.riyue-settings-box .setting-item {
-				background: transparent !important;
-				border: none !important;
-				border-top: 1px dashed var(--glow-border-subtle, #e7ddcb) !important;
-				padding: 15px 0 !important;
-				margin: 0 !important;
-				border-radius: 0 !important;
-			}
-			.theme-dark .riyue-settings-box .setting-item {
-				border-top-color: rgba(255, 255, 255, 0.1) !important;
-			}
-			.riyue-settings-box .riyue-box-header + .setting-item,
-			.riyue-settings-box .setting-item:first-child {
-				border-top: none !important;
-				padding-top: 6px !important;
-			}
-			.riyue-settings-box .setting-item:last-of-type {
-				padding-bottom: 4px !important;
-			}
-			.riyue-settings-box .setting-item-name {
-				font-size: 0.94rem !important;
-				font-weight: 600 !important;
-				color: var(--text-normal, #2a233c) !important;
-				margin-bottom: 4px !important;
-			}
-			.riyue-settings-box .setting-item-description {
-				font-size: 0.84rem !important;
-				color: var(--text-muted, #6b7280) !important;
-				line-height: 1.55 !important;
-			}
-			.riyue-settings-box .setting-item-control {
-				gap: 10px !important;
-				flex-wrap: wrap;
-				justify-content: flex-end;
-			}
-
-			/* 组件化输入与按钮：取消黑阴影，统一暖细边微质感 */
-			.riyue-settings-box input.glow-input {
-				background: var(--glow-input-bg, #fdf9f1) !important;
-				border: 1px solid var(--glow-input-border, #d8cdb8) !important;
-				border-radius: 8px !important;
-				color: var(--glow-input-ink, #3a3226) !important;
-				box-shadow: none !important;
-				height: 32px !important;
-				padding: 0 10px !important;
-				font-size: 0.85rem !important;
-				transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
-			}
-			.theme-dark .riyue-settings-box input.glow-input {
-				background: var(--background-primary, #17181d) !important;
-				border-color: rgba(255, 255, 255, 0.16) !important;
-				color: var(--text-normal, #e5e7eb) !important;
-			}
-			.riyue-settings-box input.glow-input:focus {
-				border-color: var(--glow-input-focus, #f59e0b) !important;
-				box-shadow: 0 0 0 3px var(--glow-input-focus-ring, rgba(245, 158, 11, 0.14)) !important;
-			}
-			.riyue-settings-box button.gradient-glow-btn {
-				border-radius: 8px !important;
-				padding: 0 14px !important;
-				height: 32px !important;
-				font-size: 0.84rem !important;
-				font-weight: 600 !important;
-				box-shadow: none !important;
-				transform: none !important;
-				cursor: pointer !important;
-				transition: background-color 0.16s ease, border-color 0.16s ease !important;
-			}
-			.riyue-settings-box button.gradient-glow-btn:hover {
-				transform: none !important;
-				box-shadow: none !important;
-			}
-			.riyue-settings-box button.gradient-glow-btn[data-variant="secondary"] {
-				background: var(--glow-surface, #fffdf9) !important;
-				border: 1px solid var(--glow-border, #d8cdb8) !important;
-				color: var(--text-normal, #3a3226) !important;
-			}
-			.riyue-settings-box button.gradient-glow-btn[data-variant="secondary"]:hover {
-				border-color: #d97706 !important;
-				background: #fdf6ea !important;
-			}
-			.riyue-settings-box button.gradient-glow-btn[data-variant="primary"] {
-				background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%) !important;
-				border: 1px solid transparent !important;
-				color: #ffffff !important;
-				font-weight: 700 !important;
-			}
-			.riyue-settings-box button.gradient-glow-btn[data-variant="primary"]:hover {
-				filter: brightness(1.04);
-			}
-			.riyue-settings-box button.gradient-glow-btn[data-variant="danger"] {
-				background: #fff5f2 !important;
-				border: 1px solid #f5b5a4 !important;
-				color: #c2410c !important;
-			}
-			.riyue-settings-box button.gradient-glow-btn[data-variant="danger"]:hover {
-				background: #ffe8e0 !important;
-				border-color: #ea580c !important;
-			}
-			.riyue-settings-box button.gradient-glow-btn:active {
-				transform: none !important;
-				box-shadow: none !important;
-			}
-			.theme-dark .riyue-settings-box button.gradient-glow-btn[data-variant="secondary"] {
-				background: rgba(255, 255, 255, 0.06) !important;
-				border-color: rgba(255, 255, 255, 0.16) !important;
-				color: var(--text-normal, #e5e7eb) !important;
-			}
-			.theme-dark .riyue-settings-box button.gradient-glow-btn[data-variant="danger"] {
-				background: rgba(234, 88, 12, 0.14) !important;
-				border-color: rgba(234, 88, 12, 0.35) !important;
-				color: #fdba74 !important;
-			}
-
-			/* 小白 3 步可视化极速换机卡片 */
-			.riyue-step-guide-card {
-				background: var(--glow-surface-subtle, #faf6f0);
-				border: 1px solid var(--glow-border, #d8cdb8);
-				border-radius: 10px;
-				padding: 14px 16px;
-				margin: 12px 0 16px;
-			}
-			.theme-dark .riyue-step-guide-card {
-				background: rgba(255, 255, 255, 0.03);
-				border-color: rgba(255, 255, 255, 0.14);
-			}
-			.riyue-step-guide-title {
-				font-size: 0.88rem;
-				font-weight: 700;
-				color: var(--text-normal, #2a233c);
-				margin-bottom: 10px;
-			}
-			.riyue-step-guide-grid {
-				display: grid;
-				grid-template-columns: repeat(3, 1fr);
-				gap: 12px;
-			}
-			@media (max-width: 600px) {
-				.riyue-step-guide-grid {
-					grid-template-columns: 1fr;
-				}
-			}
-			.riyue-step-item {
-				background: var(--glow-surface, #fffdf9);
-				border: 1px solid var(--glow-border-subtle, #e7ddcb);
-				border-radius: 8px;
-				padding: 10px 12px;
-				display: flex;
-				gap: 8px;
-				align-items: flex-start;
-			}
-			.theme-dark .riyue-step-item {
-				background: var(--background-secondary, #25252c);
-				border-color: rgba(255, 255, 255, 0.1);
-			}
-			.riyue-step-num {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				width: 22px;
-				height: 22px;
-				border-radius: 50%;
-				background: #F59E0B;
-				color: #ffffff;
-				font-size: 0.75rem;
-				font-weight: 700;
-				flex-shrink: 0;
-			}
-			.riyue-step-text {
-				font-size: 0.82rem;
-				line-height: 1.45;
-				color: var(--text-normal, #2a233c);
-			}
-			.riyue-step-text b {
-				display: block;
-				margin-bottom: 2px;
-				color: #F59E0B;
-			}
-
-			/* 拖拽还原 Dropzone 区域 */
-			.riyue-dropzone {
-				border: 1px dashed var(--glow-border, #d8cdb8);
-				border-radius: 10px;
-				padding: 14px 18px;
-				margin-top: 14px;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				gap: 12px;
-				background: rgba(245, 158, 11, 0.05);
-				cursor: pointer;
-				transition: all 0.2s ease;
-			}
-			.theme-dark .riyue-dropzone {
-				border-color: rgba(255, 255, 255, 0.2);
-				background: rgba(255, 255, 255, 0.02);
-			}
-			.riyue-dropzone:hover, .riyue-dropzone.is-dragover {
-				background: rgba(245, 158, 11, 0.12);
-				border-color: #F59E0B;
-			}
-			.riyue-dropzone-icon {
-				font-size: 1.4rem;
-			}
-			.riyue-dropzone-title {
-				font-size: 0.88rem;
-				font-weight: 700;
-				color: var(--text-normal, #2a233c);
-			}
-			.riyue-dropzone-hint {
-				font-size: 0.8rem;
-				color: var(--text-muted, #6b7280);
-			}
-
-			/* 手机端设置页防溢出紧凑适配 */
-			@media (max-width: 600px) {
-				.riyue-brand-card.glow-card {
-					padding: 14px;
-					gap: 12px;
-				}
-				.riyue-settings-box.glow-card {
-					padding: 16px 14px;
-				}
-				.riyue-settings-box .setting-item {
-					flex-direction: column !important;
-					align-items: stretch !important;
-					gap: 10px !important;
-				}
-				.riyue-settings-box .setting-item-control {
-					justify-content: flex-start !important;
-					width: 100%;
-				}
-				.riyue-settings-box input.glow-input {
-					flex: 1 1 auto !important;
-					width: 100% !important;
-					min-width: 0 !important;
-				}
-			}
-		`;
+	// Settings styles loaded via styles.css
 
 	// =========================================================================
 	// 顶部中英品牌名片栏（组件化：.glow-card + .glow-tag）
@@ -407,7 +50,7 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 	brandCard.dataset.hover = "none";
 	const brandLeft = brandCard.createDiv({ cls: "riyue-brand-left" });
 	const logoDisc = brandLeft.createDiv({ cls: "riyue-brand-logo-disc" });
-	logoDisc.innerHTML = sunMoonLogoSvg("settings-header-hero", 54);
+	setSafeHtml(logoDisc, sunMoonLogoSvg("settings-header-hero", 54));
 
 	const brandRight = brandCard.createDiv({ cls: "riyue-brand-right" });
 	const titleLine = brandRight.createDiv({ cls: "riyue-brand-title-line" });
@@ -476,17 +119,17 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 		`<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;vertical-align:-2px;">${paths}</svg>`;
 
 	const setHeadingIcon = (el: HTMLElement, paths: string, title: string, color = "#b45309") => {
-		el.style.display = "flex";
-		el.style.alignItems = "center";
-		el.innerHTML = `${mkBadgeSvg(paths, color)}<span>${title}</span>`;
+		applyCssProps(el, { "display": "flex" });
+		applyCssProps(el, { "align-items": "center" });
+		setSafeHtml(el, `${mkBadgeSvg(paths, color)}<span>${title}</span>`);
 	};
 
 	const setBtnIconText = (btnEl: HTMLButtonElement, paths: string, label: string) => {
-		btnEl.style.display = "inline-flex";
-		btnEl.style.alignItems = "center";
-		btnEl.style.justifyContent = "center";
-		btnEl.style.gap = "6px";
-		btnEl.innerHTML = `${mkInlineSvg(paths, 13)}<span>${label}</span>`;
+		applyCssProps(btnEl, { "display": "inline-flex" });
+		applyCssProps(btnEl, { "align-items": "center" });
+		applyCssProps(btnEl, { "justify-content": "center" });
+		applyCssProps(btnEl, { "gap": "6px" });
+		setSafeHtml(btnEl, `${mkInlineSvg(paths, 13)}<span>${label}</span>`);
 	};
 
 	const SVG_KEY = `<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2L20 3"/><path d="M17 6l3 3"/><path d="M14.5 8.5l2.5 2.5"/>`;
@@ -533,17 +176,17 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 			.setName("授权状态");
 
 		if (validity.isValid) {
-			settingItem.descEl.innerHTML = renderActiveStatusHtml(licData, validity);
+			setSafeHtml(settingItem.descEl, renderActiveStatusHtml(licData, validity));
 		} else if (validity.reason === "DISABLED") {
-			settingItem.descEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;color:#9f1239;">${mkInlineSvg(SVG_ALERT, 14, "#e11d48")}<span>授权已被冻结（${licData.freezeReason || "已被作者在后台停用"}）</span></span>`;
+			setSafeHtml(settingItem.descEl, `<span style="display:inline-flex;align-items:center;gap:6px;color:#9f1239;">${mkInlineSvg(SVG_ALERT, 14, "#e11d48")}<span>授权已被冻结（${licData.freezeReason || "已被作者在后台停用"}）</span></span>`);
 		} else if (validity.reason === "UNBOUND") {
-			settingItem.descEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;color:#92400e;">${mkInlineSvg(SVG_UNLINK, 14, "#d97706")}<span>设备已解绑，请重新输入授权码激活</span></span>`;
+			setSafeHtml(settingItem.descEl, `<span style="display:inline-flex;align-items:center;gap:6px;color:#92400e;">${mkInlineSvg(SVG_UNLINK, 14, "#d97706")}<span>设备已解绑，请重新输入授权码激活</span></span>`);
 		} else if (validity.reason === "EXPIRED") {
-			settingItem.descEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;color:#9f1239;">${mkInlineSvg(SVG_ALERT, 14, "#e11d48")}<span>${getPlanDisplayName(licData).name}已到期（到期日: ${validity.expiresAt}），请输入新授权码续费</span></span>`;
+			setSafeHtml(settingItem.descEl, `<span style="display:inline-flex;align-items:center;gap:6px;color:#9f1239;">${mkInlineSvg(SVG_ALERT, 14, "#e11d48")}<span>${getPlanDisplayName(licData).name}已到期（到期日: ${validity.expiresAt}），请输入新授权码续费</span></span>`);
 		} else if (validity.reason === "DEVICE_MISMATCH") {
-			settingItem.descEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;color:#9f1239;">${mkInlineSvg(SVG_ALERT, 14, "#e11d48")}<span>该授权码已绑定其他设备，请先在原设备解绑</span></span>`;
+			setSafeHtml(settingItem.descEl, `<span style="display:inline-flex;align-items:center;gap:6px;color:#9f1239;">${mkInlineSvg(SVG_ALERT, 14, "#e11d48")}<span>该授权码已绑定其他设备，请先在原设备解绑</span></span>`);
 		} else {
-			settingItem.descEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">${mkInlineSvg(SVG_LOCK, 13, "#6b7280")}<span>当前为社区免费版（如需解锁 Pro 高级模块，可在下方输入授权码激活）</span></span>`;
+			setSafeHtml(settingItem.descEl, `<span style="display:inline-flex;align-items:center;gap:6px;">${mkInlineSvg(SVG_LOCK, 13, "#6b7280")}<span>当前为社区免费版（如需解锁 Pro 高级模块，可在下方输入授权码激活）</span></span>`);
 		}
 
 		if (validity.isValid) {
@@ -551,7 +194,7 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 				if (!settingItem.settingEl.isConnected) return;
 				const latest = plugin.licenseManager.checkValidity();
 				if (latest.isValid) {
-					settingItem.descEl.innerHTML = renderActiveStatusHtml(licData, latest);
+					setSafeHtml(settingItem.descEl, renderActiveStatusHtml(licData, latest));
 				} else if (latest.reason === "EXPIRED") {
 					settingItem.setDesc(`⚠️ ${getPlanDisplayName(licData).name}已到期（到期日: ${latest.expiresAt}），请续费或输入新授权码`);
 					return;
@@ -623,8 +266,8 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 				text.setPlaceholder("粘贴新授权码 XXXX-XXXX...");
 				text.inputEl.classList.add("glow-input");
 				text.inputEl.dataset.size = "sm";
-				text.inputEl.style.width = "220px";
-				text.inputEl.style.fontFamily = "monospace";
+				applyCssProps(text.inputEl, { "width": "220px" });
+				applyCssProps(text.inputEl, { "font-family": "monospace" });
 				newCodeInput = text;
 			})
 			.addButton(btn => {
@@ -665,9 +308,9 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 				text.inputEl.classList.add("glow-input");
 				text.inputEl.dataset.size = "sm";
 				text.inputEl.readOnly = true;
-				text.inputEl.style.fontFamily = "monospace";
-				text.inputEl.style.fontWeight = "700";
-				text.inputEl.style.opacity = "1";
+				applyCssProps(text.inputEl, { "font-family": "monospace" });
+				applyCssProps(text.inputEl, { "font-weight": "700" });
+				applyCssProps(text.inputEl, { "opacity": "1" });
 			})
 			.addButton(btn => {
 				applyGlowBtn(btn.buttonEl, "secondary");
@@ -682,7 +325,7 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 			const lockNote = containerEl.createDiv({ cls: "glow-card" });
 			lockNote.dataset.variant = "item";
 			lockNote.dataset.hover = "none";
-			lockNote.style.cssText = `
+			setCssTextSafe(lockNote, `
 				margin-top: 12px;
 				padding: 12px 16px;
 				border-style: dashed;
@@ -690,8 +333,8 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 				line-height: 1.55;
 				text-align: center;
 				color: var(--text-muted, #6b5e4c);
-			`;
-			lockNote.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">${mkInlineSvg(SVG_LOCK, 13, "#8a6d4b")}<span>完成正版授权激活后，即可在工作台内部「偏好设置」中使用全部设置项。</span></span>`;
+			`);
+			setSafeHtml(lockNote, `<span style="display:inline-flex;align-items:center;gap:6px;">${mkInlineSvg(SVG_LOCK, 13, "#8a6d4b")}<span>完成正版授权激活后，即可在工作台内部「偏好设置」中使用全部设置项。</span></span>`);
 			return;
 		}
 	}
@@ -742,7 +385,7 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 		.setDesc(`v${plugin.manifest.version || "1.0.0"}（SunMoonGlow Pro 正式版）`);
 
 	const statusEl = updateBox.createDiv({ cls: "riyue-update-status-container" });
-	statusEl.style.cssText = "margin-top: 10px; display: none;";
+	setCssTextSafe(statusEl, "margin-top: 10px; display: none;");
 
 	versionSetting.addButton((btn) => {
 		btn.setButtonText("✦ 检查最新版本")
@@ -752,8 +395,8 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 				btn.setButtonText("正在连接服务器…");
 				const serverUrl = plugin.licenseManager?.getServerUrl() || DEFAULT_SERVER_URL;
 				const serverHost = serverUrl.replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
-				statusEl.style.display = "block";
-				statusEl.innerHTML = `<div style="padding: 10px 14px; background: #fbf7ef; border: 1.5px solid #2a233c; border-radius: 8px; font-size: 13px; color: #2a233c;">正在连接正版更新服务器 (${serverHost}) 获取最新版本清单…</div>`;
+				applyCssProps(statusEl, { "display": "block" });
+				setSafeHtml(statusEl, `<div style="padding: 10px 14px; background: #fbf7ef; border: 1.5px solid #2a233c; border-radius: 8px; font-size: 13px; color: #2a233c;">正在连接正版更新服务器 (${serverHost}) 获取最新版本清单…</div>`);
 
 				try {
 					const res = await checkForUpdate(plugin.manifest.version, serverUrl);
@@ -762,25 +405,25 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 					btn.setButtonText("✦ 检查最新版本");
 
 					if (!res) {
-						statusEl.innerHTML = `<div style="padding: 10px 14px; background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 8px; font-size: 13px; color: #9f1239;">⚠️ 暂未能连接到更新服务器，请检查网络连接稍后重试。</div>`;
+						setSafeHtml(statusEl, `<div style="padding: 10px 14px; background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 8px; font-size: 13px; color: #9f1239;">⚠️ 暂未能连接到更新服务器，请检查网络连接稍后重试。</div>`);
 						return;
 					}
 
 					if (!res.hasUpdate) {
-						statusEl.innerHTML = `<div style="padding: 10px 14px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; font-size: 13px; color: #166534;">🟢 当前已是最新版本 (v${res.currentVersion})，无需更新。</div>`;
+						setSafeHtml(statusEl, `<div style="padding: 10px 14px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; font-size: 13px; color: #166534;">🟢 当前已是最新版本 (v${res.currentVersion})，无需更新。</div>`);
 						return;
 					}
 
 					// 发现新版本！展示升级卡片
 					plugin.availableUpdate = res;
 					window.dispatchEvent(new CustomEvent("riyue-update-checked", { detail: res }));
-					statusEl.innerHTML = `
+					setSafeHtml(statusEl, `
 						<div style="padding: 16px; background: #fffbeb; border: 2px solid #2a233c; box-shadow: 2px 2px 0 #2a233c; border-radius: 12px; font-size: 13px; color: #2a233c;">
 							<div style="font-weight: 800; font-size: 14px; color: #b45309; margin-bottom: 8px;">🎉 发现新版本 v${res.latestVersion}（当前版本: v${res.currentVersion}）</div>
 							<div style="margin-bottom: 12px;">${formatReleaseNotesHtml(res.releaseNotes)}</div>
 							<button class="mod-cta riyue-do-update-btn" style="background:#ea580c;color:#ffffff;border:1.5px solid #2a233c;box-shadow:2px 2px 0 #2a233c;padding:6px 16px;border-radius:6px;font-weight:750;cursor:pointer;">🚀 立即一键热更新至 v${res.latestVersion}</button>
 						</div>
-					`;
+					`);
 
 					const updateBtn = statusEl.querySelector<HTMLButtonElement>(".riyue-do-update-btn");
 					if (updateBtn) {
@@ -790,7 +433,7 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 							const ok = await performHotUpdate(plugin, res);
 							if (ok) {
 								updateBtn.innerText = "✅ 更新完成！正在重载…";
-								statusEl.innerHTML = `<div style="padding: 12px 16px; background: #f0fdf4; border: 2px solid #2a233c; box-shadow: 2px 2px 0 #2a233c; border-radius: 12px; font-size: 13px; color: #166534; font-weight: 750;">✦ 已成功更新至 v${res.latestVersion}！</div>`;
+								setSafeHtml(statusEl, `<div style="padding: 12px 16px; background: #f0fdf4; border: 2px solid #2a233c; box-shadow: 2px 2px 0 #2a233c; border-radius: 12px; font-size: 13px; color: #166534; font-weight: 750;">✦ 已成功更新至 v${res.latestVersion}！</div>`);
 								await reloadPluginAfterUpdate(plugin);
 							} else {
 								updateBtn.disabled = false;
@@ -801,7 +444,7 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 				} catch (err: any) {
 					btn.setDisabled(false);
 					btn.setButtonText("✦ 检查最新版本");
-					statusEl.innerHTML = `<div style="padding: 10px 14px; background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 8px; font-size: 13px; color: #9f1239;">更新检测异常: ${err?.message || "未知错误"}</div>`;
+					setSafeHtml(statusEl, `<div style="padding: 10px 14px; background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 8px; font-size: 13px; color: #9f1239;">更新检测异常: ${err?.message || "未知错误"}</div>`);
 				}
 			});
 	});
@@ -823,32 +466,32 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 	// 小白 3 步可视化极速指引卡片
 	const guideCard = backupBox.createDiv({ cls: "riyue-step-guide-card" });
 	const guideTitle = guideCard.createDiv({ cls: "riyue-step-guide-title" });
-	guideTitle.style.display = "flex";
-	guideTitle.style.alignItems = "center";
-	guideTitle.style.gap = "6px";
-	guideTitle.innerHTML = `${mkInlineSvg(SVG_BULB, 14, "#b45309")}<span>小白 3 步无痛换机 / 迁移指引（无需任何代码知识）：</span>`;
+	applyCssProps(guideTitle, { "display": "flex" });
+	applyCssProps(guideTitle, { "align-items": "center" });
+	applyCssProps(guideTitle, { "gap": "6px" });
+	setSafeHtml(guideTitle, `${mkInlineSvg(SVG_BULB, 14, "#b45309")}<span>小白 3 步无痛换机 / 迁移指引（无需任何代码知识）：</span>`);
 	const grid = guideCard.createDiv({ cls: "riyue-step-guide-grid" });
 	
 	const step1 = grid.createDiv({ cls: "riyue-step-item" });
 	step1.createSpan({ cls: "riyue-step-num", text: "1" });
-	step1.createDiv({ cls: "riyue-step-text" }).innerHTML = "<b>旧电脑点「导出备份」</b>浏览器将自动保存一份 .json 备份文件到您的下载文件夹";
+	setSafeHtml(step1.createDiv({ cls: "riyue-step-text" }), "<b>旧电脑点「导出备份」</b>浏览器将自动保存一份 .json 备份文件到您的下载文件夹");
 
 	const step2 = grid.createDiv({ cls: "riyue-step-item" });
 	step2.createSpan({ cls: "riyue-step-num", text: "2" });
-	step2.createDiv({ cls: "riyue-step-text" }).innerHTML = "<b>发送到新电脑</b>通过微信文件助手、网盘或 U 盘将该备份文件发送到新电脑";
+	setSafeHtml(step2.createDiv({ cls: "riyue-step-text" }), "<b>发送到新电脑</b>通过微信文件助手、网盘或 U 盘将该备份文件发送到新电脑");
 
 	const step3 = grid.createDiv({ cls: "riyue-step-item" });
 	step3.createSpan({ cls: "riyue-step-num", text: "3" });
-	step3.createDiv({ cls: "riyue-step-text" }).innerHTML = "<b>新电脑拖入或点「导入」</b>直接把备份拖入下方虚线框，1 秒无缝恢复全部数据！";
+	setSafeHtml(step3.createDiv({ cls: "riyue-step-text" }), "<b>新电脑拖入或点「导入」</b>直接把备份拖入下方虚线框，1 秒无缝恢复全部数据！");
 
 	// === 方案零：凭授权码一键云同步（全平台推荐 · 无需第三方同步软件） ===
 	const cloudSyncCard = backupBox.createDiv({ cls: "riyue-cloud-sync-card" });
-	cloudSyncCard.style.padding = "12px 14px";
-	cloudSyncCard.style.marginBottom = "14px";
-	cloudSyncCard.style.border = "1.5px solid #2a233c";
-	cloudSyncCard.style.borderRadius = "10px";
-	cloudSyncCard.style.background = "#FFFDF9";
-	cloudSyncCard.style.boxShadow = "2px 2px 0 #2a233c";
+	applyCssProps(cloudSyncCard, { "padding": "12px 14px" });
+	applyCssProps(cloudSyncCard, { "margin-bottom": "14px" });
+	applyCssProps(cloudSyncCard, { "border": "1.5px solid #2a233c" });
+	applyCssProps(cloudSyncCard, { "border-radius": "10px" });
+	applyCssProps(cloudSyncCard, { "background": "#FFFDF9" });
+	applyCssProps(cloudSyncCard, { "box-shadow": "2px 2px 0 #2a233c" });
 
 	const formatSyncTime = (ts: number): string => {
 		if (!ts) return "尚未同步";
@@ -886,18 +529,18 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 					}
 				});
 		});
-	cloudToggleSetting.settingEl.style.borderTop = "none";
-	cloudToggleSetting.settingEl.style.paddingTop = "2px";
+	applyCssProps(cloudToggleSetting.settingEl, { "border-top": "none" });
+	applyCssProps(cloudToggleSetting.settingEl, { "padding-top": "2px" });
 
 	const cloudWarnEl = cloudSyncCard.createDiv({ cls: "riyue-cloud-sync-warn" });
-	cloudWarnEl.style.margin = "8px 0";
-	cloudWarnEl.style.padding = "9px 12px";
-	cloudWarnEl.style.borderRadius = "8px";
-	cloudWarnEl.style.background = "#FFF7ED";
-	cloudWarnEl.style.border = "1.5px solid #EA580C";
-	cloudWarnEl.style.color = "#9A3412";
-	cloudWarnEl.style.fontSize = "12px";
-	cloudWarnEl.style.lineHeight = "1.55";
+	applyCssProps(cloudWarnEl, { "margin": "8px 0" });
+	applyCssProps(cloudWarnEl, { "padding": "9px 12px" });
+	applyCssProps(cloudWarnEl, { "border-radius": "8px" });
+	applyCssProps(cloudWarnEl, { "background": "#FFF7ED" });
+	applyCssProps(cloudWarnEl, { "border": "1.5px solid #EA580C" });
+	applyCssProps(cloudWarnEl, { "color": "#9A3412" });
+	applyCssProps(cloudWarnEl, { "font-size": "12px" });
+	applyCssProps(cloudWarnEl, { "line-height": "1.55" });
 	cloudWarnEl.setText("⚠️ 安全提醒：同一授权码会自动同步您的工作台与智慧书房数据；若开启下方「同步 AI API Key」，您的 AI 密钥也会一并同步（直接关联个人账户余额与费用）。切记请勿将授权码交给不熟悉的人、外借或与他人拼单共享，以免隐私泄露或造成财产损失；在公共电脑使用后，请及时关闭云同步并解绑设备。");
 
 	new Setting(cloudSyncCard)
@@ -916,9 +559,9 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 		});
 
 	const cloudStatusLine = cloudSyncCard.createDiv({ cls: "riyue-cloud-sync-status" });
-	cloudStatusLine.style.fontSize = "12px";
-	cloudStatusLine.style.color = "#6b7280";
-	cloudStatusLine.style.margin = "4px 0 8px";
+	applyCssProps(cloudStatusLine, { "font-size": "12px" });
+	applyCssProps(cloudStatusLine, { "color": "#6b7280" });
+	applyCssProps(cloudStatusLine, { "margin": "4px 0 8px" });
 
 	const renderCloudStatus = () => {
 		const st = plugin.cloudSync?.getStatus();
@@ -963,10 +606,10 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 	let pendingDataFolder = plugin.workbenchSettings.dataFolder || DEFAULT_DATA_FOLDER;
 	const dataFolderSetting = new Setting(backupBox)
 		.setDesc("核心业务数据（待办、计划、日程、灵感、手稿、回收站、专注统计）将按模块/时间拆分存放在此笔记库可见文件夹中，便于 Remotely Save / iCloud / Obsidian Sync 跨平台无冲突同步。");
-	dataFolderSetting.nameEl.style.display = "flex";
-	dataFolderSetting.nameEl.style.alignItems = "center";
-	dataFolderSetting.nameEl.style.gap = "6px";
-	dataFolderSetting.nameEl.innerHTML = `${mkInlineSvg(SVG_FOLDER, 15, "#b45309")}<span>跨平台同步数据目录</span>`;
+	applyCssProps(dataFolderSetting.nameEl, { "display": "flex" });
+	applyCssProps(dataFolderSetting.nameEl, { "align-items": "center" });
+	applyCssProps(dataFolderSetting.nameEl, { "gap": "6px" });
+	setSafeHtml(dataFolderSetting.nameEl, `${mkInlineSvg(SVG_FOLDER, 15, "#b45309")}<span>跨平台同步数据目录</span>`);
 
 	dataFolderSetting
 		.addText((text) => {
@@ -1001,10 +644,10 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 	// 方案一：整库无缝迁移（换机强烈推荐 · 10秒还原）
 	const plan1Setting = new Setting(backupBox)
 		.setDesc("换新电脑或重装系统时最省心的方法：直接将当前整个 Obsidian 笔记库文件夹复制到新电脑，在新电脑打开该文件夹即可 100% 完整还原所有日记、书架、龙珠、进度与工作台设置，无需任何繁琐配置。");
-	plan1Setting.nameEl.style.display = "flex";
-	plan1Setting.nameEl.style.alignItems = "center";
-	plan1Setting.nameEl.style.gap = "6px";
-	plan1Setting.nameEl.innerHTML = `${mkInlineSvg(SVG_BOX, 15, "#b45309")}<span>方案一：整库无缝迁移（换机强烈推荐 · 10秒还原）</span>`;
+	applyCssProps(plan1Setting.nameEl, { "display": "flex" });
+	applyCssProps(plan1Setting.nameEl, { "align-items": "center" });
+	applyCssProps(plan1Setting.nameEl, { "gap": "6px" });
+	setSafeHtml(plan1Setting.nameEl, `${mkInlineSvg(SVG_BOX, 15, "#b45309")}<span>方案一：整库无缝迁移（换机强烈推荐 · 10秒还原）</span>`);
 
 	plan1Setting.addButton((btn) => {
 		setBtnIconText(btn.buttonEl, SVG_FOLDER, "定位当前笔记库文件夹");
@@ -1116,10 +759,10 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 	// 方案二：工作台数据备份与导入（跨库/防丢兜底）
 	const plan2Setting = new Setting(backupBox)
 		.setDesc("适用于将心流工作台的全部年度/月度计划、任务、灵感、复盘等数据打包导出为本地 JSON 备份文件，或在全新笔记库中一键恢复。");
-	plan2Setting.nameEl.style.display = "flex";
-	plan2Setting.nameEl.style.alignItems = "center";
-	plan2Setting.nameEl.style.gap = "6px";
-	plan2Setting.nameEl.innerHTML = `${mkInlineSvg(SVG_SAVE, 15, "#b45309")}<span>方案二：工作台数据备份与导入（跨库/防丢兜底）</span>`;
+	applyCssProps(plan2Setting.nameEl, { "display": "flex" });
+	applyCssProps(plan2Setting.nameEl, { "align-items": "center" });
+	applyCssProps(plan2Setting.nameEl, { "gap": "6px" });
+	setSafeHtml(plan2Setting.nameEl, `${mkInlineSvg(SVG_SAVE, 15, "#b45309")}<span>方案二：工作台数据备份与导入（跨库/防丢兜底）</span>`);
 
 	plan2Setting.addButton((btn) => {
 		setBtnIconText(btn.buttonEl, SVG_EXPORT, "导出备份 (.json)");
@@ -1189,7 +832,7 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 				const fileInput = document.createElement("input");
 				fileInput.type = "file";
 				fileInput.accept = ".json,application/json";
-				fileInput.style.display = "none";
+				applyCssProps(fileInput, { "display": "none" });
 				fileInput.onchange = () => {
 					const file = fileInput.files?.[0];
 					if (file) handleImportBackup(file);
@@ -1203,8 +846,8 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 	// 小白拖拽投递区域
 	const dropzone = backupBox.createDiv({ cls: "riyue-dropzone" });
 	const dropIcon = dropzone.createDiv({ cls: "riyue-dropzone-icon" });
-	dropIcon.style.cssText = "display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:#fef3c7;border:1.5px solid rgba(180,83,9,0.28);color:#b45309;flex:0 0 auto;";
-	dropIcon.innerHTML = mkInlineSvg(SVG_IMPORT, 20, "#b45309");
+	setCssTextSafe(dropIcon, "display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:#fef3c7;border:1.5px solid rgba(180,83,9,0.28);color:#b45309;flex:0 0 auto;");
+	setSafeHtml(dropIcon, mkInlineSvg(SVG_IMPORT, 20, "#b45309"));
 	const dropInfo = dropzone.createDiv({ cls: "riyue-dropzone-info" });
 	dropInfo.createDiv({ cls: "riyue-dropzone-title", text: "拖拽备份文件到这里，或点击选择文件" });
 	dropInfo.createDiv({ cls: "riyue-dropzone-hint", text: "无需到处找文件夹，直接将电脑上的 .json 备份拖入松手，1 秒自动识别还原" });
@@ -1213,7 +856,7 @@ export function renderWorkbenchSettings(containerEl: HTMLElement, plugin: IStarr
 		const fileInput = document.createElement("input");
 		fileInput.type = "file";
 		fileInput.accept = ".json,application/json";
-		fileInput.style.display = "none";
+		applyCssProps(fileInput, { "display": "none" });
 		fileInput.onchange = () => {
 			const file = fileInput.files?.[0];
 			if (file) handleImportBackup(file);

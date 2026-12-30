@@ -1,76 +1,29 @@
 /* 智库 · 图解全书 V3，插件与网页共用。只使用导入的书籍资料，不预设学科或多本书。 */
 (function (global) {
   "use strict";
-  const CSS = String.raw`
-.sb-root .sb-v3{color:#342f2a;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-.sb-root .sb-v3 *{box-sizing:border-box}
-.sb-root .sb-v3 button,.sb-root .sb-v3 input{font:inherit}
-.sb-root .sb-v3 button{cursor:pointer}
-.sb-root .sb-v3 button:focus-visible,.sb-root .sb-v3 input:focus-visible{outline:2px solid #a96a4d;outline-offset:2px}
-.sb-root .sb-v3-head{border:1px solid #e9dfd4;border-radius:18px 18px 0 0;background:#fffcf8;padding:23px 26px 19px}
-.sb-root .sb-v3-eyebrow{font-size:11px;color:#a16b51;font-weight:700;letter-spacing:1px}
-.sb-root .sb-v3-head h2{font:700 clamp(23px,2vw,30px) "Songti SC","Noto Serif CJK SC",serif;margin:6px 0 8px;color:#322b25}
-.sb-root .sb-v3-head p{margin:0;color:#7e7368;font-size:12px;line-height:1.8}
-.sb-root .sb-v3-tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:12px 16px;background:#faf6f0;border:1px solid #e9dfd4;border-top:0}
-.sb-root .sb-v3-tabs button{border:1px solid transparent;background:transparent;color:#7f7064;border-radius:10px;padding:10px 14px;white-space:nowrap;font-size:13px;font-weight:600}
-.sb-root .sb-v3-tabs button:hover{background:#f2e6db}
-.sb-root .sb-v3-tabs button.is-active{background:#6d5142;border-color:#6d5142;color:#fff}
-.sb-root .sb-v3-tabs button.is-legacy{margin-left:auto;color:#97634d;border-color:#d7c7b9;background:#fffdf8}
-.sb-root .sb-v3-help{font-size:12px;padding:11px 19px;color:#8d7767;border:1px solid #e9dfd4;border-top:0;background:#fffefa;line-height:1.7}
-.sb-root .sb-v3-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 15px;background:#fffdf9;border:1px solid #e9dfd4;border-top:0}
-.sb-root .sb-v3-toolbar input{background:#fff;border:1px solid #e4d9cb;border-radius:9px;color:#41362e;padding:10px 12px;min-width:155px;flex:1;font-size:13px}
-.sb-root .sb-v3-toolbar .sb-v3-mini{border:1px solid #e6d9c9;border-radius:9px;padding:9px 12px;background:#fff;color:#675549;font-size:13px}
-.sb-root .sb-v3-toolbar .sb-v3-mini:hover{background:#f5eee5}
-.sb-root .sb-v3-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,30%);min-height:0;border:1px solid #e9dfd4;border-top:0;background:#fffefa;border-radius:0 0 18px 18px;overflow:hidden}
-.sb-root .sb-v3-stage.is-closed{grid-template-columns:minmax(0,1fr)}
-.sb-root .sb-v3-canvas{position:relative;min-height:690px;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 43%,#fffdfa 0%,#faf7f1 62%,#f5f0e8 100%)}
-.sb-root .sb-v3-viewport{position:absolute;width:1080px;height:700px;left:0;top:0;transform-origin:0 0}
-.sb-root .sb-v3-lines{position:absolute;inset:0;width:1080px;height:700px;overflow:visible}
-.sb-root button.sb-v3-card{display:block!important;position:absolute!important;box-sizing:border-box!important;width:260px!important;max-width:260px!important;height:auto!important;min-height:126px!important;max-height:186px!important;padding:17px 18px!important;overflow:hidden!important;white-space:normal!important;text-align:left!important;vertical-align:top!important;background:#fffefa!important;border:1px solid #e2d9cb!important;border-left:3px solid var(--sb-v3-accent,#be8b6b)!important;border-radius:15px!important;box-shadow:0 9px 26px rgba(76,52,36,.075)!important;color:#362c26!important;transition:border-color .18s,box-shadow .18s,opacity .18s}
-.sb-root button.sb-v3-card:hover,.sb-root button.sb-v3-card.is-selected{border-color:#b07859!important;box-shadow:0 8px 28px #9e67472b!important}
-.sb-root .sb-v3-card.is-dim{opacity:.24}
-.sb-root button.sb-v3-card strong{display:block!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;font-weight:700!important;color:#3c2f27!important;font-size:16px!important;line-height:1.45!important}
-.sb-root button.sb-v3-card small{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:4!important;max-width:100%!important;max-height:6em!important;margin:8px 0 0!important;overflow:hidden!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;color:#74685f!important;font-size:13px!important;line-height:1.5!important}
-.sb-root button.sb-v3-card .sb-v3-index{display:block!important;max-width:100%!important;white-space:normal!important;font-size:11px!important;color:#a46b4f!important;margin-bottom:7px!important;font-weight:700!important}
-.sb-root button.sb-v3-card.is-core{width:280px!important;max-width:280px!important;min-height:150px!important;text-align:center!important;background:#f4e6db!important;border:1px solid #caa187!important;border-radius:18px!important;padding:22px 20px!important}
-.sb-root button.sb-v3-card.is-core strong{font-family:"Songti SC",serif!important;font-size:24px!important;line-height:1.4!important}
-.sb-root button.sb-v3-card.is-core small{font-size:13px!important;color:#6f5244!important}
-.sb-root button.sb-v3-card.is-method{background:#f5f9f4!important;border-left-color:#88a58a!important}
-.sb-root button.sb-v3-card.is-source{background:#f8f5fc!important;border-left-color:#a28bba!important}
-.sb-root .sb-v3-inspector{min-height:0;max-height:calc(100vh - 180px);overflow:auto;border-left:1px solid #e7ded4;background:#fffdfa;padding:22px 24px 27px}
-.sb-root .sb-v3-inspector h3{margin:5px 0 10px;color:#382c24;font:700 22px "Songti SC",serif;line-height:1.5}
-.sb-root .sb-v3-inspector p{font-size:14px;line-height:1.85;color:#5e554c;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.sb-root .sb-v3-inspector .sb-v3-label{font-size:12px;font-weight:700;color:#a57357;letter-spacing:.4px;display:block;margin:18px 0 5px}
-.sb-root .sb-v3-inspector .sb-v3-divider{height:1px;background:#eae4dd;margin:17px 0}
-.sb-root .sb-v3-inspector .sb-v3-source{padding:11px 12px;background:#f4eee7;border-radius:9px;color:#766253;font-size:11px;line-height:1.75}
-.sb-root .sb-v3-inspector .sb-v3-action{width:100%;padding:10px 12px;text-align:center;background:#906248;color:#fff;border:0;border-radius:9px;font-size:12px;margin-top:13px}
-.sb-root .sb-v3-inspector .sb-v3-action:hover{background:#754a33}
-.sb-root .sb-v3-inspector .sb-v3-subaction{margin-top:7px;background:#fff!important;color:#916346!important;border:1px solid #d8c5b6!important}
-.sb-root .sb-v3-inspector .sb-v3-item{display:block;background:#fbf7f2;border:1px solid #e8ddd2;color:#655446;padding:9px 10px;border-radius:8px;margin:7px 0;width:100%;text-align:left;font-size:12px;line-height:1.5}
-.sb-root .sb-v3-empty{padding:65px 32px;text-align:center;color:#786a5e;line-height:1.9;max-width:560px;margin:auto}
-.sb-root .sb-v3-empty strong{display:block;color:#44392f;font-size:18px;margin-bottom:8px}
-.sb-root .sb-v3-empty p{font-size:12px;line-height:1.9}
-.sb-root .sb-v3-empty button{background:#7a5846;border:0;border-radius:9px;color:white;padding:10px 18px;margin-top:12px}
-.sb-root .sb-v3-status{position:absolute;left:14px;bottom:13px;border:1px solid #e8e0d7;background:#fffdf9e9;border-radius:18px;padding:7px 12px;color:#958477;font-size:12px;pointer-events:none;max-width:calc(100% - 28px)}
-.sb-root .sb-v3-legacy{background:#fffefa;padding:10px;min-height:480px;border:1px solid #e9dfd4;border-top:0}
-.sb-root .sb-v3-edge{pointer-events:stroke;cursor:pointer}
-.sb-root .sb-v3-edge:hover{stroke:#a96a4d;stroke-width:4}
-.sb-root .sb-v3-card.is-neighbor{border-color:#b07859}
-.sb-root .sb-v3-card.is-hidden{display:none}
-.sb-root .sb-v3-inspector-close{float:right;border:1px solid #dfd1c3;background:#fff;border-radius:7px;padding:4px 8px;color:#765c49}
-.sb-root .sb-v3-top-note{font-size:11px;color:#947b6b;padding:4px 0}
-@container sb-content (max-width:900px){.sb-root .sb-v3-stage{grid-template-columns:minmax(0,1fr)}.sb-root .sb-v3-inspector{border-left:0;border-top:1px solid #e7ded4;min-height:auto;max-height:360px}.sb-root .sb-v3-toolbar input{flex-basis:100%}.sb-root .sb-v3-status{display:none}}
-@media(max-width:900px){.sb-root .sb-v3-stage{grid-template-columns:minmax(0,1fr)}.sb-root .sb-v3-inspector{border-left:0;border-top:1px solid #e7ded4;min-height:auto;max-height:360px}.sb-root .sb-v3-status{display:none}}
-`;
-  function ensureStyle() {
-    let el = document.getElementById("sb-visual-book-v3-style");
-    if (!el) {
-      el = document.createElement("style");
-      el.id = "sb-visual-book-v3-style";
-      document.head.appendChild(el);
-    }
-    el.textContent = CSS;
+
+  function setSafeHtml(el, html) {
+    if (!html) { el.replaceChildren(); return; }
+    const doc = new DOMParser().parseFromString(String(html), "text/html");
+    el.replaceChildren(...Array.from(doc.body.childNodes).map((n) => document.importNode(n, true)));
   }
+  function setCssStylesSafe(el, styles) {
+    if (el && typeof el.setCssStyles === "function") { el.setCssStyles(styles); return; }
+    if (el && el.style) { Object.assign(el.style, styles); }
+  }
+  function setCssTextSafe(el, cssText) {
+    const props = {};
+    for (const part of String(cssText || "").split(";")) {
+      const idx = part.indexOf(":");
+      if (idx <= 0) continue;
+      const k = part.slice(0, idx).trim();
+      const v = part.slice(idx + 1).trim();
+      if (k) props[k] = v;
+    }
+    if (el && typeof el.setCssProps === "function") el.setCssProps(props);
+  }
+
+  function ensureStyle() { /* Styles loaded via styles.css */ }
   function element(tag, cls, text) {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -299,7 +252,7 @@
         const cls="sb-v3-card"+(node.core?" is-core":"")+(node.type==="method"?" is-method":"")+(node.type==="pair"?" is-source":"");
         const card=button("",()=>{selected=node;inspector.hidden=false;stage.classList.remove("is-closed");renderInspector(node);const connected=new Set(graph.edges.filter(e=>e.a===node.id||e.b===node.id).flatMap(e=>[e.a,e.b]));for(const c of viewport.querySelectorAll(".sb-v3-card")){c.classList.toggle("is-selected",c.dataset.nodeId===node.id);c.classList.toggle("is-dim",mode==="network"&&connected.size>0&&!connected.has(c.dataset.nodeId));c.classList.toggle("is-neighbor",mode==="network"&&connected.has(c.dataset.nodeId));}},cls);
         card.dataset.nodeId=node.id;card.style.left=node.x+"px";card.style.top=node.y+"px";
-        card.style.setProperty("--sb-v3-accent",node.accent||colors[node.type]||"#be8b6b");
+        setCssPropImportant(card, "--sb-v3-accent", node.accent||colors[node.type]||"#be8b6b");
         if(node.index)card.appendChild(element("span","sb-v3-index",node.index));
         card.appendChild(element("strong",null,short(node.label,34)));
         if(node.desc)card.appendChild(element("small",null,short(node.desc,node.core?48:67)));
@@ -314,14 +267,14 @@
         const curve=document.createElementNS("http://www.w3.org/2000/svg","path");
         curve.setAttribute("d","M "+aX+" "+aY+" C "+(aX+bX)/2+" "+aY+", "+(aX+bX)/2+" "+bY+", "+bX+" "+bY);
         curve.setAttribute("fill","none");curve.setAttribute("stroke",e.kind==="mention"?"#ac7d62":"#c8b7a5");curve.setAttribute("stroke-width",e.kind==="mention"?"2.5":"1.7");curve.setAttribute("opacity",".8");
-        curve.classList.add("sb-v3-edge");curve.style.pointerEvents="stroke";curve.setAttribute("role","button");curve.setAttribute("tabindex","0");curve.setAttribute("aria-label",e.label+"："+e.reason);
+        curve.classList.add("sb-v3-edge");setCssStylesSafe(curve, { pointerEvents: "stroke" });curve.setAttribute("role","button");curve.setAttribute("tabindex","0");curve.setAttribute("aria-label",e.label+"："+e.reason);
         curve.addEventListener("click",()=>{inspector.hidden=false;stage.classList.remove("is-closed");renderInspector(null,e);});curve.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();curve.dispatchEvent(new Event("click"));}});svg.appendChild(curve);
       }
       if(graph.noBooks||graph.noMatches||graph.empty){
         const empty=element("div","sb-v3-empty");
         empty.appendChild(element("strong",null,graph.noBooks?"当前只有一本书":graph.noMatches?"其他书中暂无匹配材料":query?"暂未匹配到书内知识":"从一个主题或问题开始"));
         empty.appendChild(element("p",null,graph.hint));
-        canvas.appendChild(empty);empty.style.position="absolute";empty.style.left="0";empty.style.right="0";empty.style.top="22%";
+        canvas.appendChild(empty);setCssStylesSafe(empty, { position: "absolute" });setCssStylesSafe(empty, { left: "0" });setCssStylesSafe(empty, { right: "0" });setCssStylesSafe(empty, { top: "22%" });
       }
       status.textContent=graph.hint;
       renderInspector(selected && graph.nodes.find(n=>n.id===selected.id)||null);
@@ -362,7 +315,7 @@
       if(mode==="legacy"){
         help.textContent="原来的图解全书保持可用，便于比较与回退。";
         toolbar.hidden=true;stage.replaceChildren();
-        const legacy=element("div","sb-v3-legacy");legacy.style.width="100%";stage.appendChild(legacy);
+        const legacy=element("div","sb-v3-legacy");setCssStylesSafe(legacy, { width: "100%" });stage.appendChild(legacy);
         options.renderLegacy(legacy,book,onOpenPoint,options);
       }else{
         help.textContent=({"whole":"从全书概览与重点知识认识主要主张。展开节点继续看同章知识。","network":"仅展示拆解文字中能核对的概念提及；点击连线看理由。","problem":"输入现实问题，沿检索线索回到书内知识；不会自动调用 AI。","cross":"输入主题，对照已导入书籍中的相关材料；观点异同需要逐条核对。"}[mode]||"");
@@ -377,9 +330,9 @@
     if(root.parentNode)removalObserver.observe(root.parentNode,{childList:true});
     root.__sbV3Dispose=()=>{resizeObserver?.disconnect();removalObserver.disconnect();};
     canvas.addEventListener("wheel",e=>{e.preventDefault();changeZoom(e.deltaY>0?.88:1.13)},{passive:false});
-    canvas.addEventListener("pointerdown",e=>{if(e.target.closest(".sb-v3-card"))return;drag={x:e.clientX,y:e.clientY,px:panX,py:panY,id:e.pointerId};dragged=false;canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing";});
+    canvas.addEventListener("pointerdown",e=>{if(e.target.closest(".sb-v3-card"))return;drag={x:e.clientX,y:e.clientY,px:panX,py:panY,id:e.pointerId};dragged=false;canvas.setPointerCapture(e.pointerId);setCssStylesSafe(canvas, { cursor: "grabbing" });});
     canvas.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)dragged=true;panX=drag.px+dx;panY=drag.py+dy;setTransform();});
-    canvas.addEventListener("pointerup",e=>{if(!drag)return;drag=null;canvas.style.cursor="";if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);if(!dragged){selected=null;renderInspector(null);}});
+    canvas.addEventListener("pointerup",e=>{if(!drag)return;drag=null;setCssStylesSafe(canvas, { cursor: "" });if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);if(!dragged){selected=null;renderInspector(null);}});
     render();
   }
   if(typeof module!=="undefined"&&module.exports)module.exports={renderVisualBookV3,buildVisualBookGraph:assemble};

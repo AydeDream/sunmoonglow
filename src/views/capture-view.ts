@@ -4,6 +4,7 @@
  * 规范：复古手账 · 像素实体微质感 · 纯净稿纸书写
  */
 
+import { setSafeHtml } from "../utils/safe-dom";
 import { ViewContext } from './types';
 import { esc, glowButton, renderGlowFilterBar } from '../ui-components';
 import { copyDuplicateIcon, deleteCloseIcon, editPencilIcon } from '../one-line-plan';
@@ -806,7 +807,7 @@ const STUDIO_PASTE_TAGS = new Set(['STRONG', 'B', 'EM', 'I', 'U', 'S', 'DEL', 'M
 export function sanitizeStudioPastedHtml(html: string): string {
   const box = typeof DOMParser !== 'undefined'
     ? new DOMParser().parseFromString(String(html || ''), 'text/html').body
-    : (() => { const d = document.createElement('div'); d.innerHTML = stripWordMetadataBlocks(html); return d; })();
+    : (() => { const d = document.createElement('div'); setSafeHtml(d, stripWordMetadataBlocks(html)); return d; })();
   // 1. 彻底删除 Word / WPS 非正文节点与潜在危险标签
   box.querySelectorAll('script,style,meta,link,iframe,object,embed,applet,img,svg,math,template,video,audio,form,textarea,input,button,title,noscript,head').forEach(n => n.remove());
   // 2. 删除 Office 专属标签（<o:p>、<w:*>、<m:*>、<v:*>、<xml> 等命名空间标签）

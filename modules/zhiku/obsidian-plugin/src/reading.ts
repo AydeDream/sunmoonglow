@@ -1,3 +1,4 @@
+import { setSafeHtml } from "../../../../src/utils/safe-dom";
 import type { Book } from "./types";
 import type { LearningEntry } from "./store";
 import { READING_GUIDES } from "./reading-guides";
@@ -13,7 +14,7 @@ export function readingFold(title: string, body: HTMLElement, count?: number): H
   head.appendChild(rh("span",undefined,title)); if(count!=null)head.appendChild(rh("small",undefined,String(count).padStart(2,"0"))); details.appendChild(head); const content=rh("div","sb-reading-fold-body"); content.appendChild(body); details.appendChild(content); return details;
 }
 export function readingItems(items: string[], md: (text:string)=>string): HTMLElement {
-  const list=rh("div","sb-reading-items"); items.forEach((text,i)=>{const item=rh("div","sb-reading-item"); item.appendChild(rh("span","sb-reading-item-no",String(i+1).padStart(2,"0"))); const words=rh("div","sb-md sb-reading-item-text");words.innerHTML=md(text);item.appendChild(words);list.appendChild(item);}); return list;
+  const list=rh("div","sb-reading-items"); items.forEach((text,i)=>{const item=rh("div","sb-reading-item"); item.appendChild(rh("span","sb-reading-item-no",String(i+1).padStart(2,"0"))); const words=rh("div","sb-md sb-reading-item-text");setSafeHtml(words, md(text));item.appendChild(words);list.appendChild(item);}); return list;
 }
 const READING_PROFILES: Record<string,{title:string;intro:string;idea:string;routes:Array<[string,string,string]>}> = {
   psy20:{title:"看懂行为，也看懂行为背后的原因",intro:"为什么明知道要做，却总是拖延？为什么同一件事，有人淡定，有人紧张？从这些熟悉的困惑，进入心理学。",idea:"一个人的行为，同时受到想法、身体、经历和处境影响。先补齐线索，再下判断。",routes:[
@@ -58,7 +59,7 @@ export function renderReadingOverview(root: HTMLElement, book: Book, open: (ci:n
   const routes=profile?.routes||points.slice(0,3).map(p=>[`「${p.k}」是什么意思？`,p.k,"看解释和示例，继续了解这一章。"] as [string,string,string]);
   const heading=rh("div","sb-reading-route-head");heading.appendChild(rh("h4",undefined,"从你关心的问题开始"));const start=rh("button","sb-btn-ghost","从第一章开始") as HTMLButtonElement; start.disabled=!book.chapters.length;start.onclick=()=>open(0,0); heading.appendChild(start);page.appendChild(heading);
   const grid=rh("div","sb-reading-routes"); routes.forEach(([q,key,desc],i)=>{const target=points.find(p=>p.k===key);if(!target)return; const button=rh("button","sb-reading-route") as HTMLButtonElement; button.appendChild(rh("span","sb-reading-kicker",String(i+1).padStart(2,"0"))); button.appendChild(rh("h4",undefined,q));button.appendChild(rh("p",undefined,desc));button.appendChild(rh("span","sb-reading-route-link",`${book.chapters[target.ci].t} · 去看看`));button.onclick=()=>open(target.ci,target.pi);grid.appendChild(button);});page.appendChild(grid);
-  const insight=profile?.idea||book.overview?.insight?.split(/[。；]/)[0];if(insight){const idea=rh("div","sb-reading-book-idea");idea.appendChild(rh("span","sb-reading-kicker","先带走一个看问题的角度"));const text=rh("p");text.innerHTML=md(insight);idea.appendChild(text);page.appendChild(idea);}
+  const insight=profile?.idea||book.overview?.insight?.split(/[。；]/)[0];if(insight){const idea=rh("div","sb-reading-book-idea");idea.appendChild(rh("span","sb-reading-kicker","先带走一个看问题的角度"));const text=rh("p");setSafeHtml(text, md(insight));idea.appendChild(text);page.appendChild(idea);}
   const overview=rh("div","sb-reading-overview-original");
   ([['解决什么问题',book.overview?.problem],['核心观点',book.overview?.insight],['你能带走什么',book.overview?.learn]] as Array<[string,string|undefined]>).forEach(([label,text])=>{
     if(!text)return;
@@ -68,13 +69,13 @@ export function renderReadingOverview(root: HTMLElement, book: Book, open: (ci:n
     const body=rh("div","sb-md");
     const MAX=110;
     const clipped=text.length>MAX;
-    body.innerHTML=md(clipped?text.slice(0,MAX).trim()+"…":text);
+    setSafeHtml(body, md(clipped?text.slice(0,MAX).trim()+"…":text));
     card.appendChild(body);
     if(clipped){
       const more=rh("button","sb-btn-ghost sb-ov-more","展开全文") as HTMLButtonElement;
       more.onclick=()=>{
         const openNow=card.classList.toggle("open");
-        body.innerHTML=md(openNow?text:text.slice(0,MAX).trim()+"…");
+        setSafeHtml(body, md(openNow?text:text.slice(0,MAX).trim()+"…"));
         more.textContent=openNow?"收起":"展开全文";
       };
       card.appendChild(more);
@@ -119,9 +120,9 @@ function bindStudySelection(textElement: HTMLElement, ci: number, getPi: () => n
     const rect = range.getBoundingClientRect();
     const bar = rh("div", "sb-hlbar");
     const excerpt = rh("button", "sb-excerpt-action") as HTMLButtonElement;
-    excerpt.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11 7-7 5 5-7 7-5-5Zm0 0-3 3 5 5 3-3M6 14l-2 6 6-2M3 22h9"/></svg><span>收藏摘录</span>';
+    setSafeHtml(excerpt, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11 7-7 5 5-7 7-5-5Zm0 0-3 3 5 5 3-3M6 14l-2 6 6-2M3 22h9"/></svg><span>收藏摘录</span>');
     const note = rh("button", "sb-note-action") as HTMLButtonElement;
-    note.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L20 8a2.1 2.1 0 0 0-5-5L4 14l-1 7Z"/></svg><span>写笔记</span>';
+    setSafeHtml(note, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L20 8a2.1 2.1 0 0 0-5-5L4 14l-1 7Z"/></svg><span>写笔记</span>');
     [excerpt, note].forEach(button => button.addEventListener("pointerdown", event => event.preventDefault()));
     excerpt.onclick = () => { actions.saveExcerpt?.(ci, getPi(), quote); hide(); window.getSelection()?.removeAllRanges(); actions.refresh?.(); };
     note.onclick = () => { actions.writeNote?.(ci, getPi(), quote, rect); hide(); };
@@ -201,7 +202,7 @@ export function renderReadingConcepts(book: Book, ci:number, selected:number, ac
     if(askQ){const context=rh("div","sb-reading-context");context.appendChild(rh("span","sb-reading-context-label","你的问题"));context.appendChild(rh("span",undefined,askQ));card.appendChild(context);}
     const expanded=STUDY_EXPLANATIONS[book.id+"|"+p.k];const sourceCi=expanded?.ci??ci;
     const fullRaw=expanded?expanded.paragraphs.join("\n\n"):(p.d||"");
-    const original=rh("div","sb-md");original.innerHTML=actions.md(fullRaw||"暂无更多说明。");original.appendChild(rh("small","sb-reading-source",`《${book.title}》 · ${book.chapters[sourceCi]?.t||chapter.t} · 拆书笔记`));
+    const original=rh("div","sb-md");setSafeHtml(original, actions.md(fullRaw||"暂无更多说明。"));original.appendChild(rh("small","sb-reading-source",`《${book.title}》 · ${book.chapters[sourceCi]?.t||chapter.t} · 拆书笔记`));
     if(actions.jumpToSource){const jump=rh("button","sb-btn-ghost sb-jump-src","在原书中查看") as HTMLButtonElement;jump.onclick=()=>actions.jumpToSource!(sourceCi,p.d||p.k);original.appendChild(jump);}
     if(actions.saveExcerpt&&actions.writeNote){
       bindStudySelection(original, ci, ()=>pi, actions);
