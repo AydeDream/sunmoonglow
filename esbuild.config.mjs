@@ -24,7 +24,12 @@ function assembleStyles(minifyOutput) {
     .map((p) => readFileSync(p, "utf8"))
     .join("\n\n");
   const outCss = minifyOutput
-    ? esbuild.transformSync(combined, { loader: "css", minify: true }).code
+    ? esbuild.transformSync(combined, {
+        loader: "css",
+        minifySyntax: true,
+        minifyIdentifiers: true,
+        minifyWhitespace: false,
+      }).code
     : combined;
   writeFileSync("styles.css", outCss);
 }
